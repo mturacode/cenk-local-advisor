@@ -1,6 +1,6 @@
 ---
 name: as-wide-search
-description: Entity-by-field comparison tables where every cell is backed by a verified claim with a citation and missing facts are explicit n.a. gaps; use when the user wants to compare several products, tools, libraries or vendors across the same attributes and demands a trustworthy matrix.
+description: Entity-by-field comparison tables where every cell links to a verified claim and unknowns are explicit n.a. gaps; use to compare products, tools or vendors across shared attributes.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

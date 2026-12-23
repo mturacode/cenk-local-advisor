@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.4.0 — Head of Strategy, Award Jury Simulator & CMO Chemistry Upgrade (2026-12-23)
+
+> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*
+
+Built from primary-source research on `karbonat.com`, Effie Türkiye, Kristal Elma, Felis, Brandverse, Ehrenberg-Bass Marketing Science, and 2024–2026 RÖK / Ticaret Bakanlığı regulations (**32 skills, 130 subcommands, 15 playbooks**):
+
+- **`as-award-jury-simulator`** (`award-open`, `award-evidence`, `award-score`, `award-audit`, `award-pack`): official **Effie Türkiye** (23.3% / 23.3% / 23.3% / 30.0%, 50/60/70 medals, strict blind-form agency-leak & forbidden case-video DQ linter, baseline & confounder isolation), **Kristal Elma** (`>=1.80` / 60-base 70-80-90), **Felis** (4-axis + 2-min Case-Film Script), and **Brandverse** (Deloitte `>=60%` / `>=6.0/10`) simulator (`AWARD_CASE.md`).
+- **`as-brand-strategy-architect`** (`strat-open`, `strat-cep`, `strat-dba`, `strat-architecture`, `strat-check`): Cenk Gümüşçüoğlu's **Head of Strategy** desk combining Ehrenberg-Bass **Category Entry Points (CEPs)**, Jenni Romaniuk's **Distinctive Brand Asset Grid** (`Fame × Uniqueness` with `PREMATURE_REBRAND_TRAP` blocker), and Karbonat's 4 real service pillars (`BRAND_ARCHITECTURE.md`).
+- **`as-newbiz-chemistry-radar`** (`biz-scan`, `biz-proof-match`, `biz-chemistry`, `biz-door-opener`): proactive outbound CMO chemistry engine matching category *"Sea of Sameness"* opportunities against **Karbonat's verified 189-award Ödül Müzesi** (30 brands: 38 Felis, 24 Kristal Elma, 10 Brandverse, 2 Effie, IMA Golds) with an **Anti-Free-Spec Gate** (`CMO_DOOR_OPENER.md`).
+- **`as-creative-director-review` (`cd-rok-check`) upgrade:** adds 2024–2026 Ticaret Bakanlığı **`Madde 23/A`** influencer in-kind disclosure (`--influencer-in-kind`) and **AI virtual human** disclosure (`--ai-virtual-human`) blockers.
+- **3 new playbooks** (`win-award`, `architect-brand`, `hunt-newbiz` — 15 total) + corrected suite role positioning (*Founder, Agency President & Head of Strategy Edition*) + primary-source research note in `docs/RESEARCH_KARBONAT_V54.md`.
+
 ## 5.3.0 — Visual Design Studio & Editorial Showcase Upgrade (2026-12-23)
 
 > *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*

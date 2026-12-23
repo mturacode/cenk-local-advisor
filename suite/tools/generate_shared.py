@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS_DIR = ROOT / "skills"
-VERSION = "5.3.0"
+VERSION = "5.4.0"
 
 
 def write_file(path: Path, content: str) -> None:
@@ -53,7 +53,7 @@ def generate_shared_files() -> None:
                 "name": "cenk-local-advisor",
                 "displayName": "Cenk Local Advisor (Karbonat Edition)",
                 "version": VERSION,
-                "description": "29 portable advisory, strategy & visual design skills for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat President & Creative Director Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                "description": "32 portable advisory, strategy, award-jury & visual design skills for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat Founder, Agency President & Head of Strategy Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
                 "author": {"name": "Turac (mturacode)"},
                 "license": "Apache-2.0",
             },
@@ -69,7 +69,7 @@ def generate_shared_files() -> None:
             {
                 "name": "cenk-local-advisor",
                 "version": VERSION,
-                "description": "29 portable advisory, strategy & visual design skills for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat President & Creative Director Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                "description": "32 portable advisory, strategy, award-jury & visual design skills for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat Founder, Agency President & Head of Strategy Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
                 "skills": "./skills/",
             },
             indent=2,
@@ -83,7 +83,7 @@ def generate_shared_files() -> None:
         json.dumps(
             {
                 "name": "cenk-local-advisor",
-                "description": "Cenk Local Advisor (Karbonat President & Creative Director Edition) — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                "description": "Cenk Local Advisor (Karbonat Founder, Agency President & Head of Strategy Edition) — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
                 "owner": {"name": "Turac (mturacode)"},
                 "plugins": [
                     {
@@ -944,6 +944,9 @@ SKILL_INTERFACES = {
     "as-pitch-deck-craft": ("Pitch Deck Craft", "Claude Desktop pitch deck & client-doc craft: assertion slides, brand-creative anti-AI-slop rules, wall-of-text guard & ruthless Visual QA loop — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
     "as-design-asset-studio": ("Design Asset Studio", "Claude Desktop HTML/CSS/SVG social visuals, posters, 21x21 infographics & 11 curated palettes — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
     "as-editorial-showcase": ("Editorial Showcase", "Claude Desktop magazine-quality editorial case studies, brand books & self-contained campaign microsite HTML prototypes — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
+    "as-award-jury-simulator": ("Award Jury Simulator", "Effie Türkiye, Felis, Kristal Elma & Brandverse jury rubric simulator, blind-form & case-video DQ linter, and 2-min case-film script generator — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
+    "as-brand-strategy-architect": ("Brand Strategy Architect", "Cenk's Head of Strategy desk: Ehrenberg-Bass Category Entry Points (CEPs), Jenni Romaniuk Distinctive Brand Assets (Fame x Uniqueness) & Karbonat 4-pillar architecture — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
+    "as-newbiz-chemistry-radar": ("New-Biz Chemistry Radar", "Proactive outbound CMO chemistry & 1-page door-opener matcher using Karbonat's verified 189-award Ödül Müzesi and Anti-Free-Spec boundary — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
 }
 
 FRONTMATTER_DESC_RE = re.compile(r"^description:\s*(.+)$", re.M)

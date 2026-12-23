@@ -1,6 +1,6 @@
 ---
 name: as-delivery-verify
-description: Proves delivery with observable evidence on an L0-L4 ladder before any "done" claim; runs the real commands, records exit codes and durations, snapshots git HEAD, and reports the achieved level with allowed wording per level; use before claiming work is finished, fixed or tested.
+description: Proves delivery on an L0-L4 verification ladder via real commands, exit codes and git HEAD snapshot before saying done, fixed or tested.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

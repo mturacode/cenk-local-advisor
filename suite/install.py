@@ -36,7 +36,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 SUITE = "cenk-local-advisor"
-VERSION = "5.3.0"
+VERSION = "5.4.0"
 SRC = Path(__file__).resolve().parent
 SKILLS_SRC = SRC / "skills"
 HOSTS = ("claude", "codex", "zcode", "cursor", "opencode", "generic")

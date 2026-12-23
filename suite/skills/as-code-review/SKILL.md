@@ -1,6 +1,6 @@
 ---
 name: as-code-review
-description: Structured, severity-graded review of files, diffs or PRs the user names; records every finding with location, category and suggestion in a ledger, and renders a report whose verdict is FAIL while any BLOCKING finding is open; use when asked to review code, a pull request, a diff or specific files before merge.
+description: Severity-graded review of named files, diffs or PRs; logs findings with location & fix and fails while any BLOCKING finding stays open; use for pre-merge code/diff review.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

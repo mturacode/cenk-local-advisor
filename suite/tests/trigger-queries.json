@@ -347,6 +347,39 @@
     "Check RÖK legal compliance on this TV commercial script",
     "Analyze monthly revenue rows inside sales.csv"
    ]
+  },
+  "as-award-jury-simulator": {
+   "should_trigger": [
+    "Score our PizzaLazza campaign for Effie Türkiye and check the draft for blind-form agency leaks",
+    "Bu kampanya icin Felis ve Kristal Elma odul basvurusu ile 2 dakikalik vaka filmi senaryosu hazirla",
+    "Run a Brandverse award jury simulation and audit our baseline and confounding factors"
+   ],
+   "near_miss": [
+    "Build a 15-slide creative pitch deck with Visual QA",
+    "Review my backend code diff before merge"
+   ]
+  },
+  "as-brand-strategy-architect": {
+   "should_trigger": [
+    "Architect brand positioning using Ehrenberg-Bass Category Entry Points and Distinctive Brand Assets",
+    "Head of Strategy masasi: marka stratejisi, kategori giris noktalari ve ayirt edici marka varliklarini cikar",
+    "Audit our brand's Fame x Uniqueness DBA grid before we accidentally trigger a premature rebrand"
+   ],
+   "near_miss": [
+    "Deconstruct this single tactical Mother's Day client brief",
+    "Compare five cloud vector databases in a table"
+   ]
+  },
+  "as-newbiz-chemistry-radar": {
+   "should_trigger": [
+    "Prepare a 1-page CMO door-opener and chemistry meeting brief matched to Karbonat's 189-award museum",
+    "Yeni is gelistirme: bu kategori icin sea of sameness analizi ve CMO tanisma toplantisi kapi acici hazirla",
+    "Scan this prospect's category clichés for an outbound pitch without giving away free spec creative"
+   ],
+   "near_miss": [
+    "Score this incoming 6-agency RFP fee and retainer burn rate",
+    "Debug why parser.py throws a KeyError"
+   ]
   }
  }
 }

@@ -1,6 +1,6 @@
 ---
 name: as-web-search
-description: Fast, source-verified answers to single factual questions using the host's own search and fetch tools; opens every cited page, quotes it verbatim in a small ledger, and answers with 1-3 inline citations; use for versions, prices, limits, dates, API behavior and other lookups that need a current, checkable source.
+description: Fast source-verified answers using host search/fetch tools; opens cited pages, quotes verbatim, answers with 1-3 inline links; use for current versions, prices, limits and dates.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

@@ -62,7 +62,7 @@ class WorkbenchTestCase(unittest.TestCase):
 
 class TestVersionAndContract(WorkbenchTestCase):
     def test_version_is_current(self):
-        self.assertEqual(workbench.VERSION, "5.3.0")
+        self.assertEqual(workbench.VERSION, "5.4.0")
 
     def test_v21_subcommands_still_exist(self):
         """Every v2.1 subcommand must keep working with the same name (backward compatibility)."""
@@ -1585,7 +1585,7 @@ class TestLoadSkills(WorkbenchTestCase):
     def test_list_dumps_every_route_with_triggers(self):
         data = self.ok("load-skills", "--list")
         routes = data["routes"]
-        self.assertEqual(len(routes), 29)
+        self.assertEqual(len(routes), 32)
         by_skill = {r["skill"]: r for r in routes}
         self.assertTrue(by_skill["as-local-advisor"]["fallback"])
         self.assertFalse(by_skill["as-deep-research"]["fallback"])
@@ -2301,7 +2301,7 @@ class TestNewPlaybooksAndExcerpt(WorkbenchTestCase):
         pbs = self.ok("playbook-list")
         names = {p["name"] for p in pbs["playbooks"]}
         self.assertTrue({"forge-idea", "stress-test-strategy", "evolve-and-run"}.issubset(names))
-        self.assertEqual(len(names), 12)
+        self.assertEqual(len(names), 15)
         show = self.ok("playbook-show", "--name", "forge-idea")
         self.assertIn("as-skill-evolve", show["rendered"])
         self.assertIn("as-grill-improve", show["rendered"])
@@ -2536,6 +2536,143 @@ class TestKarbonatEdition(WorkbenchTestCase):
         self.assertIn("as-design-asset-studio", [x["brief"]["skill"] for x in r1["routed"]])
         r2 = self.ok("load-skills", "--prompt", "Bu kampanya icin photo magazine vaka kitabi ve mikrosite HTML prototipi yap")
         self.assertIn("as-editorial-showcase", [x["brief"]["skill"] for x in r2["routed"]])
+
+    def test_v54_award_jury_brand_strategy_newbiz_and_madde_23a(self):
+        # 1) RÖK Madde 23/A influencer in-kind & AI virtual human blockers in cd-rok-check
+        self.ok("cd-open", "--campaign", "Cocolimo AI Series", "--brand", "Subway",
+                "--platform-idea", "Surreal AI social mini-series", "--production-tier", "full-ai")
+        rok_fail, code = run_wb(
+            self.state, "cd-rok-check", "--ip-likeness-clear",
+            "--influencer-in-kind", "--ai-virtual-human",
+        )
+        self.assertEqual(code, 2)
+        self.assertTrue(any("ROK_MADDE_23A_INFLUENCER_DISCLOSURE" in b for b in rok_fail["rok"]["blockers"]))
+        self.assertTrue(any("ROK_AI_VIRTUAL_HUMAN_DISCLOSURE" in b for b in rok_fail["rok"]["blockers"]))
+        rok_ok = self.ok(
+            "cd-rok-check", "--ip-likeness-clear",
+            "--influencer-in-kind", "--influencer-disclosure-verified",
+            "--ai-virtual-human", "--ai-virtual-disclosure-added",
+        )
+        self.assertEqual(rok_ok["status"], "PASS")
+
+        # 2) as-award-jury-simulator (Effie blind leak + forbidden case video DQ -> clean GOLD pass)
+        self.ok("award-open", "--campaign", "Kiran Kirana Mucadele", "--brand", "PizzaLazza",
+                "--program", "effie", "--category", "QSR", "--air-dates", "2025-09..2026-02")
+        self.ok("award-evidence", "--metric", "Mobile App Orders", "--baseline", "18,400/mo",
+                "--result", "+41% incremental orders", "--source", "Client ERP Q4 2025",
+                "--confounder", "Holiday coupon", "--isolation-method", "Holdout geo control (+34% net)")
+        sc = self.ok("award-score", "--challenge", "80", "--insight", "85", "--execution", "80", "--results", "85")
+        self.assertEqual(sc["score"]["predicted_outcome"], "GOLD_EFFIE")
+        self.assertAlmostEqual(sc["score"]["weighted_score"], 82.59, places=2)
+
+        leaky = Path(self.tmp.name) / "effie_leaky.md"
+        leaky.write_text("Our agency Karbonat built this campaign for PizzaLazza.", encoding="utf-8")
+        dq_fail, code = run_wb(self.state, "award-audit", "--draft-file", str(leaky), "--has-case-video")
+        self.assertEqual(code, 2)
+        self.assertTrue(any("EFFIE_CASE_VIDEO_DISQUALIFICATION" in b for b in dq_fail["audit"]["blockers"]))
+        self.assertTrue(any("EFFIE_BLIND_LEAK" in b for b in dq_fail["audit"]["blockers"]))
+
+        clean_draft = Path(self.tmp.name) / "effie_clean.md"
+        clean_draft.write_text("The QSR brand increased mobile app orders by 34% net vs holdout stores.", encoding="utf-8")
+        dq_ok = self.ok("award-audit", "--draft-file", str(clean_draft), "--has-creative-samples", "--word-limit", "500")
+        self.assertEqual(dq_ok["gate"], "SUBMISSION_READY")
+        pk = self.ok("award-pack")
+        self.assertEqual(pk["status"], "PASS")
+        self.assertIn("from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                      Path(pk["report"]).read_text(encoding="utf-8"))
+
+        # Kristal Elma 60-base & Brandverse cutoffs
+        self.ok("award-open", "--campaign", "Sehri Sessize Alin", "--brand", "Pimapen",
+                "--program", "kristal-elma", "--category", "Radio", "--air-dates", "2025-10..2026-01", "--force")
+        ke = self.ok("award-score", "--prejury-avg", "2.4", "--main-score", "84")
+        self.assertEqual(ke["score"]["predicted_outcome"], "GUMUS_ELMA")
+
+        # 3) as-brand-strategy-architect (CEPs + DBA Fame x Uniqueness + Premature Rebrand Trap)
+        self.ok("strat-open", "--brand", "Pimapen", "--category", "PVC Windows",
+                "--business-ambition", "Grow renovation share +15%",
+                "--current-perception", "Utilitarian legacy window",
+                "--desired-territory", "Acoustic sanctuary for noisy Turkish cities")
+        self.ok("strat-cep", "--situation", "Summer street traffic ruins sleep", "--cue-type", "when",
+                "--category-size", "HIGH", "--brand-link-pct", "45", "--rival-owner", "uncontested", "--priority-tier", "CORE")
+        self.ok("strat-cep", "--situation", "Home office Zoom noise from construction", "--cue-type", "where",
+                "--category-size", "HIGH", "--brand-link-pct", "18", "--rival-owner", "uncontested", "--priority-tier", "GROWTH")
+        self.ok("strat-cep", "--situation", "New baby nursery thermal & sound prep", "--cue-type", "why",
+                "--category-size", "MED", "--brand-link-pct", "22", "--rival-owner", "Egepen", "--priority-tier", "DEFEND")
+        trap = self.ok("strat-dba", "--asset", "Classic Pimapen blue seal", "--asset-type", "color",
+                       "--fame-pct", "78", "--uniqueness-pct", "84", "--proposed-action", "retire")
+        self.assertTrue(trap["dba"]["premature_rebrand_trap"])
+        self.ok("strat-dba", "--asset", "City-mute acoustic sonic cue", "--asset-type", "sonic",
+                "--fame-pct", "35", "--uniqueness-pct", "88", "--proposed-action", "invest")
+        self.ok("strat-architecture",
+                "--positioning-statement", "Turn chaotic city noise into instant domestic peace through proven acoustic engineering",
+                "--cultural-tension", "Turkish urbanites normalize unbearable street noise until they experience real silence",
+                "--pillar-strategy", "Own acoustic sanctuary territory across renovation moments",
+                "--pillar-imc", "Unified city-mute platform across radio, digital audio, OOH and dealer POS",
+                "--pillar-film", "Hero acoustic-contrast films anchoring sonic mute cue in first 3 seconds",
+                "--pillar-social-ai", "Localized neighborhood decibel AI short-video series")
+        # Premature rebrand trap must fail strat-check (exit 2)
+        sfail, code = run_wb(self.state, "strat-check")
+        self.assertEqual(code, 2)
+        self.assertTrue(any("PREMATURE_REBRAND_TRAP" in b for b in sfail["blockers"]))
+        # Keep the USE_OR_LOSE asset cleanly in fresh strategy -> BOARDROOM_READY
+        self.ok("strat-open", "--brand", "Pimapen", "--category", "PVC Windows",
+                "--business-ambition", "Grow renovation share +15%",
+                "--current-perception", "Utilitarian legacy window",
+                "--desired-territory", "Acoustic sanctuary for noisy Turkish cities", "--force")
+        self.ok("strat-cep", "--situation", "Summer street traffic ruins sleep", "--cue-type", "when",
+                "--category-size", "HIGH", "--brand-link-pct", "45", "--rival-owner", "uncontested", "--priority-tier", "CORE")
+        self.ok("strat-cep", "--situation", "Home office Zoom noise", "--cue-type", "where",
+                "--category-size", "HIGH", "--brand-link-pct", "18", "--rival-owner", "uncontested", "--priority-tier", "GROWTH")
+        self.ok("strat-cep", "--situation", "New baby nursery prep", "--cue-type", "why",
+                "--category-size", "MED", "--brand-link-pct", "22", "--rival-owner", "Egepen", "--priority-tier", "DEFEND")
+        self.ok("strat-dba", "--asset", "Classic Pimapen blue seal", "--asset-type", "color",
+                "--fame-pct", "78", "--uniqueness-pct", "84", "--proposed-action", "keep")
+        self.ok("strat-dba", "--asset", "City-mute acoustic sonic cue", "--asset-type", "sonic",
+                "--fame-pct", "35", "--uniqueness-pct", "88", "--proposed-action", "invest")
+        self.ok("strat-architecture",
+                "--positioning-statement", "Turn chaotic city noise into instant domestic peace through proven acoustic engineering",
+                "--cultural-tension", "Turkish urbanites normalize unbearable street noise until they experience real silence",
+                "--pillar-strategy", "Own acoustic sanctuary territory",
+                "--pillar-imc", "Unified city-mute platform",
+                "--pillar-film", "Hero acoustic-contrast films",
+                "--pillar-social-ai", "Localized neighborhood decibel AI videos")
+        sok = self.ok("strat-check")
+        self.assertEqual(sok["gate"], "BOARDROOM_READY")
+
+        # 4) as-newbiz-chemistry-radar (verified Ödül Müzesi proof match + Anti-Free-Spec Gate)
+        self.ok("biz-scan", "--prospect", "Anadolu Appliances", "--category", "appliances",
+                "--cmo-name", "Selin Kaya", "--rival-cliche", "Generic kitchen specs and discount badges",
+                "--whitespace-angle", "Own emotional family rituals with hybrid-AI velocity",
+                "--trigger-event", "New CMO appointed 45 days ago")
+        pm = self.ok("biz-proof-match", "--need", "brand-strategy", "--category", "appliances")
+        self.assertGreaterEqual(pm["matched_count"], 2)
+        self.assertTrue(any(p["brand"] == "Fakir Hausgeräte" for p in pm["matched_proofs"]))
+        # Free spec concepts must be blocked (exit 2)
+        bfail, code = run_wb(
+            self.state, "biz-chemistry",
+            "--meeting-goal", "Win paid discovery", "--provocation-question", "Why do all appliance ads look identical?",
+            "--marka-takimi-pitch", "Fixed low-turnover Marka Takimi", "--no-free-spec-boundary", "Zero unpaid scripts",
+            "--includes-free-creative-concepts",
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(bfail["status"], "FAIL")
+        self.ok("biz-chemistry",
+                "--meeting-goal", "Win paid discovery", "--provocation-question", "Why do all appliance ads look identical?",
+                "--marka-takimi-pitch", "Fixed low-turnover Marka Takimi", "--no-free-spec-boundary", "Zero unpaid scripts")
+        door = self.ok("biz-door-opener")
+        self.assertEqual(door["gate"], "READY_FOR_CMO_OUTREACH")
+        self.assertIn("from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                      Path(door["report"]).read_text(encoding="utf-8"))
+
+        # Playbooks + routing for all 3 new skills
+        pbs = {x["name"] for x in self.ok("playbook-list")["playbooks"]}
+        self.assertTrue({"win-award", "architect-brand", "hunt-newbiz"}.issubset(pbs))
+        self.assertIn("as-award-jury-simulator",
+                      [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "Effie odul basvurusu juri simulatoru")["routed"]])
+        self.assertIn("as-brand-strategy-architect",
+                      [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "Ehrenberg-Bass marka stratejisi ve kategori giris noktasi")["routed"]])
+        self.assertIn("as-newbiz-chemistry-radar",
+                      [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "CMO tanisma toplantisi icin kapi acici hazirla")["routed"]])
 
 
 if __name__ == "__main__":

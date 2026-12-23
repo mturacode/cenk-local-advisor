@@ -1,6 +1,6 @@
 ---
 name: as-knowledge-capture
-description: Saves reusable project knowledge as sourced question-and-answer entries with tags, retrieves it later with deterministic offline search, and exports a browsable knowledge base; use to record hard-won answers and decisions during or after research and debugging, and to look them up before re-researching.
+description: Saves reusable project knowledge as sourced Q&A entries with tags, deterministic offline search & export; use to record or retrieve hard-won answers before re-researching.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

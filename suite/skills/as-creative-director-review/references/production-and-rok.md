@@ -17,3 +17,5 @@ Before locking shoot or final AI generation:
 1. **Substantiation**: Every comparative, "first", "#1", or numeric performance claim requires third-party verifiable proof (`--substantiation`).
 2. **Regulated Categories**: Betting, telecom tariff footnotes, finance, health, food supplements, and child-facing ads require explicit `--legal-review-note`.
 3. **AI IP & Likeness**: Confirm commercial rights for music, voice synthesis, celebrity/model likenesses, and trained model licensing (`--ip-likeness-clear`), and check whether platform/brand rules require AI disclosure.
+4. **Ticaret Bakanlığı `Madde 23/A` Influencer Disclosure (2024–2026)**: Binding regulation — even in-kind gifts (*ayni menfaat*), discount codes, or event invitations require explicit `#Reklam` or `#Tanıtım` disclosure (`--influencer-in-kind` + `--influencer-disclosure-verified`). RÖK + Ticaret Bakanlığı actively run AI social ad scanning.
+5. **AI Virtual Characters**: Digital/AI characters indistinguishable from real humans must carry clear, unambiguous consumer disclosure (`--ai-virtual-human` + `--ai-virtual-disclosure-added`).

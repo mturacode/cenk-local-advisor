@@ -188,7 +188,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
-VERSION = "5.3.0"
+VERSION = "5.4.0"
 DEFAULT_STATE_DIR = ".local-workbench"
 MAX_FILE_BYTES = 512 * 1024  # 512 KB cap for scoped local file reads
 MAX_SCAN_FILES = 200
@@ -6759,6 +6759,10 @@ def cmd_cd_rok_check(args: argparse.Namespace) -> Dict[str, Any]:
         blockers.append("ROK_REGULATED_CATEGORY: regulated category (betting/health/alcohol/kids) requires --legal-review-note.")
     if not args.ip_likeness_clear:
         blockers.append("AI_IP_LIKENESS_UNVERIFIED: music, voice, face likeness and AI training/commercial rights must be cleared (--ip-likeness-clear).")
+    if getattr(args, "influencer_in_kind", False) and not getattr(args, "influencer_disclosure_verified", False):
+        blockers.append("ROK_MADDE_23A_INFLUENCER_DISCLOSURE: Ticaret Bakanlığı Yönetmelik Madde 23/A requires explicit #Reklam / #Tanıtım disclosure even for in-kind gifts, codes or invites (--influencer-disclosure-verified).")
+    if getattr(args, "ai_virtual_human", False) and not getattr(args, "ai_virtual_disclosure_added", False):
+        blockers.append("ROK_AI_VIRTUAL_HUMAN_DISCLOSURE: AI virtual characters indistinguishable from real humans require explicit consumer disclosure (--ai-virtual-disclosure-added).")
     rok = {
         "comparative_claim": bool(args.comparative_claim),
         "substantiation": (args.substantiation or "").strip() or None,
@@ -6766,6 +6770,10 @@ def cmd_cd_rok_check(args: argparse.Namespace) -> Dict[str, Any]:
         "legal_review_note": (args.legal_review_note or "").strip() or None,
         "ip_likeness_clear": bool(args.ip_likeness_clear),
         "ai_disclosure_needed": bool(args.ai_disclosure_needed),
+        "influencer_in_kind": bool(getattr(args, "influencer_in_kind", False)),
+        "influencer_disclosure_verified": bool(getattr(args, "influencer_disclosure_verified", False)),
+        "ai_virtual_human": bool(getattr(args, "ai_virtual_human", False)),
+        "ai_virtual_disclosure_added": bool(getattr(args, "ai_virtual_disclosure_added", False)),
         "blockers": blockers,
         "checked_at": utc_now_iso(),
     }
@@ -7685,6 +7693,697 @@ def cmd_editorial_check(args: argparse.Namespace) -> Dict[str, Any]:
     }
 
 
+# ----------------------------------------------- as-award-jury-simulator
+# Official primary-source judging rubrics for Karbonat's Award Museum growth:
+# Effie Türkiye (23.3/23.3/23.3/30.0%, 50/60/70 medals, strict blind-form &
+# no-case-video DQ), Kristal Elma (1-2-3 >=1.80 shortlist, 60-base 70/80/90),
+# Felis (4 axes + 2-min case film), and Brandverse (Deloitte >=60% + >=6.0/10).
+
+AWARD_LEDGER_NAME = "award_ledger.json"
+AWARD_PROGRAMS = ("effie", "felis", "kristal-elma", "brandverse")
+
+
+def _load_award_ledger(state_dir: Path) -> Tuple[Path, Dict[str, Any]]:
+    path = state_dir / AWARD_LEDGER_NAME
+    if not path.is_file():
+        raise WorkbenchError("NO_AWARD_CASE", "Initialize an award case with award-open first.")
+    return path, load_json(path, {})
+
+
+def cmd_award_open(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / AWARD_LEDGER_NAME
+    if path.is_file() and not args.force:
+        raise WorkbenchError("AWARD_EXISTS", "An award case is already active (pass --force to replace).")
+    ledger = {
+        "campaign": args.campaign.strip(),
+        "brand": args.brand.strip(),
+        "program": args.program,
+        "category": args.category.strip(),
+        "air_dates": args.air_dates.strip(),
+        "agency_name": (args.agency_name or "Karbonat").strip(),
+        "evidence": [],
+        "score": None,
+        "audit": None,
+        "created_at": utc_now_iso(),
+        "updated_at": utc_now_iso(),
+    }
+    save_json(path, ledger)
+    return {
+        "status": "OK",
+        "program": args.program,
+        "campaign": ledger["campaign"],
+        "rules_reminder": (
+            "EFFIE STRICT BLIND RULE: zero agency names/logos in written form and NO case-study video (raw creative samples only)."
+            if args.program == "effie"
+            else "Prepare verifiable commercial/brand-lift evidence (avoid vanity-only impressions) and clear originality/IP rights."
+        ),
+        "next": "Log sourced baseline + result metrics with award-evidence, then score via award-score and lint via award-audit.",
+    }
+
+
+def cmd_award_evidence(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_award_ledger(Path(args.state_dir))
+    eid = f"AE{len(ledger['evidence']) + 1}"
+    item = {
+        "id": eid,
+        "metric": args.metric.strip(),
+        "baseline": (args.baseline or "").strip() or None,
+        "result": args.result.strip(),
+        "source": (args.source or "").strip() or None,
+        "confounder": (args.confounder or "").strip() or None,
+        "isolation_method": (args.isolation_method or "").strip() or None,
+        "vanity_only": bool(args.vanity_only),
+        "added_at": utc_now_iso(),
+    }
+    warnings: List[str] = []
+    if not item["source"]:
+        warnings.append("MISSING_SOURCE: jury will discount unsourced metrics.")
+    if not item["baseline"]:
+        warnings.append("MISSING_BASELINE: add pre-campaign or category baseline to prove incremental lift.")
+    if item["vanity_only"]:
+        warnings.append("VANITY_METRIC: pair reach/views with commercial, behavioral, or brand-lift proof.")
+    ledger["evidence"].append(item)
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {
+        "status": "WARN" if warnings else "OK",
+        "evidence": item,
+        "evidence_count": len(ledger["evidence"]),
+        "warnings": warnings,
+    }
+
+
+def cmd_award_score(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_award_ledger(Path(args.state_dir))
+    prog = ledger["program"]
+    if prog == "effie":
+        vals = [args.challenge, args.insight, args.execution, args.results]
+        if any(v is None for v in vals):
+            raise WorkbenchError("MISSING_EFFIE_AXES",
+                                 "Effie scoring requires --challenge, --insight, --execution and --results (5-100).")
+        for v in vals:
+            if not (5 <= v <= 100):
+                raise WorkbenchError("SCORE_OUT_OF_RANGE", "Effie section scores must be 5..100.")
+        weighted = round(0.233 * args.challenge + 0.233 * args.insight
+                         + 0.233 * args.execution + 0.30 * args.results, 2)
+        if weighted >= 70.0:
+            medal = "GOLD_EFFIE"
+        elif weighted >= 60.0:
+            medal = "SILVER_EFFIE"
+        elif weighted >= 50.0:
+            medal = "BRONZE_EFFIE"
+        else:
+            medal = "NO_MEDAL"
+        score_obj = {
+            "program": "effie",
+            "weights": {"challenge": 0.233, "insight": 0.233, "execution": 0.233, "results": 0.30},
+            "sections": {"challenge": args.challenge, "insight": args.insight,
+                         "execution": args.execution, "results": args.results},
+            "weighted_score": weighted,
+            "predicted_outcome": medal,
+        }
+    elif prog == "kristal-elma":
+        if args.prejury_avg is None or args.main_score is None:
+            raise WorkbenchError("MISSING_KRISTAL_SCORES",
+                                 "Kristal Elma requires --prejury-avg (1.0-3.0) and --main-score (60-100).")
+        if args.prejury_avg < 1.80:
+            medal = "ELIMINATED_PREJURY"
+        elif args.main_score >= 90:
+            medal = "KRISTAL_ELMA"
+        elif args.main_score >= 80:
+            medal = "GUMUS_ELMA"
+        elif args.main_score >= 70:
+            medal = "BRONZ_ELMA"
+        else:
+            medal = "SHORTLIST_NO_MEDAL"
+        score_obj = {
+            "program": "kristal-elma",
+            "prejury_avg": round(args.prejury_avg, 2),
+            "prejury_cutoff": 1.80,
+            "main_score": args.main_score,
+            "predicted_outcome": medal,
+        }
+    elif prog == "brandverse":
+        if args.positive_vote_pct is None or args.final_score is None:
+            raise WorkbenchError("MISSING_BRANDVERSE_SCORES",
+                                 "Brandverse requires --positive-vote-pct (0-100) and --final-score (1.0-10.0).")
+        if args.positive_vote_pct < 60:
+            medal = "ELIMINATED_PREJURY"
+        elif args.final_score >= 8.5:
+            medal = "GOLD_CONTENDER"
+        elif args.final_score >= 6.0:
+            medal = "SILVER_OR_BRONZE_CONTENDER"
+        else:
+            medal = "BELOW_FLOOR"
+        score_obj = {
+            "program": "brandverse",
+            "positive_vote_pct": args.positive_vote_pct,
+            "shortlist_cutoff_pct": 60,
+            "final_score": round(args.final_score, 2),
+            "floor": 6.0,
+            "predicted_outcome": medal,
+        }
+    else:  # felis
+        vals = [args.strategy, args.creativity, args.reach, args.results]
+        if any(v is None for v in vals):
+            raise WorkbenchError("MISSING_FELIS_AXES",
+                                 "Felis scoring requires --strategy, --creativity, --reach and --results (0-100).")
+        avg = round(sum(vals) / 4.0, 2)
+        medal = "FELIS_CONTENDER" if avg >= 75 else ("SHORTLIST_RANGE" if avg >= 60 else "NEEDS_STRONGER_PROOF")
+        score_obj = {
+            "program": "felis",
+            "note": "Illustrative 4-axis average (per-section numeric weights vary in annual Felis entry kit PDF).",
+            "sections": {"strategy": args.strategy, "creativity": args.creativity,
+                         "reach": args.reach, "results": args.results},
+            "average_score": avg,
+            "predicted_outcome": medal,
+        }
+    ledger["score"] = score_obj
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {"status": "OK", "score": score_obj, "next": "Run award-audit to check disqualification traps before award-pack."}
+
+
+def cmd_award_audit(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_award_ledger(Path(args.state_dir))
+    prog = ledger["program"]
+    blockers: List[str] = []
+    warnings: List[str] = []
+    draft_text = ""
+    word_count = 0
+    if args.draft_file:
+        dp = Path(args.draft_file)
+        if not dp.is_file():
+            raise WorkbenchError("FILE_NOT_FOUND", f"Draft file not found: {dp}")
+        draft_text = dp.read_text(encoding="utf-8", errors="replace")
+        word_count = len(draft_text.split())
+        if args.word_limit and word_count > args.word_limit:
+            blockers.append(f"WORD_LIMIT_EXCEEDED: draft has {word_count} words (limit {args.word_limit}).")
+        if _DECK_PLACEHOLDER_RE.search(draft_text):
+            blockers.append("LEFTOVER_PLACEHOLDER: remove TBD/TODO/lorem placeholders from submission draft.")
+
+    ev = ledger["evidence"]
+    if not ev:
+        blockers.append("NO_EVIDENCE_LOGGED: log at least one sourced metric via award-evidence.")
+    non_vanity = [e for e in ev if not e.get("vanity_only")]
+    if ev and not non_vanity:
+        blockers.append("VANITY_METRICS_ONLY: add commercial, behavioral, or brand-lift results beyond raw impressions.")
+
+    if prog == "effie":
+        if args.has_case_video:
+            blockers.append("EFFIE_CASE_VIDEO_DISQUALIFICATION: Effie strictly forbids case-study videos (Vaka videosu eklemek yasaktır) — attach raw aired creative samples only.")
+        if not args.has_creative_samples:
+            blockers.append("EFFIE_MISSING_CREATIVE_SAMPLES: attach raw aired creative samples (--has-creative-samples).")
+        agency = ledger.get("agency_name", "Karbonat")
+        if draft_text and (re.search(re.escape(agency), draft_text, re.I) or re.search(r"karbonat\.com", draft_text, re.I)):
+            blockers.append(f"EFFIE_BLIND_LEAK: agency identifier '{agency}' detected in written form — strict blind judging triggers automatic disqualification.")
+        if ev and any(not e.get("source") for e in ev):
+            blockers.append("EFFIE_MISSING_SOURCE: every Effie stat/result must cite a verifiable source.")
+        if ev and not any(e.get("baseline") for e in ev):
+            blockers.append("EFFIE_NO_BASELINE: at least one result must show pre-campaign/organic baseline.")
+        if ev and not any(e.get("confounder") and e.get("isolation_method") for e in ev):
+            blockers.append("EFFIE_UNADDRESSED_CONFOUNDER: address Other Marketing / External Factors (price, distribution, seasonality) with an isolation method.")
+    elif prog == "felis":
+        if not args.has_case_video:
+            blockers.append("FELIS_CASE_FILM_MISSING: Felis relies on a concise Case Film (Problem -> Insight -> Idea -> Craft -> Results) (--has-case-video).")
+    elif prog in {"kristal-elma", "brandverse"}:
+        if not args.originality_cleared:
+            blockers.append("ORIGINALITY_CLEARANCE_REQUIRED: verify zero prior-art clash and IP/music/AI rights before Askı / Originality Committee review (--originality-cleared).")
+        if not args.has_case_video:
+            warnings.append("RECOMMEND_CASE_FILM: a tight 90-120s case film dramatically improves jury comprehension.")
+
+    gate = "SUBMISSION_READY" if not blockers else "DISQUALIFICATION_RISK"
+    audit = {
+        "gate": gate,
+        "word_count": word_count,
+        "blockers": blockers,
+        "warnings": warnings,
+        "checked_at": utc_now_iso(),
+    }
+    ledger["audit"] = audit
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {
+        "status": "PASS" if not blockers else "FAIL",
+        "program": prog,
+        "gate": gate,
+        "audit": audit,
+        "next": "Run award-pack to render AWARD_CASE.md once blockers are cleared.",
+    }
+
+
+def cmd_award_pack(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_award_ledger(Path(args.state_dir))
+    state_dir = Path(args.state_dir)
+    out = Path(args.output) if args.output else (state_dir / "AWARD_CASE.md")
+    prog = ledger["program"]
+    sc = ledger.get("score") or {}
+    au = ledger.get("audit") or {}
+    lines = [
+        f"# Award Case Blueprint — {ledger['brand']} · {ledger['campaign']} ({prog.upper()})",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Program:** `{prog}` | **Category:** {ledger['category']} | **Air Dates:** {ledger['air_dates']}",
+        f"- **Predicted Jury Outcome:** `{sc.get('predicted_outcome', 'UNSCORED')}`",
+        f"- **Compliance Gate:** `{au.get('gate', 'UNAUDITED')}`",
+        "",
+        "## Verified Evidence Table (Baseline · Result · Source · Confounder Isolation)",
+        "",
+        "| ID | Metric | Baseline | Result | Source | Confounder Isolation |",
+        "|---|---|---|---|---|---|",
+    ]
+    for e in ledger["evidence"]:
+        iso = f"{e['confounder']} → {e['isolation_method']}" if e.get("confounder") else "—"
+        lines.append(f"| {e['id']} | {e['metric']} | {e.get('baseline') or '—'} | {e['result']} | {e.get('source') or 'MISSING'} | {iso} |")
+    if prog == "effie":
+        lines += [
+            "",
+            "## Effie Blind 4-Section Architecture (23.3% / 23.3% / 23.3% / 30.0%)",
+            "1. **Challenge, Context & Objectives (23.3%):** Category difficulty, exact SMART baselines, why this was genuinely hard.",
+            "2. **Insights & Strategic Idea (23.3%):** Human/consumer tension + single strategic leap that unlocked the problem.",
+            "3. **Bringing the Idea to Life (23.3%):** Integrated channel choreography across ATL, digital, social & hybrid AI — **attach raw aired samples only (NO case video, ZERO agency names/logos)**.",
+            "4. **Results & Confounder Isolation (30.0%):** Incremental commercial/brand lift vs. baseline + explicit proof ruling out price promos, distribution spikes, or seasonality.",
+        ]
+    else:
+        lines += [
+            "",
+            "## 2-Minute Jury Case-Film Script Arc (00:00–02:00)",
+            "- **00:00–00:20 — The Commercial Tension:** Open with the raw cultural/category problem in 2 punchy visual sentences.",
+            "- **00:20–00:45 — The Insight & Creative Leap:** State the human truth and reveal the core platform idea cleanly.",
+            "- **00:45–01:25 — Execution & Craft:** Show real aired executions, craft highlights, and channel ecosystem (no hype adjectives).",
+            "- **01:25–02:00 — Hard Business Proof:** Land the top 3 sourced baseline-to-result lifts and close cleanly on brand impact.",
+        ]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {
+        "status": "FAIL" if au.get("blockers") else "PASS",
+        "gate": au.get("gate", "UNAUDITED"),
+        "report": str(out),
+        "predicted_outcome": sc.get("predicted_outcome", "UNSCORED"),
+    }
+
+
+# ----------------------------------------------- as-brand-strategy-architect
+# Cenk Gümüşçüoğlu's Head of Strategy Desk: Ehrenberg-Bass Category Entry
+# Points (CEPs) + Jenni Romaniuk's Distinctive Brand Assets (Fame x Uniqueness)
+# mapped across Karbonat's 4 real service pillars.
+
+STRAT_LEDGER_NAME = "brand_strategy_ledger.json"
+CEP_CUES = ("when", "where", "why", "with-whom")
+CEP_TIERS = ("CORE", "GROWTH", "DEFEND")
+DBA_TYPES = ("color", "sonic", "character", "tagline", "shape", "pack", "typography")
+DBA_ACTIONS = ("keep", "invest", "retire")
+STRATEGY_CLICHES = (
+    "kaliteli", "güvenilir", "yenilikçi", "müşteri odaklı", "lider marka", "en iyisi",
+    "innovative", "trusted", "world-class", "customer-centric", "best-in-class",
+)
+
+
+def _load_strat_ledger(state_dir: Path) -> Tuple[Path, Dict[str, Any]]:
+    path = state_dir / STRAT_LEDGER_NAME
+    if not path.is_file():
+        raise WorkbenchError("NO_BRAND_STRATEGY", "Initialize a brand strategy with strat-open first.")
+    return path, load_json(path, {})
+
+
+def cmd_strat_open(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / STRAT_LEDGER_NAME
+    if path.is_file() and not args.force:
+        raise WorkbenchError("STRATEGY_EXISTS", "A brand strategy is already open (pass --force to replace).")
+    ledger = {
+        "brand": args.brand.strip(),
+        "category": args.category.strip(),
+        "market": (args.market or "Turkey").strip(),
+        "business_ambition": args.business_ambition.strip(),
+        "current_perception": args.current_perception.strip(),
+        "desired_territory": args.desired_territory.strip(),
+        "ceps": [],
+        "dbas": [],
+        "architecture": None,
+        "created_at": utc_now_iso(),
+        "updated_at": utc_now_iso(),
+    }
+    save_json(path, ledger)
+    return {
+        "status": "OK",
+        "brand": ledger["brand"],
+        "next": "Map >=3 Category Entry Points (strat-cep) and audit >=2 Distinctive Brand Assets (strat-dba) before strat-architecture.",
+    }
+
+
+def cmd_strat_cep(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_strat_ledger(Path(args.state_dir))
+    if not (0 <= args.brand_link_pct <= 100):
+        raise WorkbenchError("INVALID_PCT", "--brand-link-pct must be 0..100.")
+    cid = f"CEP{len(ledger['ceps']) + 1}"
+    item = {
+        "id": cid,
+        "situation": args.situation.strip(),
+        "cue_type": args.cue_type,
+        "category_size": args.category_size,
+        "brand_link_pct": args.brand_link_pct,
+        "rival_owner": (args.rival_owner or "uncontested").strip(),
+        "priority_tier": args.priority_tier,
+    }
+    ledger["ceps"].append(item)
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {"status": "OK", "cep": item, "cep_count": len(ledger["ceps"])}
+
+
+def cmd_strat_dba(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_strat_ledger(Path(args.state_dir))
+    if not (0 <= args.fame_pct <= 100) or not (0 <= args.uniqueness_pct <= 100):
+        raise WorkbenchError("INVALID_PCT", "--fame-pct and --uniqueness-pct must be 0..100.")
+    if args.fame_pct >= 50 and args.uniqueness_pct >= 50:
+        quadrant = "USE_OR_LOSE"
+    elif args.fame_pct < 50 and args.uniqueness_pct >= 50:
+        quadrant = "INVEST_TO_BUILD"
+    elif args.fame_pct >= 50 and args.uniqueness_pct < 50:
+        quadrant = "AVOID_OR_TEST"
+    else:
+        quadrant = "IGNORE_OR_DROP"
+    action = args.proposed_action or ("keep" if quadrant == "USE_OR_LOSE" else "invest")
+    trap = (quadrant == "USE_OR_LOSE" and action == "retire")
+    did = f"DBA{len(ledger['dbas']) + 1}"
+    item = {
+        "id": did,
+        "asset": args.asset.strip(),
+        "asset_type": args.asset_type,
+        "fame_pct": args.fame_pct,
+        "uniqueness_pct": args.uniqueness_pct,
+        "quadrant": quadrant,
+        "proposed_action": action,
+        "premature_rebrand_trap": trap,
+    }
+    ledger["dbas"].append(item)
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {
+        "status": "WARN" if trap or quadrant == "AVOID_OR_TEST" else "OK",
+        "dba": item,
+        "warning": (
+            "PREMATURE_REBRAND_TRAP: retiring a USE_OR_LOSE distinctive asset destroys mental availability."
+            if trap else (
+                "COMPETITOR_ATTRIBUTION_RISK: AVOID_OR_TEST asset has high fame but low uniqueness."
+                if quadrant == "AVOID_OR_TEST" else None
+            )
+        ),
+    }
+
+
+def cmd_strat_architecture(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_strat_ledger(Path(args.state_dir))
+    folded_pos = _fold(args.positioning_statement)
+    cliches = [c for c in STRATEGY_CLICHES if _fold(c) in folded_pos]
+    arch = {
+        "positioning_statement": args.positioning_statement.strip(),
+        "cultural_tension": args.cultural_tension.strip(),
+        "pillars": {
+            "marka_stratejisi": args.pillar_strategy.strip(),
+            "entegre_iletisim": args.pillar_imc.strip(),
+            "reklam_filmi_kampanya": args.pillar_film.strip(),
+            "sosyal_medya_ai": args.pillar_social_ai.strip(),
+        },
+        "cliches_detected": cliches,
+        "updated_at": utc_now_iso(),
+    }
+    ledger["architecture"] = arch
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {
+        "status": "WARN" if cliches else "OK",
+        "architecture": arch,
+        "next": "Run strat-check to validate CEP/DBA rigor and render BRAND_ARCHITECTURE.md.",
+    }
+
+
+def cmd_strat_check(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_strat_ledger(Path(args.state_dir))
+    state_dir = Path(args.state_dir)
+    out = Path(args.output) if args.output else (state_dir / "BRAND_ARCHITECTURE.md")
+    blockers: List[str] = []
+    warnings: List[str] = []
+    ceps = ledger["ceps"]
+    dbas = ledger["dbas"]
+    arch = ledger.get("architecture")
+
+    if len(ceps) < 3:
+        blockers.append(f"INSUFFICIENT_CEPS: map at least 3 Category Entry Points (have {len(ceps)}).")
+    if not any(c["priority_tier"] == "GROWTH" for c in ceps):
+        blockers.append("NO_GROWTH_CEP: nominate at least one GROWTH whitespace buying situation.")
+    if len(dbas) < 2:
+        blockers.append(f"INSUFFICIENT_DBAS: audit at least 2 Distinctive Brand Assets on Fame x Uniqueness (have {len(dbas)}).")
+    if dbas and not any(d["quadrant"] in {"USE_OR_LOSE", "INVEST_TO_BUILD"} for d in dbas):
+        blockers.append("NO_OWNABLE_DBA: brand lacks any high-uniqueness asset; add an INVEST_TO_BUILD asset plan.")
+    traps = [d["asset"] for d in dbas if d.get("premature_rebrand_trap")]
+    if traps:
+        blockers.append(f"PREMATURE_REBRAND_TRAP: refusing to silently retire USE_OR_LOSE asset(s): {', '.join(traps)}.")
+    if not arch:
+        blockers.append("MISSING_ARCHITECTURE: map positioning across Karbonat's 4 pillars via strat-architecture.")
+    elif len(arch.get("cliches_detected", [])) >= 2:
+        blockers.append(f"HOLLOW_POSITIONING_CLICHES: replace generic buzzwords ({', '.join(arch['cliches_detected'])}) with sharp category contrast.")
+    elif arch and arch.get("cliches_detected"):
+        warnings.append(f"Buzzword watch: {', '.join(arch['cliches_detected'])} — back with concrete proof.")
+
+    gate = "BOARDROOM_READY" if not blockers else "STRATEGY_NEEDS_SHARPENING"
+    lines = [
+        f"# Brand Strategy Architecture — {ledger['brand']} ({ledger['category']} · {ledger['market']})",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Head of Strategy Gate:** `{gate}`",
+        f"- **Business Ambition:** {ledger['business_ambition']}",
+        f"- **Perception Shift:** {ledger['current_perception']} → **{ledger['desired_territory']}**",
+        "",
+        "## Category Entry Points (Mental Availability Map)",
+        "| ID | Buying Situation | Cue | Size | Brand Link % | Rival Owner | Tier |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for c in ceps:
+        lines.append(f"| {c['id']} | {c['situation']} | {c['cue_type']} | {c['category_size']} | {c['brand_link_pct']}% | {c['rival_owner']} | **{c['priority_tier']}** |")
+    lines += [
+        "",
+        "## Distinctive Brand Assets (Jenni Romaniuk Fame × Uniqueness Grid)",
+        "| ID | Asset | Type | Fame % | Uniqueness % | Quadrant | Action |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for d in dbas:
+        lines.append(f"| {d['id']} | {d['asset']} | {d['asset_type']} | {d['fame_pct']}% | {d['uniqueness_pct']}% | `{d['quadrant']}` | {d['proposed_action']} |")
+    if arch:
+        lines += [
+            "",
+            "## Karbonat 4-Pillar Communication Architecture",
+            f"- **Positioning Territory:** {arch['positioning_statement']}",
+            f"- **Cultural Tension:** {arch['cultural_tension']}",
+            f"- **1. Marka Stratejisi & Konumlandırma:** {arch['pillars']['marka_stratejisi']}",
+            f"- **2. Entegre Pazarlama İletişimi:** {arch['pillars']['entegre_iletisim']}",
+            f"- **3. Reklam Filmi & Kampanya:** {arch['pillars']['reklam_filmi_kampanya']}",
+            f"- **4. Sosyal Medya & AI İçerik:** {arch['pillars']['sosyal_medya_ai']}",
+        ]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {
+        "status": "PASS" if not blockers else "FAIL",
+        "gate": gate,
+        "blockers": blockers,
+        "warnings": warnings,
+        "report": str(out),
+    }
+
+
+# ----------------------------------------------- as-newbiz-chemistry-radar
+# Proactive outbound CMO chemistry & verified Karbonat Ödül Müzesi matcher
+# (189 awards across 30 brands: 38 Felis, 24 Kristal Elma, 10 Brandverse, 2 Effie).
+
+NEWBIZ_LEDGER_NAME = "newbiz_ledger.json"
+NEWBIZ_NEEDS = ("integrated", "brand-strategy", "ai-production", "audio-radio", "social-growth", "low-budget-impact")
+
+KARBONAT_PROOF_CATALOG: List[Dict[str, Any]] = [
+    {
+        "id": "KP1", "brand": "PizzaLazza", "campaign": "Kıran Kırana Mücadele",
+        "categories": ["qsr", "food", "retail", "gaming", "fmcg"],
+        "needs": ["low-budget-impact", "social-growth", "integrated"],
+        "awards": "Altın Felis (Digital & Mobile), Brandverse Gold (Mobile-First) & Silver (Branded Games), IMA Gold (Low-Budget Digital)",
+        "proof_angle": "Outsized digital & mobile engagement on disciplined media budgets.",
+    },
+    {
+        "id": "KP2", "brand": "Nestlé SMA", "campaign": "Ninni Haberler & Uyuyan Oyuncaklar",
+        "categories": ["healthcare", "baby", "fmcg", "parenting", "wellness"],
+        "needs": ["ai-production", "brand-strategy", "integrated"],
+        "awards": "Altın Felis (Healthcare & Wellness + Print/Publishing), IMA Gold (Digital Health)",
+        "proof_angle": "Human-empathy AI & regulated-category creative rigor that wins juries and parents.",
+    },
+    {
+        "id": "KP3", "brand": "Pimapen", "campaign": "Şehri Sessize Alın",
+        "categories": ["durables", "home", "construction", "b2c"],
+        "needs": ["audio-radio", "brand-strategy", "integrated"],
+        "awards": "2× Gümüş Kristal Elma (Radio & Audio), IMA Gold (Radio/Digital Audio)",
+        "proof_angle": "Turning a functional product benefit (acoustic insulation) into memorable craft.",
+    },
+    {
+        "id": "KP4", "brand": "Subway", "campaign": "Cocolimo / Aşkımızın Meyvesi",
+        "categories": ["qsr", "food", "retail", "youth"],
+        "needs": ["ai-production", "social-growth"],
+        "awards": "2× IMA Gold (Social Media / Multi-Platform AI Series)",
+        "proof_angle": "High-velocity AI-native TikTok/Instagram storytelling without losing brand distinctiveness.",
+    },
+    {
+        "id": "KP5", "brand": "Yerim", "campaign": "Karışan Yemekler",
+        "categories": ["delivery", "food", "app", "tech"],
+        "needs": ["ai-production", "low-budget-impact"],
+        "awards": "IMA Gold (AI Creative Design)",
+        "proof_angle": "Turning a real consumer pain point into award-winning AI visual craft.",
+    },
+    {
+        "id": "KP6", "brand": "Pierre Cardin", "campaign": "Her Mevsim Yenilen",
+        "categories": ["fashion", "apparel", "retail", "lifestyle"],
+        "needs": ["integrated", "brand-strategy"],
+        "awards": "Full-funnel ATL, digital & OOH flagship seasonal platform",
+        "proof_angle": "One unified Marka Takımı running TV film, digital, and OOH under a single idea.",
+    },
+    {
+        "id": "KP7", "brand": "Fakir Hausgeräte", "campaign": "İlk Kelimemiz, Annemiz",
+        "categories": ["appliances", "durables", "electronics", "home"],
+        "needs": ["brand-strategy", "integrated"],
+        "awards": "Emotion-led integrated seasonal campaign breaking category clichés",
+        "proof_angle": "Replacing feature-spec appliance clichés with sharp Turkish human truth.",
+    },
+    {
+        "id": "KP8", "brand": "Nesine", "campaign": "Bahsin Adı Nesine",
+        "categories": ["sports", "betting", "fintech", "app", "regulated"],
+        "needs": ["integrated", "social-growth", "brand-strategy"],
+        "awards": "Long-term category-leader brand platform under strict regulatory guardrails",
+        "proof_angle": "Sustained cultural relevance & fast-turnaround Marka Takımı velocity.",
+    },
+]
+
+
+def _load_newbiz_ledger(state_dir: Path) -> Tuple[Path, Dict[str, Any]]:
+    path = state_dir / NEWBIZ_LEDGER_NAME
+    if not path.is_file():
+        raise WorkbenchError("NO_NEWBIZ_SCAN", "Start with biz-scan first.")
+    return path, load_json(path, {})
+
+
+def cmd_biz_scan(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / NEWBIZ_LEDGER_NAME
+    if path.is_file() and not args.force:
+        raise WorkbenchError("NEWBIZ_EXISTS", "A new-business target is already active (pass --force to replace).")
+    ledger = {
+        "prospect": args.prospect.strip(),
+        "category": args.category.strip(),
+        "cmo_name": (args.cmo_name or "CMO / Marketing Director").strip(),
+        "rival_cliche": args.rival_cliche.strip(),
+        "whitespace_angle": args.whitespace_angle.strip(),
+        "trigger_event": args.trigger_event.strip(),
+        "matched_proofs": [],
+        "chemistry": None,
+        "created_at": utc_now_iso(),
+        "updated_at": utc_now_iso(),
+    }
+    save_json(path, ledger)
+    return {
+        "status": "OK",
+        "prospect": ledger["prospect"],
+        "next": "Match verified Karbonat Ödül Müzesi proof points with biz-proof-match, then stage biz-chemistry.",
+    }
+
+
+def cmd_biz_proof_match(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_newbiz_ledger(Path(args.state_dir))
+    cat_q = _fold(args.category or ledger["category"])
+    need = args.need
+    scored: List[Tuple[int, Dict[str, Any]]] = []
+    for item in KARBONAT_PROOF_CATALOG:
+        score = 0
+        if need in item["needs"]:
+            score += 3
+        if any(c in cat_q or cat_q in c for c in item["categories"]):
+            score += 2
+        if score > 0:
+            scored.append((score, item))
+    scored.sort(key=lambda x: (-x[0], x[1]["id"]))
+    top = [x[1] for x in scored[:3]] or KARBONAT_PROOF_CATALOG[:2]
+    ledger["matched_proofs"] = top
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {
+        "status": "OK",
+        "museum_summary": "189 awards across 30 brands (38 Felis, 24 Kristal Elma, 10 Brandverse, 2 Effie, IMA Golds)",
+        "matched_count": len(top),
+        "matched_proofs": top,
+    }
+
+
+def cmd_biz_chemistry(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_newbiz_ledger(Path(args.state_dir))
+    blockers: List[str] = []
+    if args.includes_free_creative_concepts:
+        blockers.append("FREE_SPEC_TRAP_BLOCKED: Chemistry meetings sell diagnostic sharpness, strategic provocation & Marka Takımı stability — never give away unpaid campaign scripts.")
+    chem = {
+        "meeting_goal": args.meeting_goal.strip(),
+        "provocation_question": args.provocation_question.strip(),
+        "marka_takimi_pitch": args.marka_takimi_pitch.strip(),
+        "no_free_spec_boundary": args.no_free_spec_boundary.strip(),
+        "includes_free_creative_concepts": bool(args.includes_free_creative_concepts),
+        "blockers": blockers,
+        "updated_at": utc_now_iso(),
+    }
+    ledger["chemistry"] = chem
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {
+        "status": "FAIL" if blockers else "PASS",
+        "chemistry": chem,
+        "next": "Run biz-door-opener to generate the 1-page CMO_DOOR_OPENER.md brief.",
+    }
+
+
+def cmd_biz_door_opener(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_newbiz_ledger(Path(args.state_dir))
+    state_dir = Path(args.state_dir)
+    out = Path(args.output) if args.output else (state_dir / "CMO_DOOR_OPENER.md")
+    chem = ledger.get("chemistry") or {}
+    if chem.get("blockers"):
+        return {
+            "status": "FAIL",
+            "gate": "FREE_SPEC_TRAP_BLOCKED",
+            "blockers": chem["blockers"],
+        }
+    lines = [
+        f"# 1-Page CMO Door-Opener — {ledger['prospect']} ({ledger['category']})",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Prepared for:** {ledger['cmo_name']} | **Trigger:** {ledger['trigger_event']}",
+        f"- **Category Sea of Sameness:** {ledger['rival_cliche']}",
+        f"- **Karbonat Whitespace Thesis:** {ledger['whitespace_angle']}",
+        "",
+        "## Verified Karbonat Ödül Müzesi Proof Points (189 Awards · 30 Brands)",
+    ]
+    for p in ledger["matched_proofs"]:
+        lines.append(f"- **{p['brand']} — \"{p['campaign']}\"** ({p['awards']}): {p['proof_angle']}")
+    if chem:
+        lines += [
+            "",
+            "## 30-Minute Chemistry Meeting Architecture (Zero Unpaid Spec)",
+            f"- **Meeting Goal:** {chem['meeting_goal']}",
+            f"- **Opening Provocation Question:** {chem['provocation_question']}",
+            f"- **Why Karbonat's Marka Takımı Wins:** {chem['marka_takimi_pitch']}",
+            f"- **Anti-Free-Spec Boundary:** {chem['no_free_spec_boundary']}",
+        ]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {
+        "status": "PASS",
+        "gate": "READY_FOR_CMO_OUTREACH",
+        "report": str(out),
+        "matched_proof_ids": [p["id"] for p in ledger["matched_proofs"]],
+    }
+
+
 # ------------------------------------------------------------ playbooks
 # Orchestration without a state machine: pre-composed skill chains for the
 # recurring work shapes. Each step names the skill, what it contributes, and
@@ -7946,6 +8645,63 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
             {"skill": "as-devil-advocate",
              "does": "run --archetype pitch before stepping into the client room",
              "gate": "verdict is not BLOCK"},
+        ],
+    },
+    "win-award": {
+        "purpose": "Convert a successful Karbonat campaign into a jury-winning Effie / Felis / Kristal Elma / Brandverse submission with zero disqualification risk",
+        "steps": [
+            {"skill": "as-award-jury-simulator",
+             "does": "open award case (award-open) and log baseline-to-result metrics with sources & confounder isolation (award-evidence)",
+             "gate": ">=1 non-vanity sourced metric logged with baseline"},
+            {"skill": "as-evidence-audit",
+             "does": "verify every claim and number in the case draft against primary sources",
+             "gate": "audit-report PASS with zero unsupported numbers"},
+            {"skill": "as-award-jury-simulator",
+             "does": "score against official Effie/Kristal/Felis/Brandverse rubric (award-score) and run DQ linter (award-audit)",
+             "gate": "award-audit SUBMISSION_READY (zero blind leaks, no forbidden Effie case video)"},
+            {"skill": "as-devil-advocate",
+             "does": "simulate a skeptical RVD client-jury member attacking attribution and confounding variables",
+             "gate": "verdict is not BLOCK"},
+            {"skill": "as-award-jury-simulator",
+             "does": "emit final Effie blind architecture or 2-minute Felis/Kristal case-film script (award-pack)",
+             "gate": "AWARD_CASE.md rendered cleanly"},
+        ],
+    },
+    "architect-brand": {
+        "purpose": "Cenk's Head of Strategy pipeline — Ehrenberg-Bass CEPs & Distinctive Brand Assets mapped into Karbonat's 4-pillar architecture",
+        "steps": [
+            {"skill": "as-question-contract",
+             "does": "pin the commercial ambition, market scope and decision maker",
+             "gate": "qc-check READY"},
+            {"skill": "as-brand-strategy-architect",
+             "does": "map >=3 Category Entry Points (strat-cep) and audit >=2 Distinctive Brand Assets on Fame x Uniqueness (strat-dba)",
+             "gate": "no unapproved PREMATURE_REBRAND_TRAP"},
+            {"skill": "as-grill-improve",
+             "does": "stress-test the desired territory and Double Crux consumer tension",
+             "gate": "grill-synthesize HARDENED"},
+            {"skill": "as-brand-strategy-architect",
+             "does": "map positioning across Karbonat's 4 pillars (strat-architecture) and run strat-check",
+             "gate": "strat-check BOARDROOM_READY -> BRAND_ARCHITECTURE.md"},
+            {"skill": "as-brief-deconstructor",
+             "does": "cascade the approved brand architecture into the first Marka Takımı campaign brief",
+             "gate": "brief-check READY_FOR_CREATIVE"},
+        ],
+    },
+    "hunt-newbiz": {
+        "purpose": "Proactive outbound CMO chemistry pipeline — win CMOs with category whitespace & verified 189-award proof before an unpaid 6-agency RFP exists",
+        "steps": [
+            {"skill": "as-newbiz-chemistry-radar",
+             "does": "pin prospect trigger, rival sea-of-sameness cliché and whitespace thesis (biz-scan)",
+             "gate": "clear commercial trigger and non-generic angle"},
+            {"skill": "as-wide-search",
+             "does": "optional: verify top 3-5 rival brand claims & tone in a sourced matrix",
+             "gate": "sea-of-sameness evidence backed by live brand messaging"},
+            {"skill": "as-newbiz-chemistry-radar",
+             "does": "match verified Karbonat Ödül Müzesi proof points (biz-proof-match) and pass Anti-Free-Spec chemistry gate (biz-chemistry)",
+             "gate": "biz-door-opener READY_FOR_CMO_OUTREACH -> CMO_DOOR_OPENER.md"},
+            {"skill": "as-agency-president",
+             "does": "if an RFP follows, run agency-pitch-gate before committing Marka Takımı hours",
+             "gate": "GO or CONDITIONAL_GO"},
         ],
     },
 }
@@ -8563,6 +9319,45 @@ SKILL_ROUTES: Dict[str, Dict[str, Any]] = {
         "stop_rule": "editorial-check must PASS (responsive viewport, inlined CSS, H1 hierarchy, zero placeholders) before client preview",
         "also_consider": ["as-design-asset-studio", "as-ai-visual-director", "as-pitch-deck-craft"],
     },
+    "as-award-jury-simulator": {
+        "wants": "Simulate Effie Türkiye, Felis, Kristal Elma & Brandverse juries with official weights, DQ linters (blind leaks, forbidden Effie case video) and case-film scripts",
+        "wants_tr": "Effie Türkiye, Felis, Kristal Elma ve Brandverse jürilerini resmi ağırlıklar, diskalifiye kontrolleri ve 2 dk vaka filmi senaryosuyla simüle etme",
+        "core": "1) Open program & log sourced baseline/result/confounder metrics (award-open + award-evidence). 2) Score on official rubric (award-score). 3) Run award-audit to catch Effie blind leaks or forbidden case videos before award-pack.",
+        "triggers": ["effie", "felis", "kristal elma", "brandverse", "award case", "award submission",
+                     "jury simulator", "case film script", "ödül başvurusu", "ödül dosyası",
+                     "vaka filmi", "jüri simülatörü", "effie başvurusu", "kristal elma başvurusu"],
+        "read": ["SKILL.md", "references/award-rubrics-turkey.md"],
+        "template": "templates/award-case.md",
+        "first_command": "award-open --campaign \"...\" --brand \"...\" --program effie --category \"...\" --air-dates \"2026-01..2026-06\"",
+        "stop_rule": "award-audit must return SUBMISSION_READY (zero Effie blind leaks, zero forbidden case videos, sourced baselines & confounders addressed) before filing",
+        "also_consider": ["as-evidence-audit", "as-devil-advocate", "as-editorial-showcase"],
+    },
+    "as-brand-strategy-architect": {
+        "wants": "Cenk's Head of Strategy desk: Ehrenberg-Bass Category Entry Points (CEPs), Jenni Romaniuk Distinctive Brand Assets (Fame x Uniqueness) & Karbonat 4-pillar architecture",
+        "wants_tr": "Head of Strategy masası: Ehrenberg-Bass Kategori Giriş Noktaları (CEP), Ayırt Edici Marka Varlıkları (DBA) ve Karbonat 4 sütunlu marka mimarisi",
+        "core": "1) Pin commercial ambition & perception shift (strat-open). 2) Map >=3 CEPs and audit >=2 DBAs on Fame x Uniqueness to block premature rebrands. 3) Map positioning across Karbonat's 4 pillars and pass strat-check.",
+        "triggers": ["brand architecture", "brand positioning", "category entry point", "distinctive brand asset",
+                     "ehrenberg-bass", "mental availability", "head of strategy", "marka stratejisi",
+                     "marka konumlandırma", "marka mimarisi", "kategori giriş noktası", "ayırt edici marka varlığı"],
+        "read": ["SKILL.md", "references/ehrenberg-bass-strategy.md"],
+        "template": "templates/brand-architecture.md",
+        "first_command": "strat-open --brand \"...\" --category \"...\" --business-ambition \"...\" --current-perception \"...\" --desired-territory \"...\"",
+        "stop_rule": "strat-check must return BOARDROOM_READY (>=3 CEPs with GROWTH whitespace, >=2 DBAs, zero unapproved premature rebrand traps)",
+        "also_consider": ["as-brief-deconstructor", "as-grill-improve", "as-get-more-perspective"],
+    },
+    "as-newbiz-chemistry-radar": {
+        "wants": "Proactive outbound CMO chemistry & 1-page door-opener matcher using Karbonat's verified 189-award Ödül Müzesi and Anti-Free-Spec boundary",
+        "wants_tr": "Proaktif CMO tanışma toplantısı, kategori körlüğü (sea of sameness) analizi ve Karbonat'ın 189 ödüllü arşivinden kanıt eşleştirici",
+        "core": "1) Pin prospect trigger & category sea-of-sameness cliché (biz-scan). 2) Match verified Karbonat Ödül Müzesi proof points (biz-proof-match). 3) Pass Anti-Free-Spec gate (biz-chemistry) and emit CMO_DOOR_OPENER.md.",
+        "triggers": ["new business", "cmo outreach", "chemistry meeting", "door opener", "sea of sameness",
+                     "outbound pitch", "prospect scan", "yeni iş geliştirme", "cmo toplantısı",
+                     "tanışma toplantısı", "kapı açıcı", "proaktif teklif", "ödül müzesi eşleştir"],
+        "read": ["SKILL.md", "references/cmo-chemistry-playbook.md"],
+        "template": "templates/cmo-door-opener.md",
+        "first_command": "biz-scan --prospect \"...\" --category \"...\" --rival-cliche \"...\" --whitespace-angle \"...\" --trigger-event \"...\"",
+        "stop_rule": "biz-chemistry must pass Anti-Free-Spec gate (zero unpaid campaign concepts given away in chemistry meetings)",
+        "also_consider": ["as-agency-president", "as-wide-search", "as-pitch-deck-craft"],
+    },
 }
 
 _WORD_START = r"(?<![a-z0-9çğıöşüâîû])"
@@ -8617,6 +9412,19 @@ def _route_prompt(prompt: str) -> List[Dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 INTENT_RULES: List[Dict[str, Any]] = [
+    {"intent": "award_jury_simulator", "skill": "as-award-jury-simulator", "advisory_mode": None,
+     "patterns": ["effie", "felis", "kristal elma", "brandverse", "award case", "award submission",
+                  "ödül başvurusu", "ödül dosyası", "vaka filmi", "jüri simülatörü"],
+     "means": "score and compliance-lint an Effie, Felis, Kristal Elma or Brandverse award submission"},
+    {"intent": "brand_strategy_architect", "skill": "as-brand-strategy-architect", "advisory_mode": None,
+     "patterns": ["brand architecture", "brand positioning", "category entry point", "distinctive brand asset",
+                  "ehrenberg-bass", "mental availability", "marka stratejisi", "marka konumlandırma",
+                  "marka mimarisi", "kategori giriş noktası"],
+     "means": "architect evidence-based brand positioning with CEPs, DBAs and Karbonat's 4 pillars"},
+    {"intent": "newbiz_chemistry_radar", "skill": "as-newbiz-chemistry-radar", "advisory_mode": None,
+     "patterns": ["new business", "cmo outreach", "chemistry meeting", "door opener", "sea of sameness",
+                  "yeni iş geliştirme", "cmo toplantısı", "tanışma toplantısı", "kapı açıcı"],
+     "means": "prepare a proactive CMO door-opener brief matched to Karbonat's verified Ödül Müzesi"},
     {"intent": "design_asset_studio", "skill": "as-design-asset-studio", "advisory_mode": None,
      "patterns": ["infographic", "poster", "social media graphic", "carousel", "theme palette",
                   "infografik", "afiş", "sosyal medya görseli", "karusel", "tema paleti"],
@@ -10148,13 +10956,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_cd_production)
 
     p = sub.add_parser("cd-rok-check",
-                       help="RÖK (Reklam Ozdenetim Kurulu) & AI IP/likeness compliance pre-flight")
+                       help="RÖK (Reklam Ozdenetim Kurulu), Ticaret Bakanligi Madde 23/A & AI IP/likeness compliance pre-flight")
     p.add_argument("--comparative-claim", action="store_true", dest="comparative_claim")
     p.add_argument("--substantiation")
     p.add_argument("--regulated-category", action="store_true", dest="regulated_category")
     p.add_argument("--legal-review-note", dest="legal_review_note")
     p.add_argument("--ip-likeness-clear", action="store_true", dest="ip_likeness_clear")
     p.add_argument("--ai-disclosure-needed", action="store_true", dest="ai_disclosure_needed")
+    p.add_argument("--influencer-in-kind", action="store_true", dest="influencer_in_kind")
+    p.add_argument("--influencer-disclosure-verified", action="store_true", dest="influencer_disclosure_verified")
+    p.add_argument("--ai-virtual-human", action="store_true", dest="ai_virtual_human")
+    p.add_argument("--ai-virtual-disclosure-added", action="store_true", dest="ai_virtual_disclosure_added")
     p.set_defaults(func=cmd_cd_rok_check)
 
     p = sub.add_parser("cd-verdict",
@@ -10314,6 +11126,120 @@ def build_parser() -> argparse.ArgumentParser:
                        help="Validate an editorial HTML spread or microsite for responsive viewport, inlined CSS, H1 and zero placeholders")
     p.add_argument("--file", required=True)
     p.set_defaults(func=cmd_editorial_check)
+
+    # ---- v5.4 Karbonat Head of Strategy, Award Museum & Proactive New-Biz Suite
+    p = sub.add_parser("award-open", help="Initialize an Effie, Felis, Kristal Elma or Brandverse award submission")
+    p.add_argument("--campaign", required=True)
+    p.add_argument("--brand", required=True)
+    p.add_argument("--program", required=True, choices=AWARD_PROGRAMS)
+    p.add_argument("--category", required=True)
+    p.add_argument("--air-dates", required=True, dest="air_dates")
+    p.add_argument("--agency-name", default="Karbonat", dest="agency_name")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_award_open)
+
+    p = sub.add_parser("award-evidence", help="Log sourced baseline, result and confounder-isolation evidence for an award case")
+    p.add_argument("--metric", required=True)
+    p.add_argument("--baseline")
+    p.add_argument("--result", required=True)
+    p.add_argument("--source")
+    p.add_argument("--confounder")
+    p.add_argument("--isolation-method", dest="isolation_method")
+    p.add_argument("--vanity-only", action="store_true", dest="vanity_only")
+    p.set_defaults(func=cmd_award_evidence)
+
+    p = sub.add_parser("award-score", help="Score an award case against official Effie, Kristal Elma, Felis or Brandverse rubrics")
+    p.add_argument("--challenge", type=int)
+    p.add_argument("--insight", type=int)
+    p.add_argument("--execution", type=int)
+    p.add_argument("--results", type=int)
+    p.add_argument("--prejury-avg", type=float, dest="prejury_avg")
+    p.add_argument("--main-score", type=int, dest="main_score")
+    p.add_argument("--positive-vote-pct", type=int, dest="positive_vote_pct")
+    p.add_argument("--final-score", type=float, dest="final_score")
+    p.add_argument("--strategy", type=int)
+    p.add_argument("--creativity", type=int)
+    p.add_argument("--reach", type=int)
+    p.set_defaults(func=cmd_award_score)
+
+    p = sub.add_parser("award-audit", help="Lint an award draft for disqualification traps (Effie blind leaks, forbidden case video, missing baseline/confounders)")
+    p.add_argument("--draft-file", dest="draft_file")
+    p.add_argument("--has-case-video", action="store_true", dest="has_case_video")
+    p.add_argument("--has-creative-samples", action="store_true", dest="has_creative_samples")
+    p.add_argument("--word-limit", type=int, dest="word_limit")
+    p.add_argument("--originality-cleared", action="store_true", dest="originality_cleared")
+    p.set_defaults(func=cmd_award_audit)
+
+    p = sub.add_parser("award-pack", help="Render AWARD_CASE.md (Effie blind 4-section blueprint or 2-min Felis/Kristal case-film script)")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_award_pack)
+
+    p = sub.add_parser("strat-open", help="Initialize a Brand Strategy Architecture (Head of Strategy desk)")
+    p.add_argument("--brand", required=True)
+    p.add_argument("--category", required=True)
+    p.add_argument("--market", default="Turkey")
+    p.add_argument("--business-ambition", required=True, dest="business_ambition")
+    p.add_argument("--current-perception", required=True, dest="current_perception")
+    p.add_argument("--desired-territory", required=True, dest="desired_territory")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_strat_open)
+
+    p = sub.add_parser("strat-cep", help="Map an Ehrenberg-Bass Category Entry Point (CEP) for Mental Availability")
+    p.add_argument("--situation", required=True)
+    p.add_argument("--cue-type", required=True, dest="cue_type", choices=CEP_CUES)
+    p.add_argument("--category-size", required=True, dest="category_size", choices=CD_RISK_LEVELS)
+    p.add_argument("--brand-link-pct", type=int, required=True, dest="brand_link_pct")
+    p.add_argument("--rival-owner", dest="rival_owner")
+    p.add_argument("--priority-tier", required=True, dest="priority_tier", choices=CEP_TIERS)
+    p.set_defaults(func=cmd_strat_cep)
+
+    p = sub.add_parser("strat-dba", help="Audit a Distinctive Brand Asset on Jenni Romaniuk's Fame x Uniqueness Grid")
+    p.add_argument("--asset", required=True)
+    p.add_argument("--asset-type", required=True, dest="asset_type", choices=DBA_TYPES)
+    p.add_argument("--fame-pct", type=int, required=True, dest="fame_pct")
+    p.add_argument("--uniqueness-pct", type=int, required=True, dest="uniqueness_pct")
+    p.add_argument("--proposed-action", dest="proposed_action", choices=DBA_ACTIONS)
+    p.set_defaults(func=cmd_strat_dba)
+
+    p = sub.add_parser("strat-architecture", help="Map brand positioning across Karbonat's 4 real service pillars")
+    p.add_argument("--pillar-strategy", required=True, dest="pillar_strategy")
+    p.add_argument("--pillar-imc", required=True, dest="pillar_imc")
+    p.add_argument("--pillar-film", required=True, dest="pillar_film")
+    p.add_argument("--pillar-social-ai", required=True, dest="pillar_social_ai")
+    p.add_argument("--cultural-tension", required=True, dest="cultural_tension")
+    p.add_argument("--positioning-statement", required=True, dest="positioning_statement")
+    p.set_defaults(func=cmd_strat_architecture)
+
+    p = sub.add_parser("strat-check", help="Gate brand strategy rigor (CEPs, DBAs, Premature Rebrand Trap, cliché scan) -> BRAND_ARCHITECTURE.md")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_strat_check)
+
+    p = sub.add_parser("biz-scan", help="Scan a prospect's category Sea of Sameness & commercial trigger event")
+    p.add_argument("--prospect", required=True)
+    p.add_argument("--category", required=True)
+    p.add_argument("--cmo-name", dest="cmo_name")
+    p.add_argument("--rival-cliche", required=True, dest="rival_cliche")
+    p.add_argument("--whitespace-angle", required=True, dest="whitespace_angle")
+    p.add_argument("--trigger-event", required=True, dest="trigger_event")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_biz_scan)
+
+    p = sub.add_parser("biz-proof-match", help="Match prospect need to verified Karbonat Ödül Müzesi proof points (189 awards)")
+    p.add_argument("--need", required=True, choices=NEWBIZ_NEEDS)
+    p.add_argument("--category")
+    p.set_defaults(func=cmd_biz_proof_match)
+
+    p = sub.add_parser("biz-chemistry", help="Stage a 30-min CMO chemistry meeting with strict Anti-Free-Spec boundary")
+    p.add_argument("--meeting-goal", required=True, dest="meeting_goal")
+    p.add_argument("--provocation-question", required=True, dest="provocation_question")
+    p.add_argument("--marka-takimi-pitch", required=True, dest="marka_takimi_pitch")
+    p.add_argument("--no-free-spec-boundary", required=True, dest="no_free_spec_boundary")
+    p.add_argument("--includes-free-creative-concepts", action="store_true", dest="includes_free_creative_concepts")
+    p.set_defaults(func=cmd_biz_chemistry)
+
+    p = sub.add_parser("biz-door-opener", help="Render 1-page CMO_DOOR_OPENER.md outreach brief")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_biz_door_opener)
 
     p = sub.add_parser("prompt-fix",
                        help="Understand a raw prompt: normalize it, classify the intent, "

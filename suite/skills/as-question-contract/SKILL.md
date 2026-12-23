@@ -1,6 +1,6 @@
 ---
 name: as-question-contract
-description: Use for clarify the request, before you start, what do you actually need, scope it, soruyu netleştir, tam olarak ne istiyorsun. Pins the question, decision informed, consumer, decided vs open before tokens are spent; runs vague-term scan, READY/NEEDS_INPUT gate and records stated assumptions.
+description: Use for clarify request, scope it, soruyu netleştir. Pins question, decision, consumer, decided vs open with vague-term scan, READY gate and stated assumptions.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

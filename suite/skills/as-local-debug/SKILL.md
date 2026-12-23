@@ -1,6 +1,6 @@
 ---
 name: as-local-debug
-description: Scoped root-cause debugging for a bug in a file the user names; records the case, reads only the declared target files inside the project root, tests at most 2 hypotheses with predictions before editing, and writes a root-cause report or an escalation brief; use for failing tests, stack traces and reproducible errors.
+description: Scoped root-cause debugging for named files; records case, tests at most 2 falsifiable hypotheses before editing, and writes a root-cause or escalation report; use for failing tests and stack traces.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

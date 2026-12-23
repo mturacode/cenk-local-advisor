@@ -1,8 +1,8 @@
-# cenk-local-advisor 5.3.0 (Karbonat President & Creative Director — Claude Desktop Edition)
+# cenk-local-advisor 5.4.0 (Karbonat Founder, Agency President & Head of Strategy — Claude Desktop Edition)
 
 > **from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!**
 
-A provider-neutral advisory & creative system tailored for **Cenk Gümüşçüoğlu** (Agency President & Creative Director / Head of Strategy at **[Karbonat](https://karbonat.com)**) — **29 skills + 12 playbooks** built for **Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor, OpenCode, and any AGENTS.md-compatible agent**.
+A provider-neutral advisory, brand-strategy, award-jury & creative system tailored for **Cenk Gümüşçüoğlu** (Founder, Agency President & **Head of Strategy** at **[Karbonat](https://karbonat.com)**; IAB Türkiye Board Member) — **32 skills + 15 playbooks** built for **Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor, OpenCode, and any AGENTS.md-compatible agent**.
 
 The suite depends on no search vendor, no API key, and no MCP server. When web access is needed, it uses only the search and fetch tools your host already provides. All ledger, scoring, audit and verification work is done by a single standard-library Python file (`workbench.py`) that runs offline and deterministically.
 
@@ -47,6 +47,9 @@ Built on the user's own `workbench.py` and `tools/generate_shared.py`. The v2.1 
 | `as-pitch-deck-craft` | Claude Desktop pitch deck & client-doc craft: assertion-led slides, anti-AI-slop brand-creative rules, wall-of-text guard, placeholder scan & Visual QA loop | `deck-init`, `deck-slide`, `deck-qa`, `deck-check` |
 | `as-design-asset-studio` | Claude Desktop visual design studio: 11 curated theme palettes, 21×21 infographic layout×style matrix, exact social/poster canvases & HTML/SVG QA | `asset-theme`, `asset-plan`, `asset-check` |
 | `as-editorial-showcase` | Claude Desktop editorial showcase: zero-dependency Photo Magazine spreads, brand books & 5-section campaign microsites ready for Artifacts | `editorial-scaffold`, `editorial-check` |
+| `as-award-jury-simulator` | Effie Türkiye, Felis, Kristal Elma & Brandverse jury rubric simulator, blind-form & forbidden case-video DQ linter, 2-min case-film script | `award-open`, `award-evidence`, `award-score`, `award-audit`, `award-pack` |
+| `as-brand-strategy-architect` | Cenk's Head of Strategy desk: Ehrenberg-Bass CEPs, Jenni Romaniuk Distinctive Brand Assets (Fame × Uniqueness) & Karbonat 4-pillar architecture | `strat-open`, `strat-cep`, `strat-dba`, `strat-architecture`, `strat-check` |
+| `as-newbiz-chemistry-radar` | Proactive outbound CMO chemistry & 1-page door-opener matcher backed by Karbonat's verified 189-award Ödül Müzesi & Anti-Free-Spec gate | `biz-scan`, `biz-proof-match`, `biz-chemistry`, `biz-door-opener` |
 | `as-local-debug` | A bug in a file you name; at most 2 hypotheses | `debug-hypothesis`, `scope-read --debug-scope`, `debug-report` |
 | `as-data-analysis` | A data file you name; every number traceable to a logged command | `data-register`, `data-finding`, `data-gap`, `data-report` |
 | `as-web-search` | Quick verified answers with 1-3 sources | host search/fetch tools + optional ledger |
@@ -81,6 +84,9 @@ that must pass before the next step starts:
 - **launch-campaign** — Karbonat campaign chain: brief-deconstructor → CD review (AI/Hybrid/Shoot + RÖK) → agency panel → campaign red-team → journal
 - **protect-retainer** — Karbonat retainer & Marka Takımı chain: retainer burn + team check → ACH diagnosis → pricing red-team → journal
 - **build-pitch-deck** — Claude Desktop pitch deck chain: brief-deconstructor → grill-improve → AI visual director → pitch deck visual QA → pitch red-team
+- **win-award** — Karbonat Ödül Müzesi growth chain: award-open + evidence → evidence-audit → official rubric score + DQ linter → RVD jury red-team → award-pack
+- **architect-brand** — Cenk's Head of Strategy chain: question-contract → CEPs + DBAs (Ehrenberg-Bass) → grill-improve → Karbonat 4-pillar architecture → brief-deconstructor
+- **hunt-newbiz** — Proactive outbound CMO chemistry chain: sea-of-sameness scan → competitor wide-search → verified 189-award proof match → Anti-Free-Spec door-opener → pitch gate
 
 A gate that fails stops the chain — fix the gate or explicitly record why the step is skipped. A skipped gate, silently, is the difference between a pipeline and a vibe.
 
@@ -240,13 +246,13 @@ Every command returns JSON. Exit codes: `0` = OK/PASS (doctor's WARN is also `0`
 
 ```
 local-advisor-suite/
-├── workbench.py               # the single runtime (116 subcommands)
+├── workbench.py               # the single runtime (130 subcommands)
 ├── install.py                 # project/global install for 6 hosts, manifest, uninstall
 ├── AGENTS.template.md         # rules block for Codex/ZCode/OpenCode/generic ({{WORKBENCH}})
 ├── CLAUDE.template.md         # rules block for Claude Code
 ├── CURSOR_RULE.template.mdc   # always-on Cursor rule
 ├── CURSOR_COMMAND.template.md # per-skill Cursor command generator input
-├── skills/<29 skills>/        # SKILL.md, references/, templates/, examples/, agents/, scripts/
+├── skills/<32 skills>/        # SKILL.md, references/, templates/, examples/, agents/, scripts/
 ├── references/ templates/     # shared layer (generate_shared.py writes it)
 ├── .claude-plugin/ .zcode-plugin/ .codex-plugin/ .agents/plugins/   # plugin and marketplace manifests
 ├── plugin.json                # portable Agent Plugins manifest (Codex)
