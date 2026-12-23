@@ -1,10 +1,10 @@
-# Cenk Local Advisor — Karbonat President & Creative Director Edition (v5.1.0)
+# Cenk Local Advisor — Karbonat President & Creative Director Edition (v5.2.0)
 
 > **🎄 from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year! ✨**
 
-A bespoke, zero-vendor, offline cognitive advisory suite forked from `local-advisor-suite v5.0.0` and tailored specifically for **Cenk Gümüşçüoğlu**, Founder, Agency President & Creative Director / Head of Strategy at **[Karbonat](https://karbonat.com)** (Istanbul).
+A bespoke, zero-vendor, offline cognitive & creative advisory suite forked from `local-advisor-suite v5.0.0`, tailored for **Cenk Gümüşçüoğlu** (Founder, Agency President & Creative Director / Head of Strategy at **[Karbonat](https://karbonat.com)**), and engineered for **Claude Desktop / Cowork**, Claude Code, Codex, ZCode, Cursor, OpenCode, and any `AGENTS.md`-compatible agent.
 
-**25 provider-neutral skills · 103 offline CLI commands · 11 playbooks · 6 hosts** (Claude Code, Codex, ZCode, Cursor, OpenCode, and any `AGENTS.md`-compatible agent).
+**27 provider-neutral skills · 111 offline CLI commands · 12 playbooks · Claude Desktop & Cowork compatible** (zero `bin/`, zero `hooks/`, zero `.mcp.json`, zero vendor lock-in).
 
 ---
 
@@ -18,11 +18,13 @@ On top of the full **v5.0.0 self-evolving advisory stack** (`as-skill-evolve`, `
 - **`as-brief-deconstructor`** (`brief-open`, `brief-tension`, `brief-scope`, `brief-check`) — Never execute a client brief verbatim. Separates raw asks from the real commercial business problem, pins human truth + brand truth + consumer tension (*içgörü*) + cross-channel platform idea, and protects the Marka Takımı with explicit out-of-scope walls before creative kickoff.
 - **`as-creative-director-review`** (`cd-open`, `cd-score`, `cd-production`, `cd-rok-check`, `cd-verdict`) — 6-axis weighted creative scoring + logo-swap test, Karbonat's **Full-Shoot vs. Hybrid AI-CGI vs. Zero-Set Full-AI** production matrix (enforcing locked 3D packshots & brand-safety fit), and **RÖK (Reklam Özdenetim Kurulu) & AI IP/likeness** pre-flight gating (`GREENLIGHT` / `REWORK_CRAFT` / `KILL_CONCEPT`).
 - **`as-agency-president`** (`agency-pitch-gate`, `agency-retainer-health`, `agency-team-check`, `agency-brief`) — Deterministic **Pitch Go/No-Go ROI & unpaid spec-trap gate**, **retainer burn & over-servicing audit** (>115% alert + effective hourly rate), and **Marka Takımı capacity & turnover protection** (>85% burnout alert) rendered into `PRESIDENT_DESK.md`.
+- **`as-ai-visual-director`** (`vis-route`, `vis-anchor`, `vis-shot`, `vis-verify`) — Vendor-neutral **Claude Desktop AI Visual & Video Director** for Karbonat's Hybrid AI-CGI & Full-AI campaigns: routes exact copy/charts/storyboards to HTML/CSS code, enforces reference-first rules for real people, anchors recurring characters & 3D packshots across shots, stages pinned-frame video clips, and enforces a pixel-inspection QA loop (`PRODUCTION_BIBLE.md`).
+- **`as-pitch-deck-craft`** (`deck-init`, `deck-slide`, `deck-qa`, `deck-check`) — **Claude Desktop Pitch Deck & Client Document Craft**: assertion-led slide blueprints with automatic `>65`-word wall-of-text warnings, leftover placeholder scanning, aspect-ratio lock, and a ruthless Visual QA bug-hunt loop (`DECK_QA.md`).
 
 ### 2. Karbonat-Native Panel Presets, Red-Team Archetypes & Playbooks
 - **`as-get-more-perspective`** gains **`--preset agency`** (`client-cmo`, `creative-director`, `brand-strategist`, `executive-producer`, `consumer-voice`) and **`--preset pitch`** (`procurement-skeptic`, `cmo-buyer`, `rival-agency`, `finance`, `creative-director`).
 - **`as-devil-advocate`** gains **`campaign`** and **`agency-pitch`** archetypes (13 total) alongside Cognitive Bias Audits (`devil-bias`) and Red-Team Rival Counter-Theses (`devil-counter`).
-- **3 New Agency Playbooks** (11 total): **`win-pitch`**, **`launch-campaign`**, and **`protect-retainer`**.
+- **4 Karbonat Agency Playbooks** (12 total): **`win-pitch`**, **`launch-campaign`**, **`protect-retainer`**, and **`build-pitch-deck`**.
 
 ### 3. Evidence-Hardened Skill Evolution (`as-skill-evolve`)
 Every complex request adapts routed skills **ephemerally** (`evolve-adapt`) while keeping canonical `SKILL.md` files strictly read-only and SHA-256 pinned, with optional gated durable overlays (5-slot cap, 0-regression probe, anti-sycophancy gate, byte-for-byte snapshot rollback).

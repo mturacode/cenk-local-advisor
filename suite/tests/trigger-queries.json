@@ -303,6 +303,28 @@
     "Analyze sales.csv row counts",
     "Pack this coding session into a handoff"
    ]
+  },
+  "as-ai-visual-director": {
+   "should_trigger": [
+    "Direct an AI storyboard with character consistency and pinned frames for our commercial",
+    "AI gorsel ve video promptlarini sahne tutarliligi ile hazirla, storyboard cikar",
+    "Should this chart and campaign UI mockup be generated with AI or built in HTML/CSS?"
+   ],
+   "near_miss": [
+    "Check RÖK legal substantiation on comparative claims",
+    "Debug this CSS grid bug in src/App.css"
+   ]
+  },
+  "as-pitch-deck-craft": {
+   "should_trigger": [
+    "Build a 15-slide creative pitch deck and run visual QA for overlaps and placeholders",
+    "Konkur sunumu tasarla, slayt basina kelime yogunlugu ve gorsel QA kontrolu yap",
+    "Audit this client proposal pptx deck for contrast, margins and wall-of-text"
+   ],
+   "near_miss": [
+    "Deconstruct the client brief into consumer tension",
+    "Compare five CRM vendors in a markdown table"
+   ]
   }
  }
 }

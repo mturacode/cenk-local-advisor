@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """
-Cenk Local Advisor — Karbonat President & Creative Director Edition (v5.1.0).
+Cenk Local Advisor — Karbonat President & Creative Director Edition (v5.2.0).
 from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 
 A deterministic, zero-dependency Python 3 CLI runtime built on local-advisor-suite v5.0,
-tailored for Agency President & Creative Director leadership at Karbonat (karbonat.com):
+tailored for Agency President & Creative Director leadership at Karbonat (karbonat.com)
+and optimized for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode:
   - as-brief-deconstructor (brief-*): real commercial problem, consumer tension, platform idea, Brand Team scope
   - as-creative-director-review (cd-*): 6-axis creative scoring, Full-Shoot vs Hybrid AI-CGI vs Full-AI production matrix, RÖK pre-flight
   - as-agency-president (agency-*): Pitch Go/No-Go ROI gate, retainer burn & scope-creep audit, Marka Takımı protection
-  - + agency & pitch panel presets, campaign & agency-pitch devil-advocate archetypes, and 3 Karbonat playbooks.
+  - as-ai-visual-director (vis-*): vendor-neutral AI visual/video direction — code vs generation, reference-first real people, canonical anchors, video shot staging & accuracy QA loop
+  - as-pitch-deck-craft (deck-*): Claude Desktop pitch deck & client doc blueprint, wall-of-text guard, placeholder scan & visual QA verification loop
+  - + agency & pitch panel presets, campaign & agency-pitch devil-advocate archetypes, and 4 Karbonat playbooks.
 
 Original Local Advisor & Deep Research Workbench foundation:
 
@@ -183,7 +186,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
-VERSION = "5.1.0"
+VERSION = "5.2.0"
 DEFAULT_STATE_DIR = ".local-workbench"
 MAX_FILE_BYTES = 512 * 1024  # 512 KB cap for scoped local file reads
 MAX_SCAN_FILES = 200
@@ -7032,6 +7035,388 @@ def cmd_agency_brief(args: argparse.Namespace) -> Dict[str, Any]:
     }
 
 
+# ---------------------------------------------- as-ai-visual-director
+# Vendor-neutral AI visual & video direction adapted for Claude Desktop and
+# Karbonat's Hybrid AI-CGI / Zero-Set Full-AI production craft:
+# - Code (HTML/CSS) vs. image generation routing when text/numbers/structure must be exact
+# - Reference-first rule for real people (with explicit consent/likeness clearance)
+# - Canonical anchor ledger (characters, 3D packshots, locations, look-grades) for shot consistency
+# - Pinned-frame video shot staging and discrete visual-accuracy QA loop.
+
+VISUAL_LEDGER_NAME = "visual_ledger.json"
+VISUAL_REPORT_NAME = "PRODUCTION_BIBLE.md"
+VISUAL_ASSET_TYPES = ("photo", "illustration", "chart", "diagram", "storyboard", "ui-screen", "packshot", "video-clip")
+VISUAL_ANCHOR_KINDS = ("character", "product-3d", "location", "look-grade", "prop-sheet", "turnaround-sheet")
+VISUAL_ASPECT_RATIOS = ("16:9", "9:16", "1:1", "4:5", "3:2", "2:3")
+_VISUAL_NEGATIVE_PROMPT_RE = re.compile(r"(?i)\b(no\s+blur|without\s+distortion|don'?t\s+include|avoid\s+extra\s+fingers|negative\s+prompt|--no\b)\b")
+
+
+def _load_visual_ledger(state_dir: Path) -> Tuple[Path, Dict[str, Any]]:
+    ensure_state_dir(state_dir)
+    path = state_dir / VISUAL_LEDGER_NAME
+    default = {"anchors": [], "shots": [], "verifications": [], "updated_at": utc_now_iso()}
+    return path, load_json(path, default)
+
+
+def cmd_vis_route(args: argparse.Namespace) -> Dict[str, Any]:
+    """Deterministic production method selector: code (HTML/CSS) vs. generative model,
+    reference-first real people rule, canonical anchoring, and multi-panel storyboard pipeline."""
+    asset = args.asset_type
+    rules: List[str] = []
+    if asset in {"chart", "diagram", "ui-screen"} or (args.exact_text_needed and asset not in {"video-clip"}):
+        method = "BUILD_WITH_CODE_HTML_CSS"
+        rules.append("Image models garble exact text, numbers, labels and chart geometry — build in HTML/CSS and inspect the render.")
+    elif asset == "storyboard":
+        method = "THREE_STAGE_STORYBOARD_PIPELINE"
+        rules.append("Never generate a multi-panel storyboard in one call: (1) create canonical anchors, (2) generate & verify each panel separately, (3) assemble grid, borders and labels in HTML/CSS.")
+    elif args.real_person:
+        method = "REFERENCE_FIRST_IMAGE_EDIT"
+        rules.append("Never use pure text-to-image for a named real person: verify identity first, use one clean consented reference image, and clear likeness rights.")
+    elif asset == "video-clip":
+        method = "STAGED_REFERENCE_TO_VIDEO"
+        rules.append("Stage a clean composite first frame from canonical anchors before animating; pin first/last frames for transitions or seamless loops.")
+    elif asset == "packshot":
+        method = "LOCKED_3D_OR_REFERENCE_COMPOSITE"
+        rules.append("Lock a true 3D product render or studio packshot reference so brand logos and packaging never warp.")
+    else:
+        method = "GENERATIVE_WITH_CANONICAL_ANCHOR" if args.recurring_subject else "GENERATIVE_SINGLE_SHOT"
+
+    if args.recurring_subject:
+        rules.append("Register a canonical anchor via vis-anchor (turnaround or prop sheet) first; derive every subsequent shot from it.")
+    return {
+        "status": "OK",
+        "asset_type": asset,
+        "recommended_method": method,
+        "rules": rules,
+        "next": "Register recurring subjects with vis-anchor, stage shots with vis-shot, then inspect with vis-verify.",
+    }
+
+
+def cmd_vis_anchor(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_visual_ledger(Path(args.state_dir))
+    traits = args.fixed_traits.strip()
+    if len(traits) < 20:
+        raise WorkbenchError("FIXED_TRAITS_TOO_SHORT",
+                             "List concrete fixed traits (min 20 chars) so every shot preserves identity, palette and proportions.")
+    aid = f"A{len(ledger['anchors']) + 1}"
+    anchor = {
+        "id": aid,
+        "name": args.name.strip(),
+        "kind": args.kind,
+        "fixed_traits": traits,
+        "reference_note": (args.reference_note or "").strip() or None,
+        "created_at": utc_now_iso(),
+    }
+    ledger["anchors"].append(anchor)
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {
+        "status": "OK",
+        "anchor": anchor,
+        "next": f"Cite --anchors {aid} in every vis-shot where '{anchor['name']}' reappears.",
+    }
+
+
+def cmd_vis_shot(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_visual_ledger(Path(args.state_dir))
+    prompt = args.prompt.strip()
+    if len(prompt) < 30:
+        raise WorkbenchError("PROMPT_TOO_SHORT",
+                             "Write natural prose shot direction (subject -> action -> setting -> style -> lighting, min 30 chars).")
+    anchor_ids = [a.strip() for a in (args.anchors or "").split(",") if a.strip()]
+    known = {a["id"] for a in ledger["anchors"]}
+    for aid in anchor_ids:
+        if aid not in known:
+            raise WorkbenchError("UNKNOWN_ANCHOR_ID", f"Anchor '{aid}' not registered. Known: {sorted(known)}")
+    warnings = []
+    if _VISUAL_NEGATIVE_PROMPT_RE.search(prompt):
+        warnings.append("NEGATIVE_PROMPT_CRUTCH: describe positively what should appear rather than negative exclusions.")
+    if prompt.count(",") >= 8 and "." not in prompt:
+        warnings.append("TAG_SOUP_WARNING: write 2-5 sentences of natural prose instead of comma-separated keyword tags.")
+    sid = f"SH{len(ledger['shots']) + 1}"
+    shot = {
+        "id": sid,
+        "scene": args.scene.strip(),
+        "aspect_ratio": args.aspect_ratio,
+        "anchors": anchor_ids,
+        "prompt": prompt,
+        "first_frame": (args.first_frame or "").strip() or None,
+        "last_frame": (args.last_frame or "").strip() or None,
+        "voice_direction": (args.voice_direction or "").strip() or None,
+        "duration_sec": args.duration_sec,
+        "warnings": warnings,
+        "verified": False,
+        "created_at": utc_now_iso(),
+    }
+    ledger["shots"].append(shot)
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {
+        "status": "OK" if not warnings else "WARN",
+        "shot": shot,
+        "next": f"Generate/render {sid}, inspect the actual pixels, then log vis-verify --shot-id {sid} ...",
+    }
+
+
+def cmd_vis_verify(args: argparse.Namespace) -> Dict[str, Any]:
+    """Discrete visual-accuracy inspection loop: verify text, anatomy, brand packshot
+    and cross-shot continuity before rendering PRODUCTION_BIBLE.md."""
+    path, ledger = _load_visual_ledger(Path(args.state_dir))
+    shot = next((s for s in ledger["shots"] if s["id"] == args.shot_id), None)
+    if not shot:
+        raise WorkbenchError("UNKNOWN_SHOT_ID", f"Shot '{args.shot_id}' not found.")
+    defects = []
+    if not args.text_accurate:
+        defects.append("TEXT_OR_NUMBERS_GARBLED: rebuild exact copy/charts in HTML/CSS instead of re-prompting.")
+    if not args.anatomy_clean:
+        defects.append("ANATOMY_OR_ARTIFACTS: hands, faces or physics show AI distortion.")
+    if not args.brand_packshot_clean:
+        defects.append("PACKSHOT_DRIFT: brand logo or product proportions drifted from 3D/studio reference.")
+    if not args.continuity_match:
+        defects.append("CONTINUITY_DRIFT: character, wardrobe or color grade drifted from canonical anchor.")
+    for extra in (args.issue or []):
+        if extra.strip():
+            defects.append(extra.strip())
+
+    passed = len(defects) == 0
+    shot["verified"] = passed
+    shot["defects"] = defects
+    ver = {
+        "shot_id": shot["id"],
+        "passed": passed,
+        "defects": defects,
+        "checked_at": utc_now_iso(),
+    }
+    ledger["verifications"].append(ver)
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+
+    out = Path(args.output) if args.output else path.parent / VISUAL_REPORT_NAME
+    lines = [
+        "# AI Visual & Video Production Bible",
+        "",
+        "*from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        "## Canonical Anchors (Identity & Packshot Lock)",
+        "",
+    ]
+    if ledger["anchors"]:
+        lines += ["| ID | Name | Kind | Fixed Traits |", "|---|---|---|---|"]
+        for a in ledger["anchors"]:
+            lines.append(f"| {a['id']} | {_md_cell(a['name'])} | `{a['kind']}` | {_md_cell(a['fixed_traits'])} |")
+    else:
+        lines.append("_No canonical anchors registered._")
+    lines += ["", "## Shot List & Visual QA", ""]
+    for s in ledger["shots"]:
+        st = "VERIFIED" if s.get("verified") else "NEEDS_FIX"
+        lines.append(f"### {s['id']} — {s['scene']} (`{s['aspect_ratio']}` | **{st}**)")
+        lines.append(f"- **Anchors**: {', '.join(s['anchors']) or 'none'}")
+        if s.get("first_frame") or s.get("last_frame"):
+            lines.append(f"- **Pinned frames**: first=`{s.get('first_frame') or 'none'}` | last=`{s.get('last_frame') or 'none'}`")
+        if s.get("voice_direction"):
+            lines.append(f"- **Voice/Audio**: {s['voice_direction']}")
+        lines.append(f"- **Prompt**: {s['prompt']}")
+        for d in s.get("defects", []):
+            lines.append(f"- **DEFECT**: {d}")
+        lines.append("")
+    out.write_text("\n".join(lines), encoding="utf-8")
+    return {
+        "status": "PASS" if passed else "FAIL",
+        "shot_id": shot["id"],
+        "defects": defects,
+        "report": str(out),
+    }
+
+
+# ----------------------------------------------- as-pitch-deck-craft
+# Claude Desktop pitch-deck & client-document architecture + ruthless Visual QA
+# adapted from pptx/docx/pdf craft standards for Karbonat Agency President & CD.
+
+DECK_LEDGER_NAME = "deck_ledger.json"
+DECK_REPORT_NAME = "DECK_QA.md"
+DECK_AUDIENCES = ("cmo", "procurement", "board", "creative-pitch", "retainer-review")
+DECK_FORMATS = ("pptx", "pdf", "docx", "html-slides")
+DECK_SLIDE_ROLES = (
+    "hook", "problem", "tension", "platform-idea", "creative-routes",
+    "production-tier", "commercial-impact", "marka-takimi", "timeline-fee", "cta", "appendix",
+)
+DECK_QA_CHECKS = (
+    "overlap", "overflow", "contrast", "aspect-ratio",
+    "placeholder", "margins", "alignment", "style-consistency",
+)
+_DECK_PLACEHOLDER_RE = re.compile(r"(?i)(\bxxxx\b|\blorem\s+ipsum\b|\bTBD\b|\bTODO\b|\{\{[A-Z0-9_]+\}\}|this\s+(page|slide)\s+layout)")
+
+
+def _load_deck_ledger(state_dir: Path) -> Tuple[Path, Dict[str, Any]]:
+    return _load_named_ledger(
+        state_dir, DECK_LEDGER_NAME, "DECK_NO_SESSION",
+        "Start one: deck-init --title \"...\" --audience creative-pitch --format pptx --target-slides 15",
+    )
+
+
+def cmd_deck_init(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / DECK_LEDGER_NAME
+    if path.exists() and not args.force:
+        raise WorkbenchError("DECK_SESSION_EXISTS", f"{path} already holds a deck plan. Pass --force to replace.")
+    if args.target_slides < 1 or args.target_slides > 120:
+        raise WorkbenchError("INVALID_SLIDE_COUNT", "--target-slides must be between 1 and 120.")
+    ledger = {
+        "title": args.title.strip(),
+        "audience": args.audience,
+        "format": args.format,
+        "target_slides": args.target_slides,
+        "palette": (args.palette or "").strip() or "brand-matched high-contrast palette",
+        "typography": (args.typography or "").strip() or "clean sans-serif hierarchy",
+        "slides": [],
+        "qa_checks": [],
+        "created_at": utc_now_iso(),
+        "updated_at": utc_now_iso(),
+    }
+    save_json(path, ledger)
+    return {
+        "status": "OK",
+        "deck": ledger["title"],
+        "audience": ledger["audience"],
+        "format": ledger["format"],
+        "target_slides": ledger["target_slides"],
+        "next": "Plan slides via deck-slide, render slides/images in Claude Desktop, then run Visual QA bug-hunt via deck-qa and deck-check.",
+    }
+
+
+def cmd_deck_slide(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_deck_ledger(Path(args.state_dir))
+    headline = args.headline.strip()
+    if len(headline) < 10:
+        raise WorkbenchError("HEADLINE_TOO_SHORT", "Write an assertion headline (min 10 chars), not a one-word label.")
+    warnings = []
+    if args.word_count is not None and args.word_count > 65 and ledger["audience"] in {"creative-pitch", "cmo", "board"}:
+        warnings.append(f"WALL_OF_TEXT_WARNING: {args.word_count} words on slide {args.number} exceeds executive pitch density (<=65 words).")
+    if _DECK_PLACEHOLDER_RE.search(headline):
+        warnings.append("PLACEHOLDER_IN_HEADLINE: remove placeholder text before building.")
+    slide = {
+        "number": args.number,
+        "role": args.role,
+        "headline": headline,
+        "key_visual": args.key_visual.strip(),
+        "word_count": args.word_count,
+        "notes": (args.notes or "").strip() or None,
+        "warnings": warnings,
+    }
+    # Replace if slide number already exists
+    ledger["slides"] = [s for s in ledger["slides"] if s["number"] != args.number]
+    ledger["slides"].append(slide)
+    ledger["slides"].sort(key=lambda s: s["number"])
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {
+        "status": "OK" if not warnings else "WARN",
+        "slide": slide,
+        "slide_count": len(ledger["slides"]),
+        "next": "After rendering slides, run deck-qa on visual renders (assume problems exist!) and close with deck-check.",
+    }
+
+
+def cmd_deck_qa(args: argparse.Namespace) -> Dict[str, Any]:
+    path, ledger = _load_deck_ledger(Path(args.state_dir))
+    finding = (args.finding or "").strip()
+    if args.status == "FAIL" and len(finding) < 10:
+        raise WorkbenchError("FINDING_REQUIRED", "Describe the visual defect (min 10 chars) when logging --status FAIL.")
+    entry = {
+        "id": f"QA{len(ledger['qa_checks']) + 1}",
+        "slide_number": args.slide_number,
+        "check": args.check,
+        "status": args.status,
+        "finding": finding or None,
+        "checked_at": utc_now_iso(),
+    }
+    ledger["qa_checks"].append(entry)
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {
+        "status": "OK",
+        "qa": entry,
+        "next": "Fix FAIL items, re-render, log PASS on the fixed slide/check, then run deck-check.",
+    }
+
+
+def cmd_deck_check(args: argparse.Namespace) -> Dict[str, Any]:
+    """Mechanical deck readiness gate: checks latest QA status per (slide, check),
+    scans an optional deck/text export for leftover placeholders, and renders DECK_QA.md."""
+    path, ledger = _load_deck_ledger(Path(args.state_dir))
+    latest_qa: Dict[Tuple[int, str], Dict[str, Any]] = {}
+    for q in ledger["qa_checks"]:
+        latest_qa[(q["slide_number"], q["check"])] = q
+    open_fails = [q for q in latest_qa.values() if q["status"] == "FAIL"]
+
+    placeholder_hits: List[str] = []
+    if args.file:
+        fp = Path(args.file)
+        if not fp.is_file():
+            raise WorkbenchError("FILE_NOT_FOUND", f"Deck export file not found: {fp}")
+        for idx, line in enumerate(fp.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            m = _DECK_PLACEHOLDER_RE.search(line)
+            if m:
+                placeholder_hits.append(f"line {idx}: matched '{m.group(0)}'")
+
+    wall_warnings = [
+        f"Slide {s['number']}: {w}"
+        for s in ledger["slides"] for w in s.get("warnings", [])
+    ]
+    if open_fails or placeholder_hits:
+        gate = "BLOCKED_DEFECTS"
+        status = "FAIL"
+    elif not ledger["qa_checks"] or wall_warnings:
+        gate = "NEEDS_VISUAL_QA"
+        status = "WARN"
+    else:
+        gate = "READY_FOR_CLIENT"
+        status = "PASS"
+
+    out = Path(args.output) if args.output else path.parent / DECK_REPORT_NAME
+    lines = [
+        f"# Pitch Deck & Document QA: {ledger['title']}",
+        "",
+        "*from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Audience**: `{ledger['audience']}` | **Format**: `{ledger['format']}` | **Gate**: **{gate}**",
+        f"- **Palette / Typography**: {ledger['palette']} · {ledger['typography']}",
+        "",
+        "## Slide Blueprint",
+        "",
+        "| # | Role | Assertion Headline | Key Visual | Words |",
+        "|---:|---|---|---|---:|",
+    ]
+    for s in ledger["slides"]:
+        lines.append(
+            f"| {s['number']} | `{s['role']}` | {_md_cell(s['headline'])} "
+            f"| {_md_cell(s['key_visual'])} | {s['word_count'] if s.get('word_count') is not None else 'n/a'} |"
+        )
+    lines += ["", "## Visual QA Findings", ""]
+    if open_fails:
+        for f in open_fails:
+            lines.append(f"- **OPEN FAIL** Slide {f['slide_number']} [`{f['check']}`]: {f['finding']}")
+    elif not ledger["qa_checks"]:
+        lines.append("- **WARNING**: Zero visual QA checks logged — render slides to images and inspect before client delivery.")
+    else:
+        lines.append(f"- All {len(latest_qa)} visual QA checks passed on latest pass.")
+    for ph in placeholder_hits:
+        lines.append(f"- **PLACEHOLDER BLOCKER**: {ph}")
+    for ww in wall_warnings:
+        lines.append(f"- **DENSITY WARNING**: {ww}")
+    lines.append("")
+    out.write_text("\n".join(lines), encoding="utf-8")
+    return {
+        "status": status,
+        "gate": gate,
+        "open_fail_count": len(open_fails),
+        "placeholder_hits": placeholder_hits,
+        "wall_warnings": wall_warnings,
+        "qa_checks_logged": len(ledger["qa_checks"]),
+        "report": str(out),
+    }
+
+
 # ------------------------------------------------------------ playbooks
 # Orchestration without a state machine: pre-composed skill chains for the
 # recurring work shapes. Each step names the skill, what it contributes, and
@@ -7273,6 +7658,26 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
             {"skill": "as-decision-journal",
              "does": "log renewal/margin prediction and 60-day check-in date",
              "gate": "journal entry logged"},
+        ],
+    },
+    "build-pitch-deck": {
+        "purpose": "Claude Desktop agency pitch deck pipeline — deconstruct brief -> sharpen thesis -> AI hero visuals/storyboards -> slide craft & visual QA -> pitch red-team",
+        "steps": [
+            {"skill": "as-brief-deconstructor",
+             "does": "pin real commercial problem, consumer tension and platform idea",
+             "gate": "brief-check READY_FOR_CREATIVE"},
+            {"skill": "as-grill-improve",
+             "does": "harden the pitch thesis and Double Crux into v2",
+             "gate": "grill-synthesize HARDENED"},
+            {"skill": "as-ai-visual-director",
+             "does": "route charts/storyboards to HTML/CSS code and anchor recurring hero characters/packshots before generating",
+             "gate": "vis-verify PASS with zero garbled copy or packshot drift"},
+            {"skill": "as-pitch-deck-craft",
+             "does": "map assertion-led slides (<=65 words/slide), run visual QA loop on renders and scan for leftover placeholders",
+             "gate": "deck-check READY_FOR_CLIENT"},
+            {"skill": "as-devil-advocate",
+             "does": "run --archetype pitch before stepping into the client room",
+             "gate": "verdict is not BLOCK"},
         ],
     },
 }
@@ -7835,6 +8240,32 @@ SKILL_ROUTES: Dict[str, Dict[str, Any]] = {
         "stop_rule": "never enter a NO_GO unpaid spec trap or ignore >115% retainer over-servicing / >85% Marka Takimi burnout",
         "also_consider": ["as-brief-deconstructor", "as-devil-advocate", "as-decision-journal"],
     },
+    "as-ai-visual-director": {
+        "wants": "Vendor-neutral AI visual & video direction for Claude Desktop: code vs generation, reference-first real people, canonical anchors & visual QA loop",
+        "wants_tr": "Claude Desktop için AI görsel ve video yönetmenliği: kod-vs-üretim seçimi, referans-öncelikli tutarlılık, storyboard hattı ve görsel doğruluk QA",
+        "core": "1) Route asset type via vis-route (exact text/charts/storyboards -> HTML/CSS code; real people -> reference-first). 2) Lock canonical characters/3D packshots via vis-anchor. 3) Stage shots/videos with natural prose (vis-shot) and verify rendered pixels before shipping (vis-verify).",
+        "triggers": ["ai visual", "visual direction", "image prompt", "video prompt", "storyboard", "character consistency",
+                     "turnaround sheet", "pinned frame", "ai görsel", "görsel prompt", "video prompt", "storyboard hazırla",
+                     "karakter tutarlılığı", "sahne tutarlılığı", "yapay zeka görsel", "ai video yönetmeni"],
+        "read": ["SKILL.md", "references/visual-consistency-and-video.md"],
+        "template": "templates/production-bible.md",
+        "first_command": "vis-route --asset-type storyboard --recurring-subject",
+        "stop_rule": "never trust raw image models with exact copy/numbers (build in HTML/CSS) and never ship unverified shots",
+        "also_consider": ["as-creative-director-review", "as-pitch-deck-craft"],
+    },
+    "as-pitch-deck-craft": {
+        "wants": "Claude Desktop pitch deck, slides & client proposal craft: narrative blueprint, wall-of-text guard, placeholder scan & ruthless Visual QA loop",
+        "wants_tr": "Claude Desktop için konkür sunumu, slayt ve müşteri teklif tasarımı: anlatı iskeleti, duvar-yazısı uyarısı, yer tutucu taraması ve görsel QA",
+        "core": "1) Pin deck audience, format, palette and slide count (deck-init). 2) Map assertion-led slides keeping pitch density <=65 words (deck-slide). 3) Render & inspect slides assuming defects exist (deck-qa) and pass deck-check before client delivery.",
+        "triggers": ["pitch deck", "slide deck", "presentation", "pptx", "credentials deck", "client proposal",
+                     "visual qa", "sunum hazırla", "konkür sunumu", "slayt", "deck hazırla", "sunum tasarımı",
+                     "teklif dokümanı", "slayt kontrol"],
+        "read": ["SKILL.md", "references/deck-visual-qa.md"],
+        "template": "templates/deck-qa.md",
+        "first_command": "deck-init --title \"...\" --audience creative-pitch --format pptx --target-slides 15",
+        "stop_rule": "never deliver a deck with open visual QA failures, leftover placeholders, or zero rendered visual inspections",
+        "also_consider": ["as-brief-deconstructor", "as-ai-visual-director", "as-devil-advocate"],
+    },
 }
 
 _WORD_START = r"(?<![a-z0-9çğıöşüâîû])"
@@ -7889,6 +8320,15 @@ def _route_prompt(prompt: str) -> List[Dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 INTENT_RULES: List[Dict[str, Any]] = [
+    {"intent": "ai_visual_director", "skill": "as-ai-visual-director", "advisory_mode": None,
+     "patterns": ["ai visual", "visual direction", "image prompt", "video prompt", "storyboard",
+                  "character consistency", "ai görsel", "görsel prompt", "storyboard hazırla",
+                  "karakter tutarlılığı", "yapay zeka görsel"],
+     "means": "vendor-neutral AI visual/video direction, canonical anchoring and pixel QA"},
+    {"intent": "pitch_deck_craft", "skill": "as-pitch-deck-craft", "advisory_mode": None,
+     "patterns": ["pitch deck", "slide deck", "pptx", "credentials deck", "client proposal",
+                  "sunum hazırla", "konkür sunumu", "slayt", "deck hazırla", "sunum tasarımı"],
+     "means": "design and visually QA an executive pitch deck or client proposal"},
     {"intent": "brief_deconstruct", "skill": "as-brief-deconstructor", "advisory_mode": None,
      "patterns": ["client brief", "creative brief", "deconstruct brief", "müşteri brief",
                   "brief aç", "briefi çöz", "tüketici içgörüsü", "platform fikri"],
@@ -9453,6 +9893,81 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("agency-brief", help="Render PRESIDENT_DESK.md executive summary")
     p.add_argument("--output")
     p.set_defaults(func=cmd_agency_brief)
+
+    # ---- v5.2 Claude Desktop Creative additions (as-ai-visual-director & as-pitch-deck-craft)
+    p = sub.add_parser("vis-route",
+                       help="Route visual asset: HTML/CSS code vs generative model, reference-first real people & storyboard pipeline")
+    p.add_argument("--asset-type", required=True, dest="asset_type", choices=VISUAL_ASSET_TYPES)
+    p.add_argument("--exact-text-needed", action="store_true", dest="exact_text_needed")
+    p.add_argument("--real-person", action="store_true", dest="real_person")
+    p.add_argument("--recurring-subject", action="store_true", dest="recurring_subject")
+    p.set_defaults(func=cmd_vis_route)
+
+    p = sub.add_parser("vis-anchor",
+                       help="Register a canonical character, 3D packshot, location or look-grade anchor for multi-shot consistency")
+    p.add_argument("--name", required=True)
+    p.add_argument("--kind", required=True, choices=VISUAL_ANCHOR_KINDS)
+    p.add_argument("--fixed-traits", required=True, dest="fixed_traits")
+    p.add_argument("--reference-note", dest="reference_note")
+    p.set_defaults(func=cmd_vis_anchor)
+
+    p = sub.add_parser("vis-shot",
+                       help="Stage an anchored image or video shot with positive prose direction, pinned frames and voice notes")
+    p.add_argument("--scene", required=True)
+    p.add_argument("--aspect-ratio", dest="aspect_ratio", choices=VISUAL_ASPECT_RATIOS, default="16:9")
+    p.add_argument("--anchors", help="Comma-separated anchor IDs (e.g. A1,A2)")
+    p.add_argument("--prompt", required=True)
+    p.add_argument("--first-frame", dest="first_frame")
+    p.add_argument("--last-frame", dest="last_frame")
+    p.add_argument("--voice-direction", dest="voice_direction")
+    p.add_argument("--duration-sec", type=int, dest="duration_sec")
+    p.set_defaults(func=cmd_vis_shot)
+
+    p = sub.add_parser("vis-verify",
+                       help="Discrete visual-accuracy verification loop -> PRODUCTION_BIBLE.md")
+    p.add_argument("--shot-id", required=True, dest="shot_id")
+    p.add_argument("--text-accurate", action="store_true", dest="text_accurate")
+    p.add_argument("--anatomy-clean", action="store_true", dest="anatomy_clean")
+    p.add_argument("--brand-packshot-clean", action="store_true", dest="brand_packshot_clean")
+    p.add_argument("--continuity-match", action="store_true", dest="continuity_match")
+    p.add_argument("--issue", action="append")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_vis_verify)
+
+    p = sub.add_parser("deck-init",
+                       help="Initialize a Claude Desktop pitch deck or client document plan")
+    p.add_argument("--title", required=True)
+    p.add_argument("--audience", choices=DECK_AUDIENCES, default="creative-pitch")
+    p.add_argument("--format", choices=DECK_FORMATS, default="pptx")
+    p.add_argument("--target-slides", type=int, required=True, dest="target_slides")
+    p.add_argument("--palette")
+    p.add_argument("--typography")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_deck_init)
+
+    p = sub.add_parser("deck-slide",
+                       help="Add an assertion-led slide to the blueprint (warns on >65-word wall-of-text)")
+    p.add_argument("--number", type=int, required=True)
+    p.add_argument("--role", choices=DECK_SLIDE_ROLES, required=True)
+    p.add_argument("--headline", required=True)
+    p.add_argument("--key-visual", required=True, dest="key_visual")
+    p.add_argument("--word-count", type=int, dest="word_count")
+    p.add_argument("--notes")
+    p.set_defaults(func=cmd_deck_slide)
+
+    p = sub.add_parser("deck-qa",
+                       help="Log a visual QA check on a rendered slide (overlap, overflow, contrast, aspect-ratio, placeholder, margins, alignment, style)")
+    p.add_argument("--slide-number", type=int, required=True, dest="slide_number")
+    p.add_argument("--check", required=True, choices=DECK_QA_CHECKS)
+    p.add_argument("--status", required=True, choices=("PASS", "FAIL"))
+    p.add_argument("--finding")
+    p.set_defaults(func=cmd_deck_qa)
+
+    p = sub.add_parser("deck-check",
+                       help="Gate deck readiness: check visual QA resolution, scan optional export for placeholders -> DECK_QA.md")
+    p.add_argument("--file", help="Optional extracted markdown/text export to scan for leftover placeholders")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_deck_check)
 
     p = sub.add_parser("prompt-fix",
                        help="Understand a raw prompt: normalize it, classify the intent, "

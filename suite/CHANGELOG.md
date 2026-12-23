@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.2.0 — Claude Desktop Creative Craft Upgrade (2026-12-23)
+
+> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*
+
+Adds two Claude-Desktop / Cowork-ready creative agency skills adapted vendor-neutrally for Karbonat's AI/Hybrid production and pitch-deck workflows (**27 skills, 111 subcommands, 12 playbooks**):
+
+- **`as-ai-visual-director`** (`vis-route`, `vis-anchor`, `vis-shot`, `vis-verify`): code (HTML/CSS) vs. image generation routing, reference-first rule for real people, canonical turnaround/3D packshot anchoring, pinned-frame video staging, and pixel-inspection QA loop (`PRODUCTION_BIBLE.md`).
+- **`as-pitch-deck-craft`** (`deck-init`, `deck-slide`, `deck-qa`, `deck-check`): assertion-led pitch slide blueprint, automatic `>65`-word wall-of-text warning, placeholder scanner, and ruthless 8-axis Visual QA loop (`DECK_QA.md`).
+- **`build-pitch-deck`** playbook (12th playbook) + Three-Skeptic Verification hygiene added to `as-skill-evolve`.
+
 ## 5.1.0 — Karbonat President & Creative Director Edition (2026-12-23)
 
 > *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*

@@ -1,8 +1,8 @@
-# cenk-local-advisor 5.1.0 (Karbonat President & Creative Director Edition)
+# cenk-local-advisor 5.2.0 (Karbonat President & Creative Director — Claude Desktop Edition)
 
 > **from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!**
 
-A provider-neutral advisory system tailored for **Cenk Gümüşçüoğlu** (Agency President & Creative Director / Head of Strategy at **[Karbonat](https://karbonat.com)**) — **25 skills + 11 playbooks** that run identically in **Claude Code, Codex, ZCode, Cursor, OpenCode, and any AGENTS.md-compatible agent**.
+A provider-neutral advisory & creative system tailored for **Cenk Gümüşçüoğlu** (Agency President & Creative Director / Head of Strategy at **[Karbonat](https://karbonat.com)**) — **27 skills + 12 playbooks** built for **Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor, OpenCode, and any AGENTS.md-compatible agent**.
 
 The suite depends on no search vendor, no API key, and no MCP server. When web access is needed, it uses only the search and fetch tools your host already provides. All ledger, scoring, audit and verification work is done by a single standard-library Python file (`workbench.py`) that runs offline and deterministically.
 
@@ -43,6 +43,8 @@ Built on the user's own `workbench.py` and `tools/generate_shared.py`. The v2.1 
 | `as-brief-deconstructor` | Karbonat brief craft: separate raw client ask from commercial problem, consumer tension (içgörü), platform idea & Marka Takımı scope | `brief-open`, `brief-tension`, `brief-scope`, `brief-check` |
 | `as-creative-director-review` | Creative Director review: 6-axis scoring + logo-swap, Full-Shoot / Hybrid AI-CGI / Full-AI production matrix & RÖK pre-flight | `cd-open`, `cd-score`, `cd-production`, `cd-rok-check`, `cd-verdict` |
 | `as-agency-president` | Agency President desk: Pitch Go/No-Go ROI gate, retainer burn & scope-creep audit, Marka Takımı protection | `agency-pitch-gate`, `agency-retainer-health`, `agency-team-check`, `agency-brief` |
+| `as-ai-visual-director` | Claude Desktop vendor-neutral AI visual/video direction: code vs gen routing, reference-first real people, canonical anchors & pixel QA | `vis-route`, `vis-anchor`, `vis-shot`, `vis-verify` |
+| `as-pitch-deck-craft` | Claude Desktop pitch deck & client-doc craft: assertion-led slides, wall-of-text guard, placeholder scan & Visual QA loop | `deck-init`, `deck-slide`, `deck-qa`, `deck-check` |
 | `as-local-debug` | A bug in a file you name; at most 2 hypotheses | `debug-hypothesis`, `scope-read --debug-scope`, `debug-report` |
 | `as-data-analysis` | A data file you name; every number traceable to a logged command | `data-register`, `data-finding`, `data-gap`, `data-report` |
 | `as-web-search` | Quick verified answers with 1-3 sources | host search/fetch tools + optional ledger |
@@ -76,6 +78,7 @@ that must pass before the next step starts:
 - **win-pitch** — Karbonat pitch chain: agency-pitch-gate → brief-deconstructor → grill-improve → pitch panel → agency-pitch red-team
 - **launch-campaign** — Karbonat campaign chain: brief-deconstructor → CD review (AI/Hybrid/Shoot + RÖK) → agency panel → campaign red-team → journal
 - **protect-retainer** — Karbonat retainer & Marka Takımı chain: retainer burn + team check → ACH diagnosis → pricing red-team → journal
+- **build-pitch-deck** — Claude Desktop pitch deck chain: brief-deconstructor → grill-improve → AI visual director → pitch deck visual QA → pitch red-team
 
 A gate that fails stops the chain — fix the gate or explicitly record why the step is skipped. A skipped gate, silently, is the difference between a pipeline and a vibe.
 
@@ -235,13 +238,13 @@ Every command returns JSON. Exit codes: `0` = OK/PASS (doctor's WARN is also `0`
 
 ```
 local-advisor-suite/
-├── workbench.py               # the single runtime (103 subcommands)
+├── workbench.py               # the single runtime (111 subcommands)
 ├── install.py                 # project/global install for 6 hosts, manifest, uninstall
 ├── AGENTS.template.md         # rules block for Codex/ZCode/OpenCode/generic ({{WORKBENCH}})
 ├── CLAUDE.template.md         # rules block for Claude Code
 ├── CURSOR_RULE.template.mdc   # always-on Cursor rule
 ├── CURSOR_COMMAND.template.md # per-skill Cursor command generator input
-├── skills/<25 skills>/        # SKILL.md, references/, templates/, examples/, agents/, scripts/
+├── skills/<27 skills>/        # SKILL.md, references/, templates/, examples/, agents/, scripts/
 ├── references/ templates/     # shared layer (generate_shared.py writes it)
 ├── .claude-plugin/ .zcode-plugin/ .codex-plugin/ .agents/plugins/   # plugin and marketplace manifests
 ├── plugin.json                # portable Agent Plugins manifest (Codex)

@@ -17,6 +17,7 @@ EXPECTED_SKILLS = {
     "as-decision-journal", "as-get-more-perspective",
     "as-skill-evolve", "as-grill-improve", "as-competing-hypotheses",
     "as-brief-deconstructor", "as-creative-director-review", "as-agency-president",
+    "as-ai-visual-director", "as-pitch-deck-craft",
 }
 
 FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.S)
@@ -101,6 +102,8 @@ class TestSkillLayer(unittest.TestCase):
             "as-brief-deconstructor": {"karbonat-brief-craft.md"},
             "as-creative-director-review": {"production-and-rok.md"},
             "as-agency-president": {"agency-economics.md"},
+            "as-ai-visual-director": {"visual-consistency-and-video.md"},
+            "as-pitch-deck-craft": {"deck-visual-qa.md"},
         }
         for skill, refs in required.items():
             for ref in refs:
@@ -130,6 +133,8 @@ class TestSkillLayer(unittest.TestCase):
             ("as-brief-deconstructor", "creative-brief.md"),
             ("as-creative-director-review", "cd-review.md"),
             ("as-agency-president", "president-desk.md"),
+            ("as-ai-visual-director", "production-bible.md"),
+            ("as-pitch-deck-craft", "deck-qa.md"),
         ]
         for skill, tpl in pairs:
             self.assertTrue((ROOT / "skills" / skill / "templates" / tpl).is_file(),
@@ -183,7 +188,7 @@ class TestSharedLayer(unittest.TestCase):
             self.assertTrue(p.is_file(), f"missing {mf}")
             json.loads(p.read_text(encoding="utf-8"))  # must parse
         plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual(plugin["version"], "5.1.0")
+        self.assertEqual(plugin["version"], "5.2.0")
         self.assertEqual(plugin["name"], "cenk-local-advisor")
         # Claude Code auto-discovers skills/ at the plugin root; a manifest `skills`
         # key would only *add* directories and double-register the skills.
@@ -215,8 +220,8 @@ class TestSharedLayer(unittest.TestCase):
                              "marketplace entry name and plugin manifest name disagree")
             skills_dir = plugin_dir / "skills"
             skill_mds = sorted(skills_dir.glob("*/SKILL.md"))
-            self.assertGreaterEqual(len(skill_mds), 25,
-                                    "plugin ships fewer than the expected 25 skills")
+            self.assertGreaterEqual(len(skill_mds), 27,
+                                    "plugin ships fewer than the expected 27 skills")
 
     def test_every_skill_md_documents_the_runtime(self):
         """Every SKILL.md must tell the agent how to resolve $WB — the note is what
@@ -242,12 +247,12 @@ class TestVersionConsistency(unittest.TestCase):
     def test_versions_align_everywhere(self):
         import workbench
         import install
-        self.assertEqual(workbench.VERSION, "5.1.0")
-        self.assertEqual(install.VERSION, "5.1.0")
+        self.assertEqual(workbench.VERSION, "5.2.0")
+        self.assertEqual(install.VERSION, "5.2.0")
         gen = (ROOT / "tools" / "generate_shared.py").read_text(encoding="utf-8")
-        self.assertIn('VERSION = "5.1.0"', gen)
+        self.assertIn('VERSION = "5.2.0"', gen)
         plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual(plugin["version"], "5.1.0")
+        self.assertEqual(plugin["version"], "5.2.0")
         manifest_like = (ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8")
         # The advertised skill count must track the skills that actually ship,
         # and every skill directory must be in the generator registry — a skill
@@ -333,7 +338,7 @@ class TestVersionConsistency(unittest.TestCase):
             proc = subprocess.run([sys.executable, str(ROOT / script), "--version"],
                                   capture_output=True, text=True, timeout=60)
             self.assertEqual(proc.returncode, 0)
-            self.assertIn("5.1.0", proc.stdout + proc.stderr)
+            self.assertIn("5.2.0", proc.stdout + proc.stderr)
 
 
 class TestDocs(unittest.TestCase):

@@ -62,7 +62,7 @@ class WorkbenchTestCase(unittest.TestCase):
 
 class TestVersionAndContract(WorkbenchTestCase):
     def test_version_is_current(self):
-        self.assertEqual(workbench.VERSION, "5.1.0")
+        self.assertEqual(workbench.VERSION, "5.2.0")
 
     def test_v21_subcommands_still_exist(self):
         """Every v2.1 subcommand must keep working with the same name (backward compatibility)."""
@@ -1585,7 +1585,7 @@ class TestLoadSkills(WorkbenchTestCase):
     def test_list_dumps_every_route_with_triggers(self):
         data = self.ok("load-skills", "--list")
         routes = data["routes"]
-        self.assertEqual(len(routes), 25)
+        self.assertEqual(len(routes), 27)
         by_skill = {r["skill"]: r for r in routes}
         self.assertTrue(by_skill["as-local-advisor"]["fallback"])
         self.assertFalse(by_skill["as-deep-research"]["fallback"])
@@ -2301,7 +2301,7 @@ class TestNewPlaybooksAndExcerpt(WorkbenchTestCase):
         pbs = self.ok("playbook-list")
         names = {p["name"] for p in pbs["playbooks"]}
         self.assertTrue({"forge-idea", "stress-test-strategy", "evolve-and-run"}.issubset(names))
-        self.assertEqual(len(names), 11)
+        self.assertEqual(len(names), 12)
         show = self.ok("playbook-show", "--name", "forge-idea")
         self.assertIn("as-skill-evolve", show["rendered"])
         self.assertIn("as-grill-improve", show["rendered"])
@@ -2414,7 +2414,49 @@ class TestKarbonatEdition(WorkbenchTestCase):
         self.assertEqual(self.ok("devil-plan", "--archetype", "campaign")["archetype"], "campaign")
         self.assertEqual(self.ok("devil-plan", "--archetype", "agency-pitch")["archetype"], "agency-pitch")
         pbs = {x["name"] for x in self.ok("playbook-list")["playbooks"]}
-        self.assertTrue({"win-pitch", "launch-campaign", "protect-retainer"}.issubset(pbs))
+        self.assertTrue({"win-pitch", "launch-campaign", "protect-retainer", "build-pitch-deck"}.issubset(pbs))
+
+    def test_ai_visual_director_and_pitch_deck_craft(self):
+        # Code-vs-gen routing
+        self.assertEqual(self.ok("vis-route", "--asset-type", "chart")["recommended_method"], "BUILD_WITH_CODE_HTML_CSS")
+        self.assertEqual(self.ok("vis-route", "--asset-type", "storyboard")["recommended_method"], "THREE_STAGE_STORYBOARD_PIPELINE")
+        self.assertEqual(self.ok("vis-route", "--asset-type", "photo", "--real-person")["recommended_method"], "REFERENCE_FIRST_IMAGE_EDIT")
+        anc = self.ok("vis-anchor", "--name", "Bronze Horse Mascot", "--kind", "turnaround-sheet",
+                      "--fixed-traits", "Sculpted matte bronze horse head, tailored navy suit, warm amber rim lighting")
+        sh = self.ok("vis-shot", "--scene", "Stadium Reveal", "--aspect-ratio", "16:9",
+                     "--anchors", anc["anchor"]["id"], "--first-frame", "master.png", "--duration-sec", "6",
+                     "--prompt", "The sculpted bronze horse mascot from A1 stands under dusk stadium floodlights turning calmly toward camera with 35mm anamorphic warmth.")
+        # Failing verify (missing flags) -> exit 2
+        vfail, code = run_wb(self.state, "vis-verify", "--shot-id", sh["shot"]["id"], "--text-accurate")
+        self.assertEqual(code, 2)
+        self.assertEqual(vfail["status"], "FAIL")
+        vok = self.ok("vis-verify", "--shot-id", sh["shot"]["id"],
+                      "--text-accurate", "--anatomy-clean", "--brand-packshot-clean", "--continuity-match")
+        self.assertEqual(vok["status"], "PASS")
+        self.assertIn("from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                      Path(vok["report"]).read_text(encoding="utf-8"))
+
+        # Pitch deck craft & Visual QA loop
+        self.ok("deck-init", "--title", "Karbonat 2027 Auto Pitch", "--audience", "creative-pitch",
+                "--format", "pptx", "--target-slides", "15")
+        sl_warn = self.ok("deck-slide", "--number", "1", "--role", "hook",
+                          "--headline", "Every EV ad in Turkey shows the exact same dashboard shot",
+                          "--key-visual", "6-panel competitor sea-of-sameness montage", "--word-count", "80")
+        self.assertEqual(sl_warn["status"], "WARN")
+        self.ok("deck-slide", "--number", "1", "--role", "hook",
+                "--headline", "Every EV ad in Turkey shows the exact same dashboard shot",
+                "--key-visual", "6-panel competitor sea-of-sameness montage", "--word-count", "38")
+        # Open QA fail blocks deck-check (exit 2)
+        self.ok("deck-qa", "--slide-number", "1", "--check", "overlap", "--status", "FAIL",
+                "--finding", "Headline wraps onto decorative line at y=1.3in")
+        dfail, code = run_wb(self.state, "deck-check")
+        self.assertEqual(code, 2)
+        self.assertEqual(dfail["gate"], "BLOCKED_DEFECTS")
+        # Resolve QA fail -> READY_FOR_CLIENT
+        self.ok("deck-qa", "--slide-number", "1", "--check", "overlap", "--status", "PASS")
+        dok = self.ok("deck-check")
+        self.assertEqual(dok["gate"], "READY_FOR_CLIENT")
+        self.assertEqual(dok["status"], "PASS")
 
 
 if __name__ == "__main__":
