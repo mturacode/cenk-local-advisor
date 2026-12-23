@@ -1,0 +1,308 @@
+{
+ "_comment": "Trigger eval set: should_trigger queries must activate the skill; near_miss queries share keywords but belong to the named other skill (or none). Use with skill-creator style description tuning or `claude plugin eval`.",
+ "skills": {
+  "as-local-advisor": {
+   "should_trigger": [
+    "How should I structure the module boundaries for this service?",
+    "Is this caching approach sound before I write any code?",
+    "Mimariyi nasil kurmaliyim, monolit mi servis mi?",
+    "Bu permission denied icin bir tahminim var ama emin degilim: .next root'a ait, pm2 havas ile calisiyor, dogru mu?",
+    "My guess is the 502s come from the proxy timeout, not the app. Does that fit what I described?",
+    "Derin danismanlik yap: farkli perspektiflerle bak, seytanin avukati degerlendirsin, begenmezse yeniden arastir",
+    "Research this deeply, get several viewpoints, then have it challenged before you recommend anything",
+    "Is this landing page headline clear to a first-time visitor?",
+    "How should I answer this enterprise client's pricing objection?",
+    "Which roadmap item should we pull forward given the slip?",
+    "bu tasarim mobilde okunabilir mi",
+    "musteri teslim tarihini one cekmek istiyor ne yapmaliyim",
+    "should we kill this underperforming product line"
+   ],
+   "near_miss": [
+    "Compare three databases with a weighted matrix and give me an ADR",
+    "Find the root cause of this failing test in parser.py",
+    "Write Given/When/Then acceptance criteria for checkout",
+    "Prove the migration script actually ran"
+   ]
+  },
+  "as-decision-review": {
+   "should_trigger": [
+    "Choose between Postgres, MySQL and SQLite with a trade-off matrix",
+    "Write an ADR for picking a queue and check sensitivity",
+    "Hangisini secmeliyim, kriterli karar matrisi cikar",
+    "Which of these three features should we prioritize next quarter?",
+    "Should we sunset the legacy reporting module or keep patching it?",
+    "hangisini once yapalim: mobil uygulama mi web mi"
+   ],
+   "near_miss": [
+    "How should I structure this service?",
+    "Stress-test my launch plan for holes",
+    "Our stakeholder keeps changing requirements mid-sprint",
+    "Is this API design sound?"
+   ]
+  },
+  "as-local-debug": {
+   "should_trigger": [
+    "This test fails with a stack trace in orders.py, find the root cause",
+    "Debug the intermittent error in the file I named, test two hypotheses",
+    "parser.py hata veriyor, kok nedeni bul"
+   ],
+   "near_miss": [
+    "Review this pull request before merge",
+    "Prove that the fix is delivered and tests pass",
+    "Bu hata orders.py:42'de, stack trace ve dosya burada, kok nedenini izle"
+   ]
+  },
+  "as-web-search": {
+   "should_trigger": [
+    "What is the latest LTS version of Node.js?",
+    "Does Azure Front Door Standard support WAF bot protection? Check a current source",
+    "Bu kutuphanenin son stabil surumu nedir, kaynakla soyle"
+   ],
+   "near_miss": [
+    "Research the whole market for headless CMS and write a report",
+    "Compare five vendors across pricing, license and SDKs"
+   ]
+  },
+  "as-deep-research": {
+   "should_trigger": [
+    "Research how multi-instance Umbraco should be deployed on Azure and write a sourced report",
+    "Do multi-step research with a ledger on Redis eviction behavior",
+    "Bu konuyu derin arastir, kaynaklari dogrulayarak sentezle"
+   ],
+   "near_miss": [
+    "What is the current price of X?",
+    "Audit my draft report for unsupported claims"
+   ]
+  },
+  "as-wide-search": {
+   "should_trigger": [
+    "Compare Firecrawl, TinyFish and Exa across pricing, rate limits and license",
+    "Build a verified entity-by-field table for these 6 vector databases",
+    "Su 5 aracin ozelliklerini tabloda karsilastir, bos olanlara n.a. yaz"
+   ],
+   "near_miss": [
+    "What is the latest version of Redis?",
+    "Research the history of vector databases in depth"
+   ]
+  },
+  "as-evidence-audit": {
+   "should_trigger": [
+    "Audit this draft report against the research ledger before I send it",
+    "Check my report for unregistered links and overclaims",
+    "Raporu teslim etmeden once kanit denetiminden gecir"
+   ],
+   "near_miss": [
+    "Write the research report",
+    "Run the tests and tell me if it is done"
+   ]
+  },
+  "as-delivery-verify": {
+   "should_trigger": [
+    "Before I say it is done, prove the feature works with real commands",
+    "Verify delivery and tell me the achieved level",
+    "Bitti demeden once testleri calistirip kanit uret"
+   ],
+   "near_miss": [
+    "Review the code for bugs",
+    "Debug why the build fails",
+    "musteri teslim tarihini one cekmek istiyor ne yapmaliyim",
+    "Review this contract before we sign"
+   ]
+  },
+  "as-code-review": {
+   "should_trigger": [
+    "Review this pull request before merge",
+    "Do a severity-graded review of src/api.py",
+    "Bu diff'i incele, blocker var mi"
+   ],
+   "near_miss": [
+    "Does the code match the originating spec acceptance criteria?",
+    "Check the design of this module before I write it"
+   ]
+  },
+  "as-spec-builder": {
+   "should_trigger": [
+    "Turn this feature request into acceptance criteria and tasks",
+    "Write Given/When/Then criteria for the login flow",
+    "Su istegi test edilebilir bir spesifikasyona cevir"
+   ],
+   "near_miss": [
+    "Choose between two architectures",
+    "Review my existing diff",
+    "Our stakeholder keeps changing requirements mid-sprint",
+    "Which feature should we prioritize?"
+   ]
+  },
+  "as-knowledge-capture": {
+   "should_trigger": [
+    "Save this answer as a reusable knowledge entry with tags",
+    "Look up what we already learned about connection pooling",
+    "Bu bulguyu bilgi tabanina kaydet"
+   ],
+   "near_miss": [
+    "Hand this session over to another agent",
+    "Research the topic from scratch"
+   ]
+  },
+  "as-data-analysis": {
+   "should_trigger": [
+    "Analyze sales.csv and give me row counts and trends",
+    "What does this log file say about error rates? Show the commands behind each number",
+    "Bu CSV'yi analiz et, her rakamin hesabini goster"
+   ],
+   "near_miss": [
+    "Compare vendors in a table",
+    "Build a dashboard",
+    "Analyze this contract's liability clause before signing",
+    "Compare these vendors in a table"
+   ]
+  },
+  "as-devil-advocate": {
+   "should_trigger": [
+    "Poke holes in my deployment plan before I commit",
+    "What could go wrong with this migration? Run a premortem",
+    "Bu plani stres testinden gecir, seytanin avukati ol"
+   ],
+   "near_miss": [
+    "Choose between three options with weights",
+    "Convene a panel of experts"
+   ]
+  },
+  "as-get-more-perspective": {
+   "should_trigger": [
+    "What would experts think about launching at this price?",
+    "Convene an advisory panel: operator, skeptic and finance views on this hire",
+    "Farkli bakis acilariyla degerlendir, kurul topla"
+   ],
+   "near_miss": [
+    "Stress-test my plan with a verdict",
+    "Pick one option with a scoring matrix"
+   ]
+  },
+  "as-question-contract": {
+   "should_trigger": [
+    "Before you start, clarify what I actually need",
+    "Scope this request: who consumes the answer and what decision does it inform?",
+    "Soruyu netlestir, tam olarak ne istedigimi sor"
+   ],
+   "near_miss": [
+    "Answer this factual question with a source",
+    "Write the spec for it"
+   ]
+  },
+  "as-decision-journal": {
+   "should_trigger": [
+    "Log this decision with a prediction and review date",
+    "How good were our calls? Show calibration",
+    "Karar defterine ekle, tahminler ne kadar tuttu"
+   ],
+   "near_miss": [
+    "Choose between options",
+    "Save a knowledge entry"
+   ]
+  },
+  "as-session-handoff": {
+   "should_trigger": [
+    "Pack this session into a handoff for the next agent",
+    "I am switching from Claude Code to Cursor, write the handoff",
+    "Oturumu baska ajana devretmek icin ozetle ve dogrula"
+   ],
+   "near_miss": [
+    "Save a reusable Q&A entry",
+    "Prove delivery",
+    "Update my resume for the job application",
+    "Pick the best resume objective line"
+   ]
+  },
+  "as-artifact-studio": {
+   "should_trigger": [
+    "Give me a blank ADR skeleton to fill in",
+    "Create a technical report template with placeholders",
+    "Postmortem iskeleti olustur"
+   ],
+   "near_miss": [
+    "Write the actual report from research",
+    "Make a slide deck",
+    "Is this proposal's pricing section persuasive enough?",
+    "What should the slide deck say about Q3 results?"
+   ]
+  },
+  "as-prompt-fixer": {
+   "should_trigger": [
+    "prompt duzelt: bu dağınık mesajı düzgün bir brief'e çevir",
+    "fix this prompt, it's a mess",
+    "bunu iyileştir, anlaşılmıyor benim yazım"
+   ],
+   "near_miss": [
+    "clarify what I actually need before you start",
+    "give me advice on this architecture"
+   ]
+  },
+  "as-skill-evolve": {
+   "should_trigger": [
+    "Skill evolve: adapt as-get-more-perspective to EU fintech without touching base SKILL.md",
+    "Bu talebe gore skilli evrimlestir, orijinali kalsin",
+    "Specialize the devil-advocate skill for this pricing strategy request"
+   ],
+   "near_miss": [
+    "Fix this messy prompt for me",
+    "Write a technical report template"
+   ]
+  },
+  "as-grill-improve": {
+   "should_trigger": [
+    "Grill me relentlessly on my B2B SaaS idea and help me sharpen it to v2",
+    "Bu stratejiyi sorgula ve gelistir, double crux nerede bul",
+    "Improve this strategy using Rumelt kernel and assumption mapping"
+   ],
+   "near_miss": [
+    "Score these three fixed options in a weighted matrix",
+    "Review my Python pull request diff"
+   ]
+  },
+  "as-competing-hypotheses": {
+   "should_trigger": [
+    "Run analysis of competing hypotheses on why Q3 churn doubled",
+    "Rakip hipotezleri curutme matrisi ile test et, hangisi dogru teori",
+    "Which of these three alternative explanations survives disconfirming evidence?"
+   ],
+   "near_miss": [
+    "Debug this TypeError in src/billing.py line 42",
+    "Compare five cloud databases in a feature table"
+   ]
+  },
+  "as-brief-deconstructor": {
+   "should_trigger": [
+    "Deconstruct this client brief into real business problem and consumer tension",
+    "Musteri briefini coz, tuketici icgorusu ve platform fikri cikar",
+    "Scope our Marka Takimi deliverables and out-of-scope boundaries for this creative brief"
+   ],
+   "near_miss": [
+    "Write a Python software specification with Given/When/Then",
+    "Fix typos in my messy prompt"
+   ]
+  },
+  "as-creative-director-review": {
+   "should_trigger": [
+    "Run a creative director review on these two campaign routes and logo-swap test",
+    "Kampanya degerlendir: full shoot mu hibrit AI-CGI mi full AI mi secelim, ROK kontrolu yap",
+    "Score this TV commercial concept and check AI IP/likeness compliance"
+   ],
+   "near_miss": [
+    "Review my backend code diff for SQL injection",
+    "Score three cloud databases in a decision matrix"
+   ]
+  },
+  "as-agency-president": {
+   "should_trigger": [
+    "Agency president pitch go no-go: should we enter this 6-agency unpaid spec pitch?",
+    "Konkure girelim mi, retainer karlilik ve Marka Takimi doluluk oranina bak",
+    "Audit retainer over-servicing burn rate and team burnout risk"
+   ],
+   "near_miss": [
+    "Analyze sales.csv row counts",
+    "Pack this coding session into a handoff"
+   ]
+  }
+ }
+}

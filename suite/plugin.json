@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cenk-local-advisor",
+  "version": "5.1.0",
+  "description": "25 provider-neutral advisory skills tailored for Karbonat President & Creative Director Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"
+}

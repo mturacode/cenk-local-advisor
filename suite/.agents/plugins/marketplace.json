@@ -1,0 +1,20 @@
+{
+  "name": "cenk-local-advisor",
+  "interface": {
+    "displayName": "Cenk Local Advisor (Karbonat Edition)"
+  },
+  "plugins": [
+    {
+      "name": "cenk-local-advisor",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
