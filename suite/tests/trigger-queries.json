@@ -413,6 +413,50 @@
     "Score our PizzaLazza campaign on the Effie Türkiye rubric",
     "Analyze sales.csv monthly revenue rows"
    ]
+  },
+  "as-idea-divergence-engine": {
+   "should_trigger": [
+    "Generate 6 orthogonal creative territories using Goldenberg templates and Koestler bisociation to break mode collapse",
+    "LLM kliselerini kir: Goldenberg sablonlariyla ozgun yaratici fikirler ve yaratici alanlar uret",
+    "Run a novelty deduplication check so our brainstormed concepts avoid Artificial Hivemind overlap"
+   ],
+   "near_miss": [
+    "Build a 15-slide keynote pitch deck with Visual QA",
+    "Audit our greenwashing eco-pack ad against Reklam Kurulu fines"
+   ]
+  },
+  "as-strategy-concept-comparator": {
+   "should_trigger": [
+    "Compare these 4 campaign concepts with a position-swapped pairwise tournament, Bradley-Terry ranking and Pugh Matrix",
+    "Bu 3 rakip stratejiyi ve fikri karsilastir, WWHTBT testlerini cikar ve en gucluleri sirala",
+    "Run an unbiased head-to-head strategy comparison with Wardley stages and explicit trade-offs"
+   ],
+   "near_miss": [
+    "Analyze sales.csv monthly revenue totals",
+    "Review my Python pull request diff"
+   ]
+  },
+  "as-integrative-synthesizer": {
+   "should_trigger": [
+    "Synthesize Parent A and Parent B into a verified Hybrid Concept C using Hidden Gem and Double Down pathways",
+    "Iki guclu fikri ve stratejiyi sulandirmadan sentezle, hibrit konsept uret ve anti-uzlasma testinden gecir",
+    "Use integrative thinking decomposition to fuse our earned PR stunt with functional retail proof"
+   ],
+   "near_miss": [
+    "Score our PizzaLazza campaign for Effie Türkiye",
+    "Debug why parser.py throws a KeyError"
+   ]
+  },
+  "as-geo-share-of-model": {
+   "should_trigger": [
+    "Audit our Share of Model across ChatGPT, citation answer engines, Gemini and Claude vs top 3 rivals",
+    "Yapay zeka arama gorunurlugu (GEO/AEO) denetimi ve Princeton kanit blogu kontrolu yap",
+    "Build an agentic commerce and generative engine optimization retainer strategy for this Turkish brand"
+   ],
+   "near_miss": [
+    "Check RÖK Madde 23/A influencer disclosure tags",
+    "Pack this coding session into a handoff"
+   ]
   }
  }
 }

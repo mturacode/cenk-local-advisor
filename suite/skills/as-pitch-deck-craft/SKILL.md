@@ -1,6 +1,6 @@
 ---
 name: as-pitch-deck-craft
-description: Use for pitch deck, slide deck, pptx, credentials deck, client proposal, visual QA, sunum hazırla, konkür sunumu, slayt. Claude Desktop deck blueprint with anti-AI-slop design rules, wall-of-text guard & visual QA; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+description: Use for pitch deck, slide deck, pptx, visual QA, sunum hazırla, konkür sunumu, slayt. Anti-AI-slop deck blueprint, word guard & visual QA; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 license: Apache-2.0
 compatibility: claude-desktop, cowork, claude-code, codex, zcode, cursor, opencode
 metadata:

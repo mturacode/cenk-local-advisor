@@ -1,6 +1,6 @@
 ---
 name: as-deep-research
-description: Use for deep research, investigate, multiple sources, synthesis, araştır, derinlemesine, kanıtlarla. Decomposes into sub-questions with a query budget, registers opened sources with verbatim quotes, resolves contradictions and logs gaps.
+description: Use for deep research, investigate, araştır, derinlemesine. Decomposes sub-questions with query budget, logs verbatim source quotes, resolves contradictions & gaps.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

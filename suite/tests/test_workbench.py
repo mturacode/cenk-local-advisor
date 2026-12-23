@@ -62,7 +62,7 @@ class WorkbenchTestCase(unittest.TestCase):
 
 class TestVersionAndContract(WorkbenchTestCase):
     def test_version_is_current(self):
-        self.assertEqual(workbench.VERSION, "5.5.0")
+        self.assertEqual(workbench.VERSION, "5.6.0")
 
     def test_v21_subcommands_still_exist(self):
         """Every v2.1 subcommand must keep working with the same name (backward compatibility)."""
@@ -1585,7 +1585,7 @@ class TestLoadSkills(WorkbenchTestCase):
     def test_list_dumps_every_route_with_triggers(self):
         data = self.ok("load-skills", "--list")
         routes = data["routes"]
-        self.assertEqual(len(routes), 35)
+        self.assertEqual(len(routes), 39)
         by_skill = {r["skill"]: r for r in routes}
         self.assertTrue(by_skill["as-local-advisor"]["fallback"])
         self.assertFalse(by_skill["as-deep-research"]["fallback"])
@@ -2301,7 +2301,7 @@ class TestNewPlaybooksAndExcerpt(WorkbenchTestCase):
         pbs = self.ok("playbook-list")
         names = {p["name"] for p in pbs["playbooks"]}
         self.assertTrue({"forge-idea", "stress-test-strategy", "evolve-and-run"}.issubset(names))
-        self.assertEqual(len(names), 18)
+        self.assertEqual(len(names), 20)
         show = self.ok("playbook-show", "--name", "forge-idea")
         self.assertIn("as-skill-evolve", show["rendered"])
         self.assertIn("as-grill-improve", show["rendered"])
@@ -2784,6 +2784,126 @@ class TestKarbonatEdition(WorkbenchTestCase):
                       [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "Reklam Kurulu greenwashing ve sosyal medya linc riski")["routed"]])
         self.assertIn("as-agency-pricing-architect",
                       [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "AI efficiency paradox Blair Enns ve TUFE retainer fiyat revizyonu")["routed"]])
+
+    def test_v56_divergence_bradley_terry_comparison_integrative_synthesis_and_geo(self):
+        # 1) as-idea-divergence-engine (Goldenberg 6/16 + ESOMAR guard + Jaccard anti-hivemind)
+        self.ok("idea-box", "--brand", "Pimapen", "--brief-tension", "Istanbul street noise ruins sleep",
+                "--ban-cliche", "smiling family by window")
+        # Ungrounded zero-shot demographic persona must error
+        err = self.err(
+            "idea-seed", "--headline", "Silent Home", "--template", "pictorial-analogy",
+            "--koestler-matrix", "recording studio", "--mechanic", "Window acts as vocal booth",
+            "--porter-tradeoff", "Refuses discount price promos", "--synthetic-persona-claim",
+        )
+        self.assertEqual(err["error_code"], "UNGROUNDED_SYNTHETIC_PERSONA")
+        self.ok("idea-seed", "--headline", "Decibel Eviction Court", "--template", "extreme-situation",
+                "--sub-version", "absurd-alternative", "--koestler-matrix", "municipal noise tribunal",
+                "--mechanic", "Street horns and jackhammers stand trial behind glass",
+                "--porter-tradeoff", "Refuses sterile engineering spec tables", "--typicality-prob", "0.08")
+        self.ok("idea-seed", "--headline", "Live Street Mute Booth", "--template", "interactive-experiment",
+                "--sub-version", "activation", "--koestler-matrix", "outdoor acoustic chamber",
+                "--mechanic", "Commuters step inside transparent street booth and watch decibel meter drop",
+                "--porter-tradeoff", "Refuses studio-only commercial shooting", "--typicality-prob", "0.11")
+        self.ok("idea-seed", "--headline", "Window vs Opera Tenor", "--template", "competition",
+                "--sub-version", "attribute-in-competition", "--koestler-matrix", "concert acoustics duel",
+                "--mechanic", "Opera tenor sings full volume outside while baby sleeps peacefully indoors",
+                "--porter-tradeoff", "Refuses multi-benefit feature laundry lists", "--typicality-prob", "0.12")
+        nov = self.ok("idea-novelty")
+        self.assertEqual(nov["gate"], "ORTHOGONAL_PASS")
+        self.assertEqual(nov["unique_templates"], 3)
+
+        # 2) as-strategy-concept-comparator (Position-Swapped Bradley-Terry MLE + Pugh + Pareto Parents)
+        self.ok("cmp-open", "--question", "Select Q2 acoustic campaign platform", "--datum-id", "C1")
+        self.ok("cmp-add", "--name", "Decibel Court",
+                "--summary", "Satirical municipal tribunal puts chaotic Istanbul street noise on trial and sentences honking traffic behind insulated Pimapen frames.",
+                "--tradeoff", "Refuses dry thermal charts", "--wardley-stage", "custom",
+                "--wwhtbt", "Urban viewers share satirical noise trial clips organically",
+                "--cheapest-test", "Test 15s animatic cut on 50 local homeowners")
+        self.ok("cmp-add", "--name", "Live Mute Booth",
+                "--summary", "Interactive transparent outdoor booth in Kadikoy lets commuters step inside and witness live decibel meters plunge immediately.",
+                "--tradeoff", "Refuses studio-only TV spots", "--wardley-stage", "product",
+                "--wwhtbt", "Passersby film live decibel drop and post to Reels",
+                "--cheapest-test", "Run 1-day weekend street prototype with handheld SPL meter")
+        self.ok("cmp-add", "--name", "Opera Duel",
+                "--summary", "Classic comparative stunt pits an opera singer outside a sealed window against a sleeping toddler inside.",
+                "--tradeoff", "Refuses price promotion framing", "--wardley-stage", "commodity",
+                "--wwhtbt", "Acoustic contrast holds attention in first 3 seconds",
+                "--cheapest-test", "Run 5-second silent autoplay scroll test")
+        # Position-swapped matches across criteria (C1 wins originality & consonance; C2 wins feasibility & advantage)
+        self.ok("cmp-match", "--candidate-a", "C1", "--candidate-b", "C2", "--criterion", "originality",
+                "--order-ab-winner", "A", "--order-ba-winner", "A")
+        self.ok("cmp-match", "--candidate-a", "C1", "--candidate-b", "C3", "--criterion", "originality",
+                "--order-ab-winner", "A", "--order-ba-winner", "A")
+        self.ok("cmp-match", "--candidate-a", "C1", "--candidate-b", "C2", "--criterion", "cultural-consonance",
+                "--order-ab-winner", "A", "--order-ba-winner", "A")
+        self.ok("cmp-match", "--candidate-a", "C1", "--candidate-b", "C2", "--criterion", "feasibility",
+                "--order-ab-winner", "B", "--order-ba-winner", "B")
+        self.ok("cmp-match", "--candidate-a", "C2", "--candidate-b", "C3", "--criterion", "strategic-advantage",
+                "--order-ab-winner", "A", "--order-ba-winner", "A")
+        # Position-flipped match neutralizes to 0.5-0.5
+        flip = self.ok("cmp-match", "--candidate-a", "C2", "--candidate-b", "C3", "--criterion", "cultural-consonance",
+                       "--order-ab-winner", "A", "--order-ba-winner", "B")
+        self.assertTrue(flip["position_flipped"])
+        rk = self.ok("cmp-rank")
+        self.assertEqual(rk["parent_a"], "C1")
+        self.assertEqual(rk["parent_b"], "C2")
+        self.assertIn("from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                      Path(rk["report"]).read_text(encoding="utf-8"))
+
+        # 3) as-integrative-synthesizer (Hidden Gem + Anti-Compromise Circuit Breaker)
+        self.ok("syn-open", "--parent-a", "Decibel Eviction Court", "--parent-b", "Live Street Mute Booth",
+                "--core-tension", "Satirical cultural talkability vs verifiable functional acoustic proof")
+        h1 = self.ok("syn-draft", "--pathway", "hidden-gem", "--title", "Silent Street Courtroom",
+                     "--gem-from-a", "Satirical municipal noise trial", "--gem-from-b", "Live real-time SPL decibel drop",
+                     "--unifying-mechanism", "Outdoor transparent courtroom booth where live street noise is sentenced to 0 dB",
+                     "--porter-tradeoff", "Refuses studio testimonials and technical brochure jargon")
+        # Mushy compromise losing to Parent A fails (exit 2)
+        sfail, code = run_wb(self.state, "syn-verify", "--hybrid-id", h1["hybrid"]["id"],
+                             "--win-rate-vs-a", "45", "--win-rate-vs-b", "65", "--rumelt-consistent")
+        self.assertEqual(code, 2)
+        self.assertEqual(sfail["gate"], "COMPROMISE_REJECTED_KEEP_PARENT_A")
+        # Winning against BOTH parents graduates
+        sok = self.ok("syn-verify", "--hybrid-id", h1["hybrid"]["id"],
+                      "--win-rate-vs-a", "75", "--win-rate-vs-b", "70", "--rumelt-consistent")
+        self.assertEqual(sok["gate"], "SYNTHESIS_GRADUATED")
+        srep = self.ok("syn-report")
+        self.assertEqual(srep["graduated_count"], 1)
+
+        # 4) as-geo-share-of-model (Multi-engine SoM + Princeton KDD 2024 proof-block & keyword-stuffing gate)
+        self.ok("geo-audit", "--brand", "Fakir", "--category", "small appliances", "--engine", "chatgpt",
+                "--client-som-pct", "22", "--leader-name", "Dyson", "--leader-som-pct", "61",
+                "--dominant-citation-surface", "Wikipedia + editorial press")
+        self.ok("geo-audit", "--brand", "Fakir", "--category", "small appliances", "--engine", "answer-engine",
+                "--client-som-pct", "18", "--leader-name", "Dyson", "--leader-som-pct", "54",
+                "--dominant-citation-surface", "Reddit + YouTube reviews")
+        # Keyword stuffing fails (exit 2)
+        gfail, code = run_wb(
+            self.state, "geo-proof-check",
+            "--text", "vacuum vacuum vacuum vacuum vacuum vacuum best vacuum cleaner brand vacuum",
+        )
+        self.assertEqual(code, 2)
+        self.assertTrue(any("GEO_KEYWORD_STUFFING_PENALTY" in b for b in gfail["proof_check"]["blockers"]))
+        # Princeton quote + stats + citation passes 100/100
+        gok = self.ok(
+            "geo-proof-check",
+            "--text", '"Quiet motors drive repeat kitchen adoption," says Dr. Selin Ak (Kantar 2025). Independent tests show 34% lower noise across 1,200 homes (https://example.com/study).',
+        )
+        self.assertEqual(gok["proof_check"]["geo_readiness_score"], 100)
+        gpb = self.ok("geo-playbook")
+        self.assertIn("from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                      Path(gpb["report"]).read_text(encoding="utf-8"))
+
+        # Playbooks + routing for all 4 new skills
+        pbs = {x["name"] for x in self.ok("playbook-list")["playbooks"]}
+        self.assertTrue({"diverge-compare-synthesize", "win-ai-search-geo"}.issubset(pbs))
+        self.assertIn("as-idea-divergence-engine",
+                      [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "Goldenberg sablonlariyla ozgun yaratici fikirler uret")["routed"]])
+        self.assertIn("as-strategy-concept-comparator",
+                      [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "Bu 3 stratejiyi Bradley-Terry ve Pugh matrix ile karsilastir")["routed"]])
+        self.assertIn("as-integrative-synthesizer",
+                      [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "Iki fikri birlestir ve hibrit konsept sentezle")["routed"]])
+        self.assertIn("as-geo-share-of-model",
+                      [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "ChatGPT gorunurluk ve Share of Model GEO stratejisi")["routed"]])
 
 
 if __name__ == "__main__":

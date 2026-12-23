@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.6.0 — Global Agency Leapfrog: Divergence, Debiased Comparison, A+B→C Synthesis & GEO Share-of-Model™ (2026-12-23)
+
+> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*
+
+Built from 4 parallel global research rounds comparing WPP Open, Publicis CoreAI, Omnicom Omni, Dentsu.Connect, Havas Converged.AI, Stagwell Marketing Cloud, Monks.Flow, Rethink, W+K, Mother, Goldenberg & Mazursky (1999), Bradley-Terry/Pugh/Martin & Riel, and Princeton KDD 2024 GEO (**39 skills, 155 subcommands, 20 playbooks**):
+
+- **`as-idea-divergence-engine`** (`idea-box`, `idea-seed`, `idea-novelty`): Goldenberg 6/16 award templates, Koestler Bisociation, Verbalized Tail Sampling, Jaccard anti-hivemind deduplication & ESOMAR verbatim-grounding synthetic guard (`IDEA_TERRITORIES.md`).
+- **`as-strategy-concept-comparator`** (`cmp-open`, `cmp-add`, `cmp-match`, `cmp-rank`): Zheng et al. position-swapped pairwise matches, pure-stdlib **Bradley-Terry MLE**, **Pugh Matrix**, Wardley Evolution, Martin WWHTBT, and automatic Pareto-Diverse Parent A/B nomination (`CONCEPT_COMPARISON.md`).
+- **`as-integrative-synthesizer`** (`syn-open`, `syn-draft`, `syn-verify`, `syn-report`): Martin & Riel's 3 non-compromise pathways (`hidden-gem`, `double-down`, `decomposition`) + mechanical **Anti-Compromise Circuit Breaker** (`INTEGRATIVE_SYNTHESIS.md`).
+- **`as-geo-share-of-model`** (`geo-audit`, `geo-proof-check`, `geo-playbook`): 4-engine Share-of-Model™ competitive comparison, Princeton KDD 2024 proof-block linter (blocking `-8.3%` keyword stuffing), and earned consensus retainer plan (`GEO_SHARE_OF_MODEL.md`).
+- **2 new playbooks** (`diverge-compare-synthesize`, `win-ai-search-geo` — 20 total) + 4-round research memo in `docs/RESEARCH_GLOBAL_AGENTS_V56.md`.
+
 ## 5.5.0 — CFO Effectiveness Lab, 1 Aug 2026 Turkey Risk Shield & AI-Era Agency Pricing (2026-12-23)
 
 > *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*

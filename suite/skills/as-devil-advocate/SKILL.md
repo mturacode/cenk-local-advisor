@@ -1,6 +1,6 @@
 ---
 name: as-devil-advocate
-description: Use for devil's advocate, what could go wrong, poke holes, premortem, şeytanın avukatı, stres testi. Red-team across 13 archetypes (incl. campaign & agency-pitch): steelman, premortem, outside view, bias audit, rival counter and BLOCK/PROCEED gate.
+description: Use for devil's advocate, premortem, şeytanın avukatı, stres testi. Red-team across 13 archetypes: steelman, outside view, bias audit, rival counter & BLOCK/PROCEED gate.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

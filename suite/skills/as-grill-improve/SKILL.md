@@ -1,6 +1,6 @@
 ---
 name: as-grill-improve
-description: Use for grill me, sharpen this idea, improve this strategy, fikri geliştir, stratejiyi geliştir, sorgula ve geliştir, double crux, Rumelt. Grills raw ideas/strategies via Assumption Map, Frontier Tree & Double Crux into dialectic v2+.
+description: Use for grill me, improve strategy, fikri geliştir, stratejiyi geliştir, double crux, Rumelt. Grills ideas via Assumption Map, Frontier Tree & Double Crux into v2+.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

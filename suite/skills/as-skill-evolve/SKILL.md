@@ -1,6 +1,6 @@
 ---
 name: as-skill-evolve
-description: Use for skill evolve, adapt skill, specialize skill, skilli evrimleştir, talebe göre uyarla, orijinali kalsın. Ephemerally specializes routed skills without mutating base SKILL.md (SHA-256 pinned); gated 5-slot overlays with snapshot rollback.
+description: Use for skill evolve, skilli evrimleştir, orijinali kalsın. Specializes skills ephemerally (base SKILL.md SHA-256 immutable) with gated 5-slot overlays & rollback.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

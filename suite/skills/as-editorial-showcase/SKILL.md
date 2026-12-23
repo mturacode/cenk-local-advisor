@@ -1,6 +1,6 @@
 ---
 name: as-editorial-showcase
-description: Use for editorial report, photo magazine, brand book, case study layout, landing page, campaign microsite, dergi raporu, vaka kitabı, mikrosite. Builds magazine spreads & standalone campaign microsites for Claude Desktop; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+description: Use for editorial report, photo magazine, brand book, campaign microsite, dergi raporu, vaka kitabı, mikrosite. Magazine spreads & HTML prototypes; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 license: Apache-2.0
 compatibility: claude-desktop, cowork, claude-code, codex, zcode, cursor, opencode
 metadata:

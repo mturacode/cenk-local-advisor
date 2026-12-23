@@ -1,6 +1,6 @@
 ---
 name: as-decision-journal
-description: Use for track this decision, log the prediction, were we right, calibration, karar defteri, tahmini kaydet, tahminler ne kadar tuttu. Logs decisions with falsifiable predictions, confidence and review date; resolves HIT/MISS/PARTIAL and flags overconfidence.
+description: Use for log prediction, calibration, karar defteri, tahminler tuttu mu. Logs decisions with predictions, resolves HIT/MISS/PARTIAL and flags overconfidence.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

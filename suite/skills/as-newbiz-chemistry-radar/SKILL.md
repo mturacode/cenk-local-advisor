@@ -1,6 +1,6 @@
 ---
 name: as-newbiz-chemistry-radar
-description: Use for new business, CMO outreach, chemistry meeting, door opener, sea of sameness, yeni iş geliştirme, tanışma toplantısı. Matches Karbonat's 189-award museum & blocks free-spec traps; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+description: Use for new business, CMO outreach, chemistry meeting, door opener, sea of sameness, yeni iş geliştirme. Matches 189-award museum & blocks free spec; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 license: Apache-2.0
 compatibility: claude-desktop, cowork, claude-code, codex, zcode, cursor, opencode
 metadata:

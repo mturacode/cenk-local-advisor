@@ -1,6 +1,6 @@
 ---
 name: as-brand-strategy-architect
-description: Use for brand architecture, brand positioning, CEP, DBA, Ehrenberg-Bass, marka stratejisi, marka konumlandırma, marka mimarisi. Head of Strategy desk mapping CEPs, DBAs & 4 pillars; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+description: Use for brand architecture, positioning, CEP, DBA, Ehrenberg-Bass, marka stratejisi, marka mimarisi. Maps CEPs, DBAs & 4 pillars; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 license: Apache-2.0
 compatibility: claude-desktop, cowork, claude-code, codex, zcode, cursor, opencode
 metadata:

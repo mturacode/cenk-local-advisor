@@ -1,6 +1,6 @@
 ---
 name: as-prompt-fixer
-description: Use when the message is messy, scattered, typo-heavy or mixed-language, or for fix this prompt, prompt düzelt, promptu iyileştir. Extracts intent, closes gaps with stated assumptions, writes a clean brief, critiques once and routes.
+description: Use for messy/typo-heavy prompts, fix prompt, prompt düzelt. Extracts intent, closes gaps with stated assumptions, writes a clean brief, critiques once and routes.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

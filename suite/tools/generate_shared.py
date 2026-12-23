@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS_DIR = ROOT / "skills"
-VERSION = "5.5.0"
+VERSION = "5.6.0"
 
 
 def write_file(path: Path, content: str) -> None:
@@ -53,7 +53,7 @@ def generate_shared_files() -> None:
                 "name": "cenk-local-advisor",
                 "displayName": "Cenk Local Advisor (Karbonat Edition)",
                 "version": VERSION,
-                "description": "35 portable advisory, strategy, effectiveness, Turkey-risk, agency-pricing & visual design skills for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat Founder, Agency President & Head of Strategy Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                "description": "39 portable advisory, strategy, ideation, synthesis, GEO, effectiveness, Turkey-risk, pricing & visual design skills for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat Founder, Agency President & Head of Strategy Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
                 "author": {"name": "Turac (mturacode)"},
                 "license": "Apache-2.0",
             },
@@ -69,7 +69,7 @@ def generate_shared_files() -> None:
             {
                 "name": "cenk-local-advisor",
                 "version": VERSION,
-                "description": "35 portable advisory, strategy, effectiveness, Turkey-risk, agency-pricing & visual design skills for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat Founder, Agency President & Head of Strategy Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                "description": "39 portable advisory, strategy, ideation, synthesis, GEO, effectiveness, Turkey-risk, pricing & visual design skills for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat Founder, Agency President & Head of Strategy Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
                 "skills": "./skills/",
             },
             indent=2,
@@ -950,6 +950,10 @@ SKILL_INTERFACES = {
     "as-cfo-effectiveness-lab": ("CFO Effectiveness Lab", "IPA category Brand:Activation splits, eSOV market-share model, Going Dark decay & System1 Right-Brain pre-test — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
     "as-turkey-risk-shield": ("Turkey Risk Shield", "1 Aug 2026 Reklam Kurulu 6502 fine-band auditor & Turkish social media 'Linç' cultural backlash pre-flight — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
     "as-agency-pricing-architect": ("Agency Pricing Architect", "AI Efficiency Paradox solver, AMI 55/25/20 AGI margin audit, Blair Enns 3-option value ladder & Turkish TÜFE/FX MSAs — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
+    "as-idea-divergence-engine": ("Idea Divergence Engine", "Anti-mode-collapse creative territories via Goldenberg 6/16 award templates, Koestler bisociation, tail sampling & ESOMAR guard — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
+    "as-strategy-concept-comparator": ("Strategy & Concept Comparator", "Debiased side-by-side comparison via position-swapped pairwise tournaments, Bradley-Terry MLE, Pugh Matrix, Wardley & WWHTBT — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
+    "as-integrative-synthesizer": ("Integrative Synthesizer", "A + B -> verified Hybrid Concept C via Martin & Riel Hidden Gem / Double Down / Decomposition + Anti-Compromise Circuit Breaker — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
+    "as-geo-share-of-model": ("GEO Share-of-Model™ Strategy", "Multi-engine AI Search Visibility audit (ChatGPT/Answer-Engine/Gemini/Claude) & Princeton KDD 2024 proof-block optimizer — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
 }
 
 FRONTMATTER_DESC_RE = re.compile(r"^description:\s*(.+)$", re.M)

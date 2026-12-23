@@ -175,6 +175,7 @@ import hashlib
 import html.parser
 import ipaddress
 import json
+import math
 import os
 import re
 import shlex
@@ -188,7 +189,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
-VERSION = "5.5.0"
+VERSION = "5.6.0"
 DEFAULT_STATE_DIR = ".local-workbench"
 MAX_FILE_BYTES = 512 * 1024  # 512 KB cap for scoped local file reads
 MAX_SCAN_FILES = 200
@@ -8866,6 +8867,572 @@ def cmd_price_renegotiate(args: argparse.Namespace) -> Dict[str, Any]:
     return {"status": "PASS", "gate": "READY_FOR_RENEWAL_MEETING", "report": str(out)}
 
 
+# ----------------------------------------------- as-idea-divergence-engine
+# Anti-Mode-Collapse Creative Territory Engine grounded in Goldenberg, Mazursky
+# & Solomon (Marketing Science 1999: 6 templates / 16 sub-versions explaining
+# 89% of award-winning ads vs 2.5% control), Koestler Bisociation, Zhang et al.
+# (2025) Verbalized Tail Sampling, Porter Trade-Offs & ESOMAR synthetic guard.
+
+IDEA_LEDGER = "idea_divergence_ledger.json"
+
+GOLDENBERG_TEMPLATES: Dict[str, List[str]] = {
+    "pictorial-analogy": ["replacement", "extreme-analogy"],
+    "extreme-situation": ["absurd-alternative", "extreme-attribute", "extreme-worth"],
+    "consequences": ["extreme-consequences", "inverted-consequences"],
+    "competition": ["attribute-in-competition", "worth-in-competition", "uncommon-use"],
+    "interactive-experiment": ["activation", "imaginary-experiment"],
+    "dimensionality-alteration": ["new-parameter-connection", "multiplication", "division", "time-leap"],
+}
+
+
+def _token_set(text: str) -> set:
+    return {w for w in re.findall(r"[a-z0-9çğıöşü]+", _fold(text)) if len(w) >= 3}
+
+
+def cmd_idea_box(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / IDEA_LEDGER
+    if path.is_file() and not args.force:
+        raise WorkbenchError("IDEA_BOX_EXISTS", "An ideation box is already open (pass --force to replace).")
+    ledger = {
+        "brand": args.brand.strip(),
+        "brief_tension": args.brief_tension.strip(),
+        "banned_cliches": [c.strip() for c in (args.ban_cliche or []) if c.strip()],
+        "seeds": [],
+        "created_at": utc_now_iso(),
+        "updated_at": utc_now_iso(),
+    }
+    save_json(path, ledger)
+    return {
+        "status": "OK",
+        "brand": ledger["brand"],
+        "goldenberg_templates": GOLDENBERG_TEMPLATES,
+        "next": "Add 3-6 orthogonal seeds via idea-seed using distinct Goldenberg templates, Koestler matrices & tail probabilities (p < 0.20), then run idea-novelty.",
+    }
+
+
+def cmd_idea_seed(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / IDEA_LEDGER
+    if not path.is_file():
+        raise WorkbenchError("NO_IDEA_BOX", "Open a morphological box with idea-box first.")
+    ledger = load_json(path, {})
+    tpl = args.template
+    valid_subs = GOLDENBERG_TEMPLATES[tpl]
+    sub = args.sub_version or valid_subs[0]
+    if sub not in valid_subs:
+        raise WorkbenchError("INVALID_SUB_VERSION", f"Sub-version '{sub}' is not valid for '{tpl}'.", {"valid": valid_subs})
+    if args.synthetic_persona_claim and not args.verbatim_grounded:
+        raise WorkbenchError(
+            "UNGROUNDED_SYNTHETIC_PERSONA",
+            "Zero-shot demographic personas collapse to ~55% parity & flatten identity (Wang et al. 2025). Pass --verbatim-grounded with real interview/verbatim evidence (ESOMAR Phase 1 Hypothesis).",
+        )
+    warnings: List[str] = []
+    if args.typicality_prob >= 0.30:
+        warnings.append(f"HIGH_TYPICALITY_MODE_RISK: p={args.typicality_prob:.2f} sits near the RLHF statistical mode — resample from the tail (p < 0.20).")
+    folded_concept = _fold(f"{args.headline} {args.mechanic}")
+    hit_cliches = [c for c in ledger.get("banned_cliches", []) if _fold(c) in folded_concept]
+    if hit_cliches:
+        warnings.append(f"BANNED_CLICHE_HIT: concept uses banned category cliché(s): {', '.join(hit_cliches)}.")
+    sid = f"T{len(ledger['seeds']) + 1}"
+    seed = {
+        "id": sid,
+        "headline": args.headline.strip(),
+        "template": tpl,
+        "sub_version": sub,
+        "koestler_matrix": args.koestler_matrix.strip(),
+        "mechanic": args.mechanic.strip(),
+        "porter_tradeoff": args.porter_tradeoff.strip(),
+        "typicality_prob": round(float(args.typicality_prob), 3),
+        "verbatim_grounded": bool(args.verbatim_grounded),
+        "warnings": warnings,
+        "added_at": utc_now_iso(),
+    }
+    ledger["seeds"].append(seed)
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {"status": "WARN" if warnings else "OK", "seed": seed, "seed_count": len(ledger["seeds"]), "warnings": warnings}
+
+
+def cmd_idea_novelty(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / IDEA_LEDGER
+    if not path.is_file():
+        raise WorkbenchError("NO_IDEA_BOX", "Open an ideation box with idea-box first.")
+    ledger = load_json(path, {})
+    seeds = ledger.get("seeds", [])
+    if len(seeds) < 3:
+        raise WorkbenchError("INSUFFICIENT_SEEDS", f"Add at least 3 seeds before idea-novelty (have {len(seeds)}).")
+    collisions: List[Dict[str, Any]] = []
+    blockers: List[str] = []
+    for i in range(len(seeds)):
+        for j in range(i + 1, len(seeds)):
+            a, b = seeds[i], seeds[j]
+            ta = _token_set(a["headline"] + " " + a["mechanic"])
+            tb = _token_set(b["headline"] + " " + b["mechanic"])
+            jaccard = round(len(ta & tb) / max(1, len(ta | tb)), 3)
+            if jaccard >= 0.50:
+                collisions.append({"pair": [a["id"], b["id"]], "jaccard": jaccard, "reason": "HIVEMIND_LEXICAL_OVERLAP"})
+                blockers.append(f"HIVEMIND_MODE_COLLAPSE: {a['id']} and {b['id']} overlap too closely (Jaccard={jaccard} >= 0.50) — resample one with a taboo list.")
+    unique_templates = {s["template"] for s in seeds}
+    if len(unique_templates) < min(3, len(seeds)):
+        blockers.append(f"TEMPLATE_COLLAPSE: {len(seeds)} seeds only cover {len(unique_templates)} Goldenberg template(s) — enforce >=3 distinct templates.")
+    out = Path(args.output) if args.output else (state_dir / "IDEA_TERRITORIES.md")
+    lines = [
+        f"# Divergent Creative Territories — {ledger['brand']}",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Brief Tension:** {ledger['brief_tension']}",
+        f"- **Distinct Goldenberg Templates Covered:** `{len(unique_templates)} / 6` | **Novelty Gate:** `{'ORTHOGONAL_PASS' if not blockers else 'MODE_COLLAPSE_DETECTED'}`",
+        "",
+        "| ID | Headline | Goldenberg Template (Sub) | Koestler Matrix | Tail p | Porter Explicit Trade-Off |",
+        "|---|---|---|---|---|---|",
+    ]
+    for s in seeds:
+        lines.append(f"| {s['id']} | {s['headline']} | `{s['template']}` ({s['sub_version']}) | {s['koestler_matrix']} | {s['typicality_prob']} | {s['porter_tradeoff']} |")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {
+        "status": "PASS" if not blockers else "FAIL",
+        "gate": "ORTHOGONAL_PASS" if not blockers else "MODE_COLLAPSE_DETECTED",
+        "unique_templates": len(unique_templates),
+        "collisions": collisions,
+        "blockers": blockers,
+        "report": str(out),
+    }
+
+
+# ----------------------------------------------- as-strategy-concept-comparator
+# Debiased side-by-side strategy & concept comparison: Zheng et al. (NeurIPS 2023)
+# position-swapped pairwise matches + Bradley-Terry MLE ranking + Pugh Matrix
+# vs Datum + Wardley evolution + Roger Martin WWHTBT falsification tests.
+
+CMP_LEDGER = "concept_comparator_ledger.json"
+CMP_CRITERIA = ("originality", "strategic-advantage", "cultural-consonance", "feasibility")
+WARDLEY_STAGES = ("genesis", "custom", "product", "commodity")
+
+
+def _bradley_terry_mle(ids: List[str], wins: Dict[Tuple[str, str], float], iters: int = 80) -> Dict[str, float]:
+    """Pure-stdlib Minorization-Maximization Bradley-Terry MLE latent strength solver."""
+    p = {i: 1.0 for i in ids}
+    totals: Dict[str, float] = {i: 0.0 for i in ids}
+    n_pairs: Dict[Tuple[str, str], float] = {}
+    for (a, b), w in wins.items():
+        totals[a] = totals.get(a, 0.0) + w
+        key = (a, b) if a < b else (b, a)
+        n_pairs[key] = n_pairs.get(key, 0.0) + w
+    for _ in range(iters):
+        new_p: Dict[str, float] = {}
+        for i in ids:
+            denom = 0.0
+            for j in ids:
+                if i == j:
+                    continue
+                key = (i, j) if i < j else (j, i)
+                nij = n_pairs.get(key, 0.0)
+                if nij > 0:
+                    denom += nij / (p[i] + p[j])
+            new_p[i] = (totals[i] + 0.05) / (denom + 0.05)
+        geo = math.exp(sum(math.log(max(v, 1e-9)) for v in new_p.values()) / max(1, len(new_p)))
+        p = {k: v / geo for k, v in new_p.items()}
+    return {k: round(math.log(max(v, 1e-9)), 3) for k, v in p.items()}
+
+
+def cmd_cmp_open(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / CMP_LEDGER
+    if path.is_file() and not args.force:
+        raise WorkbenchError("CMP_EXISTS", "A comparison tournament is already open (pass --force to replace).")
+    ledger = {
+        "question": args.question.strip(),
+        "datum_id": (args.datum_id or "C1").strip(),
+        "candidates": {},
+        "matches": [],
+        "created_at": utc_now_iso(),
+        "updated_at": utc_now_iso(),
+    }
+    save_json(path, ledger)
+    return {"status": "OK", "question": ledger["question"], "datum_id": ledger["datum_id"]}
+
+
+def cmd_cmp_add(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / CMP_LEDGER
+    if not path.is_file():
+        raise WorkbenchError("NO_CMP", "Initialize a comparison via cmp-open first.")
+    ledger = load_json(path, {})
+    cid = f"C{len(ledger['candidates']) + 1}"
+    summary = args.summary.strip()
+    wc = len(summary.split())
+    warnings: List[str] = []
+    if wc > 220 or wc < 15:
+        warnings.append(f"VERBOSITY_SKEW_WARNING: summary is {wc} words — normalize all candidates to similar length to prevent verbosity bias.")
+    cand = {
+        "id": cid,
+        "name": args.name.strip(),
+        "summary": summary,
+        "word_count": wc,
+        "tradeoff": args.tradeoff.strip(),
+        "wardley_stage": args.wardley_stage,
+        "wwhtbt": args.wwhtbt.strip(),
+        "cheapest_test": args.cheapest_test.strip(),
+    }
+    ledger["candidates"][cid] = cand
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {"status": "WARN" if warnings else "OK", "candidate": cand, "warnings": warnings}
+
+
+def cmd_cmp_match(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / CMP_LEDGER
+    if not path.is_file():
+        raise WorkbenchError("NO_CMP", "Initialize a comparison via cmp-open first.")
+    ledger = load_json(path, {})
+    a, b = args.candidate_a.strip(), args.candidate_b.strip()
+    if a == b or a not in ledger["candidates"] or b not in ledger["candidates"]:
+        raise WorkbenchError("INVALID_CANDIDATE", f"Both '{a}' and '{b}' must be distinct registered candidate IDs.")
+    w_ab, w_ba = args.order_ab_winner, args.order_ba_winner
+    if w_ab == "A" and w_ba == "A":
+        sa, sb, flipped = 1.0, 0.0, False
+    elif w_ab == "B" and w_ba == "B":
+        sa, sb, flipped = 0.0, 1.0, False
+    elif w_ab == "TIE" and w_ba == "TIE":
+        sa, sb, flipped = 0.5, 0.5, False
+    else:
+        sa, sb, flipped = 0.5, 0.5, True  # position flip neutralized to 0.5-0.5 tie
+    rec = {
+        "a": a, "b": b, "criterion": args.criterion,
+        "order_ab_winner": w_ab, "order_ba_winner": w_ba,
+        "score_a": sa, "score_b": sb, "position_flipped": flipped,
+        "rationale": (args.rationale or "").strip(),
+    }
+    ledger["matches"].append(rec)
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {"status": "WARN" if flipped else "OK", "match": rec, "position_flipped": flipped}
+
+
+def cmd_cmp_rank(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / CMP_LEDGER
+    if not path.is_file():
+        raise WorkbenchError("NO_CMP", "Initialize a comparison via cmp-open first.")
+    ledger = load_json(path, {})
+    cands = ledger["candidates"]
+    matches = ledger["matches"]
+    if len(cands) < 2 or not matches:
+        raise WorkbenchError("INSUFFICIENT_MATCHES", "Register >=2 candidates and >=1 position-swapped match before cmp-rank.")
+    ids = sorted(cands.keys())
+    overall_wins: Dict[Tuple[str, str], float] = {}
+    crit_wins: Dict[str, Dict[Tuple[str, str], float]] = {c: {} for c in CMP_CRITERIA}
+    flips = sum(1 for m in matches if m["position_flipped"])
+    flip_rate = round((flips / len(matches)) * 100.0, 1)
+    for m in matches:
+        a, b = m["a"], m["b"]
+        overall_wins[(a, b)] = overall_wins.get((a, b), 0.0) + m["score_a"]
+        overall_wins[(b, a)] = overall_wins.get((b, a), 0.0) + m["score_b"]
+        cw = crit_wins[m["criterion"]]
+        cw[(a, b)] = cw.get((a, b), 0.0) + m["score_a"]
+        cw[(b, a)] = cw.get((b, a), 0.0) + m["score_b"]
+    bt_overall = _bradley_terry_mle(ids, overall_wins)
+    bt_by_crit = {c: _bradley_terry_mle(ids, crit_wins[c]) for c in CMP_CRITERIA}
+    ranked = sorted(ids, key=lambda x: (-bt_overall[x], x))
+    datum = ledger["datum_id"] if ledger["datum_id"] in cands else ranked[-1]
+
+    # Pugh matrix (+ / 0 / - relative to Datum per criterion)
+    pugh: Dict[str, Dict[str, str]] = {}
+    for cid in ranked:
+        row: Dict[str, str] = {}
+        for cr in CMP_CRITERIA:
+            diff = bt_by_crit[cr][cid] - bt_by_crit[cr][datum]
+            row[cr] = "0" if cid == datum else ("+" if diff > 0.15 else ("-" if diff < -0.15 else "0"))
+        pugh[cid] = row
+
+    # Pareto-diverse Parent B selection (beats Parent A on A's weakest criterion if possible)
+    parent_a = ranked[0]
+    a_weakest_crit = min(CMP_CRITERIA, key=lambda cr: bt_by_crit[cr][parent_a])
+    others = [c for c in ranked if c != parent_a]
+    parent_b = max(others, key=lambda c: (bt_by_crit[a_weakest_crit][c] - bt_by_crit[a_weakest_crit][parent_a], bt_overall[c]))
+
+    warnings = [f"HIGH_POSITION_FLIP_BIAS: {flip_rate}% of matches flipped on order swap (>25%) — sharpen candidate contrast."] if flip_rate > 25.0 else []
+    out = Path(args.output) if args.output else (state_dir / "CONCEPT_COMPARISON.md")
+    lines = [
+        f"# Debiased Strategy & Concept Comparison — {ledger['question']}",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Matches Evaluated:** `{len(matches)}` | **Position-Flip Rate:** `{flip_rate}%` | **Datum:** `{datum}`",
+        f"- **Bradley-Terry #1 (Parent A):** `{parent_a}` ({cands[parent_a]['name']}) · **Pareto-Diverse Parent B (strongest on A's weakest axis `{a_weakest_crit}`):** `{parent_b}` ({cands[parent_b]['name']})",
+        "",
+        "## Bradley-Terry Ranking & Pugh Matrix (vs. Datum)",
+        "| Rank | ID | Concept | BT Score | Originality | Advantage | Consonance | Feasibility | Wardley | Explicit Trade-Off |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for idx, cid in enumerate(ranked, 1):
+        c = cands[cid]
+        pr = pugh[cid]
+        lines.append(f"| {idx} | {cid} | {c['name']} | `{bt_overall[cid]:+.3f}` | {pr['originality']} | {pr['strategic-advantage']} | {pr['cultural-consonance']} | {pr['feasibility']} | `{c['wardley_stage']}` | {c['tradeoff']} |")
+    lines += ["", "## Roger Martin WWHTBT Falsification Matrix"]
+    for cid in ranked[:4]:
+        c = cands[cid]
+        lines.append(f"- **{cid} ({c['name']}):** *Must Be True:* {c['wwhtbt']} → *Cheapest 7-Day Test:* {c['cheapest_test']}")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {
+        "status": "WARN" if warnings else "PASS",
+        "ranking": [{"id": cid, "name": cands[cid]["name"], "bt_score": bt_overall[cid], "pugh": pugh[cid]} for cid in ranked],
+        "parent_a": parent_a,
+        "parent_b": parent_b,
+        "parent_a_weakest_criterion": a_weakest_crit,
+        "position_flip_rate_pct": flip_rate,
+        "warnings": warnings,
+        "report": str(out),
+    }
+
+
+# ----------------------------------------------- as-integrative-synthesizer
+# Roger Martin & Jennifer Riel Integrative Thinking (Hidden Gem, Double Down,
+# Decomposition) + Anti-Compromise Circuit Breaker (Hybrid C graduates ONLY if
+# it beats BOTH Parent A and Parent B in position-swapped matches).
+
+SYN_LEDGER = "integrative_synthesis_ledger.json"
+SYN_PATHWAYS = ("hidden-gem", "double-down", "decomposition")
+
+
+def cmd_syn_open(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / SYN_LEDGER
+    if path.is_file() and not args.force:
+        raise WorkbenchError("SYN_EXISTS", "An integrative synthesis session is already open (pass --force to replace).")
+    ledger = {
+        "parent_a": args.parent_a.strip(),
+        "parent_b": args.parent_b.strip(),
+        "core_tension": args.core_tension.strip(),
+        "hybrids": [],
+        "created_at": utc_now_iso(),
+        "updated_at": utc_now_iso(),
+    }
+    save_json(path, ledger)
+    return {"status": "OK", "core_tension": ledger["core_tension"],
+            "next": "Draft candidate hybrids via syn-draft (hidden-gem | double-down | decomposition), then gate via syn-verify."}
+
+
+def cmd_syn_draft(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / SYN_LEDGER
+    if not path.is_file():
+        raise WorkbenchError("NO_SYN", "Initialize synthesis with syn-open first.")
+    ledger = load_json(path, {})
+    tradeoff = args.porter_tradeoff.strip()
+    if len(tradeoff.split()) < 4:
+        raise WorkbenchError("MISSING_TRADEOFF", "Hybrid must declare an explicit Porter trade-off (>=4 words stating what it deliberately refuses to do).")
+    hid = f"HC{len(ledger['hybrids']) + 1}"
+    rec = {
+        "id": hid,
+        "pathway": args.pathway,
+        "title": args.title.strip(),
+        "gem_from_a": args.gem_from_a.strip(),
+        "gem_from_b": args.gem_from_b.strip(),
+        "unifying_mechanism": args.unifying_mechanism.strip(),
+        "porter_tradeoff": tradeoff,
+        "verification": None,
+    }
+    ledger["hybrids"].append(rec)
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {"status": "OK", "hybrid": rec}
+
+
+def cmd_syn_verify(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / SYN_LEDGER
+    if not path.is_file():
+        raise WorkbenchError("NO_SYN", "Initialize synthesis with syn-open first.")
+    ledger = load_json(path, {})
+    target = next((h for h in ledger["hybrids"] if h["id"] == args.hybrid_id), None)
+    if not target:
+        raise WorkbenchError("UNKNOWN_HYBRID", f"Hybrid '{args.hybrid_id}' not found.")
+    va = float(args.win_rate_vs_a)
+    vb = float(args.win_rate_vs_b)
+    blockers: List[str] = []
+    if va <= 50.0:
+        blockers.append(f"LOST_TO_PARENT_A: Hybrid win rate vs Parent A is {va}% (must be >50% after position-swapped judging).")
+    if vb <= 50.0:
+        blockers.append(f"LOST_TO_PARENT_B: Hybrid win rate vs Parent B is {vb}% (must be >50% after position-swapped judging).")
+    if not args.rumelt_consistent:
+        blockers.append("RUMELT_CONSISTENCY_FAIL: Hybrid introduces contradictory tone, channel, or budget policies.")
+    if args.new_fatal_flaw:
+        blockers.append("NEW_FATAL_FEASIBILITY_FLAW: Synthesis introduced a fatal feasibility or compliance risk.")
+    gate = "SYNTHESIS_GRADUATED" if not blockers else "COMPROMISE_REJECTED_KEEP_PARENT_A"
+    target["verification"] = {
+        "win_rate_vs_a": va, "win_rate_vs_b": vb,
+        "rumelt_consistent": bool(args.rumelt_consistent),
+        "new_fatal_flaw": bool(args.new_fatal_flaw),
+        "gate": gate, "blockers": blockers, "checked_at": utc_now_iso(),
+    }
+    ledger["updated_at"] = utc_now_iso()
+    save_json(path, ledger)
+    return {"status": "PASS" if not blockers else "FAIL", "hybrid_id": target["id"], "gate": gate, "blockers": blockers}
+
+
+def cmd_syn_report(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / SYN_LEDGER
+    if not path.is_file():
+        raise WorkbenchError("NO_SYN", "Initialize synthesis with syn-open first.")
+    ledger = load_json(path, {})
+    out = Path(args.output) if args.output else (state_dir / "INTEGRATIVE_SYNTHESIS.md")
+    graduated = [h for h in ledger["hybrids"] if (h.get("verification") or {}).get("gate") == "SYNTHESIS_GRADUATED"]
+    lines = [
+        "# Integrative Strategy & Concept Synthesis (A + B → Verified Hybrid C)",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Parent A:** {ledger['parent_a']}",
+        f"- **Parent B:** {ledger['parent_b']}",
+        f"- **Either/Or Strategic Tension:** {ledger['core_tension']}",
+        f"- **Outcome:** `{'HYBRID_GRADUATED' if graduated else 'KEEP_PARENT_A_NO_VALID_HYBRID'}`",
+        "",
+        "| ID | Pathway | Hybrid Title | Gem A | Gem B | Explicit Trade-Off | Verification Gate |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for h in ledger["hybrids"]:
+        vg = (h.get("verification") or {}).get("gate", "UNVERIFIED")
+        lines.append(f"| {h['id']} | `{h['pathway']}` | {h['title']} | {h['gem_from_a']} | {h['gem_from_b']} | {h['porter_tradeoff']} | `{vg}` |")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"status": "PASS" if graduated else "WARN", "graduated_count": len(graduated), "report": str(out)}
+
+
+# ----------------------------------------------- as-geo-share-of-model
+# Grounded in Princeton KDD 2024 GEO (Aggarwal et al.: +40.9% quotes, +30.6%
+# stats, +28.0% fluency, +27.5% citations, -8.3% keyword stuffing), Muck Rack
+# (82-89% earned media), Ahrefs (0.664 mentions vs 0.218 backlinks), Profound
+# (11% ChatGPT<->Answer-Engine overlap) & Jellyfish Share of Model™.
+
+GEO_LEDGER = "geo_share_of_model.json"
+GEO_ENGINES = ("chatgpt", "answer-engine", "gemini", "claude")
+
+
+def cmd_geo_audit(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / GEO_LEDGER
+    ledger = load_json(path, {"brand": args.brand.strip(), "category": args.category.strip(), "engines": {}})
+    ledger["brand"] = args.brand.strip()
+    ledger["category"] = args.category.strip()
+    if not (0 <= args.client_som_pct <= 100) or not (0 <= args.leader_som_pct <= 100):
+        raise WorkbenchError("INVALID_PCT", "Share of Model percentages must be 0..100.")
+    gap = round(args.client_som_pct - args.leader_som_pct, 1)
+    rec = {
+        "engine": args.engine,
+        "client_som_pct": args.client_som_pct,
+        "leader_name": args.leader_name.strip(),
+        "leader_som_pct": args.leader_som_pct,
+        "som_gap_pts": gap,
+        "hallucination_detected": bool(args.hallucination_detected),
+        "dominant_citation_surface": (args.dominant_citation_surface or "editorial/wikipedia/community").strip(),
+        "updated_at": utc_now_iso(),
+    }
+    ledger["engines"][args.engine] = rec
+    save_json(path, ledger)
+    warnings: List[str] = []
+    if args.hallucination_detected:
+        warnings.append(f"LLM_HALLUCINATION_ALERT: {args.engine} reports inaccurate facts/pricing for {ledger['brand']} — prioritize Wikidata/schema & authoritative proof-hub repair.")
+    if len(ledger["engines"]) == 1:
+        warnings.append("SINGLE_ENGINE_BLIND_SPOT: Only ~11% of cited domains overlap between conversational and citation-first AI answer engines (Profound) — audit at least 2-4 engines.")
+    return {"status": "WARN" if warnings else "OK", "engine_audit": rec, "engines_audited": sorted(ledger["engines"].keys()), "warnings": warnings}
+
+
+def cmd_geo_proof_check(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / GEO_LEDGER
+    ledger = load_json(path, {})
+    if args.file:
+        fp = Path(args.file)
+        if not fp.is_file():
+            raise WorkbenchError("FILE_NOT_FOUND", f"Content file not found: {fp}")
+        text = fp.read_text(encoding="utf-8", errors="replace")
+    else:
+        text = (args.text or "").strip()
+    if not text:
+        raise WorkbenchError("EMPTY_CONTENT", "Provide --file or --text for GEO proof-block auditing.")
+    words = [w for w in re.findall(r"[a-z0-9çğıöşü]+", _fold(text)) if len(w) >= 4]
+    total_w = max(1, len(words))
+    freq: Dict[str, int] = {}
+    for w in words:
+        freq[w] = freq.get(w, 0) + 1
+    top_word, top_cnt = max(freq.items(), key=lambda kv: kv[1]) if freq else ("", 0)
+    top_density = round((top_cnt / total_w) * 100.0, 2)
+    has_quotes = bool(re.search(r"[\"“”«»][^\"“”«»]{15,}[\"“”«»]", text))
+    has_stats = bool(re.search(r"\b\d+(?:[.,]\d+)?\s*(?:%|(?:tl|usd|eur|milyon|milyar|x|kat)\b)", text, re.I))
+    has_citations = bool(re.search(r"(?:https?://|\[[^\]]+\]\([^)]+\)|\((?:[A-Z][a-z]+|IPA|IAB|TÜİK|Deloitte|Kantar)[^)]*\d{4}\))", text))
+    blockers: List[str] = []
+    warnings: List[str] = []
+    if top_density > 4.5 and top_cnt >= 5:
+        blockers.append(f"GEO_KEYWORD_STUFFING_PENALTY: '{top_word}' repeats at {top_density}% density — Princeton KDD 2024 proved keyword stuffing HURTS AI visibility (-8.3%).")
+    if not has_quotes:
+        warnings.append("MISSING_EXPERT_QUOTES: Princeton KDD 2024 found Quotation Addition is the #1 visibility lever (+40.9% PAWC lift).")
+    if not has_stats:
+        warnings.append("MISSING_STATISTICS: Adding concrete sourced statistics lifts AI visibility +30.6%.")
+    if not has_citations:
+        warnings.append("MISSING_SOURCE_CITATIONS: Explicit inline citations lift AI visibility +27.5% (+115% for #5 challengers).")
+    score = (35 if has_quotes else 0) + (30 if has_stats else 0) + (25 if has_citations else 0) + (10 if not blockers else 0)
+    rec = {
+        "geo_readiness_score": score,
+        "has_expert_quotes": has_quotes,
+        "has_statistics": has_stats,
+        "has_citations": has_citations,
+        "max_keyword_density_pct": top_density,
+        "top_repeated_term": top_word,
+        "blockers": blockers,
+        "warnings": warnings,
+    }
+    ledger["proof_check"] = rec
+    save_json(path, ledger)
+    return {"status": "FAIL" if blockers else ("WARN" if warnings else "PASS"), "proof_check": rec}
+
+
+def cmd_geo_playbook(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / GEO_LEDGER
+    ledger = load_json(path, {})
+    if not ledger:
+        raise WorkbenchError("NO_GEO_DATA", "Run geo-audit or geo-proof-check first.")
+    out = Path(args.output) if args.output else (state_dir / "GEO_SHARE_OF_MODEL.md")
+    lines = [
+        f"# GEO / AEO Share-of-Model™ Strategy — {ledger.get('brand', 'Client Brand')} ({ledger.get('category', 'Category')})",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        "*Grounded in Princeton KDD 2024 GEO, Muck Rack (82–89% earned media), Ahrefs (0.664 mentions vs 0.218 backlinks) & Profound (11% cross-engine domain overlap).*",
+        "",
+    ]
+    if ledger.get("engines"):
+        lines += [
+            "## 1. Multi-Engine Share-of-Model™ Competitive Audit",
+            "| Engine | Client SoM % | Category Leader | Leader SoM % | Gap | Hallucination | Dominant Citation Surface |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for eng, r in sorted(ledger["engines"].items()):
+            lines.append(f"| `{eng}` | {r['client_som_pct']}% | {r['leader_name']} | {r['leader_som_pct']}% | `{r['som_gap_pts']:+.1f}` | {'YES' if r['hallucination_detected'] else 'No'} | {r['dominant_citation_surface']} |")
+        lines.append("")
+    if ledger.get("proof_check"):
+        pc = ledger["proof_check"]
+        lines += [
+            "## 2. Princeton KDD 2024 Proof-Block Readiness",
+            f"- **GEO Readiness Score:** `{pc['geo_readiness_score']} / 100` | **Max Term Density:** `{pc['max_keyword_density_pct']}%` (`{pc['top_repeated_term']}`)",
+            f"- **Levers Present:** Expert Quotes (`+40.9%`): `{pc['has_expert_quotes']}` · Sourced Stats (`+30.6%`): `{pc['has_statistics']}` · Citations (`+27.5%`): `{pc['has_citations']}`",
+            "",
+        ]
+    lines += [
+        "## 3. Creative & Brand Strategy Retainer Actions (Not a Plugin SEO Checklist)",
+        "1. **CEP → Conversational Prompt Ownership:** Map every buying situation into natural-language prompts and front-load 40–60 word answer blocks.",
+        "2. **Surround-Sound Earned Consensus (82–89% of Citations):** Orchestrate tier-1 press, YouTube creator reviews (0.737 correlation), Wikipedia/Wikidata entity hygiene, and authentic Turkish community/review resolution.",
+        "3. **Agentic Commerce SKU Readiness:** Expose structured pricing, specs, warranty & return JSON-LD + `/llms.txt` so AI shopping agents can recommend the brand frictionlessly.",
+    ]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"status": "PASS", "report": str(out)}
+
+
 # ------------------------------------------------------------ playbooks
 # Orchestration without a state machine: pre-composed skill chains for the
 # recurring work shapes. Each step names the skill, what it contributes, and
@@ -9235,6 +9802,37 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
             {"skill": "as-agency-pricing-architect",
              "does": "emit 30-60 day value-anchored PRICING_ARCHITECTURE.md with zero internal-cost excuses (price-renegotiate)",
              "gate": "price-renegotiate PASS"},
+        ],
+    },
+    "diverge-compare-synthesize": {
+        "purpose": "End-to-end global-leapfrog creative & strategy pipeline: break LLM mode collapse -> debiased Bradley-Terry tournament -> verified A+B->C hybrid synthesis",
+        "steps": [
+            {"skill": "as-idea-divergence-engine",
+             "does": "generate 4-6 orthogonal territories across distinct Goldenberg 6/16 templates, Koestler matrices & tail sampling (idea-box -> idea-seed -> idea-novelty)",
+             "gate": "idea-novelty ORTHOGONAL_PASS (0 hivemind collisions)"},
+            {"skill": "as-strategy-concept-comparator",
+             "does": "normalize summaries, run position-swapped pairwise matches, compute Bradley-Terry MLE + Pugh Matrix + WWHTBT & select Pareto-diverse Parents A & B (cmp-open -> cmp-rank)",
+             "gate": "CONCEPT_COMPARISON.md rendered with Parent A & Parent B"},
+            {"skill": "as-integrative-synthesizer",
+             "does": "draft Hidden Gem / Double Down / Decomposition hybrids (syn-draft) and run Anti-Compromise Circuit Breaker vs BOTH parents (syn-verify)",
+             "gate": "SYNTHESIS_GRADUATED (or keep Parent A intact if hybrid degrades coherence)"},
+            {"skill": "as-turkey-risk-shield",
+             "does": "screen the winning hybrid against 1 Aug 2026 Reklam Kurulu & Turkish Linç backlash before client pitch",
+             "gate": "CLEAR_TO_AIR"},
+        ],
+    },
+    "win-ai-search-geo": {
+        "purpose": "Turn Turkey's 74% CMO GEO/AEO demand into a high-margin brand strategy retainer: Share-of-Model™ competitive audit -> Princeton proof-blocks -> earned consensus",
+        "steps": [
+            {"skill": "as-brand-strategy-architect",
+             "does": "map Category Entry Points (CEPs) and Distinctive Brand Assets into natural-language buyer prompts",
+             "gate": "strat-check BOARDROOM_READY"},
+            {"skill": "as-geo-share-of-model",
+             "does": "benchmark client vs 3-5 rivals across ChatGPT/Answer-Engine/Gemini/Claude (geo-audit) and lint content against Princeton KDD 2024 levers (geo-proof-check)",
+             "gate": "zero keyword-stuffing penalty & multi-engine coverage"},
+            {"skill": "as-geo-share-of-model",
+             "does": "emit GEO_SHARE_OF_MODEL.md C-suite retainer roadmap (geo-playbook)",
+             "gate": "geo-playbook PASS"},
         ],
     },
 }
@@ -9930,6 +10528,58 @@ SKILL_ROUTES: Dict[str, Dict[str, Any]] = {
         "stop_rule": "price-renegotiate strictly blocks internal-cost excuses (rent/salaries/overhead); anchor exclusively on client outcomes & velocity",
         "also_consider": ["as-agency-president", "as-newbiz-chemistry-radar", "as-devil-advocate"],
     },
+    "as-idea-divergence-engine": {
+        "wants": "Break LLM mode collapse with Goldenberg 6/16 award templates, Koestler bisociation, tail sampling & ESOMAR synthetic-audience guardrails",
+        "wants_tr": "LLM klişelerini kırarak Goldenberg 6/16 ödüllü reklam şablonları, Koestler bisosiasyon ve yenilik taramasıyla özgün yaratıcı alanlar üretme",
+        "core": "1) Open morphological box with banned clichés (idea-box). 2) Generate >=3 orthogonal seeds across distinct Goldenberg templates & distant Koestler matrices with tail p<0.20 (idea-seed). 3) Pass idea-novelty deduplication gate.",
+        "triggers": ["goldenberg", "creativity template", "bisociation", "divergent ideation", "creative territories",
+                     "mode collapse", "artificial hivemind", "yaratıcı fikir üret", "özgün fikir",
+                     "klişe kır", "fikir çeşitliliği", "yaratıcı alanlar"],
+        "read": ["SKILL.md", "references/goldenberg-and-diversity.md"],
+        "template": "templates/idea-territories.md",
+        "first_command": "idea-box --brand \"...\" --brief-tension \"...\" --ban-cliche \"...\"",
+        "stop_rule": "idea-novelty must return ORTHOGONAL_PASS (>=3 distinct Goldenberg templates, zero Jaccard >=0.50 hivemind collisions); zero-shot ungrounded demographic personas are blocked",
+        "also_consider": ["as-strategy-concept-comparator", "as-integrative-synthesizer", "as-grill-improve"],
+    },
+    "as-strategy-concept-comparator": {
+        "wants": "Compare 3-6 strategies or campaign concepts without bias via position-swapped pairwise tournaments, Bradley-Terry MLE, Pugh Matrix, Wardley & WWHTBT",
+        "wants_tr": "3-6 strateji veya kampanya fikrini önyargısız karşılaştırma: konum-değişmeli ikili turnuva, Bradley-Terry sıralaması, Pugh Matrisi ve WWHTBT",
+        "core": "1) Open comparison with Datum (cmp-open) and add normalized candidates with Porter trade-off, Wardley stage & WWHTBT (cmp-add). 2) Record position-swapped pairwise matches (cmp-match). 3) Compute Bradley-Terry MLE, Pugh Matrix & Pareto-diverse Parents A/B (cmp-rank).",
+        "triggers": ["compare concepts", "compare strategies", "bradley-terry", "pugh matrix", "pairwise tournament",
+                     "wwhtbt", "what would have to be true", "fikir karşılaştır", "strateji karşılaştır",
+                     "konsept karşılaştır", "hangisi daha güçlü", "ikili turnuva"],
+        "read": ["SKILL.md", "references/debiased-comparison-protocol.md"],
+        "template": "templates/concept-comparison.md",
+        "first_command": "cmp-open --question \"...\" --datum-id C1",
+        "stop_rule": "Every pair must be evaluated in both orders (A,B) and (B,A); position-flip rate >25% flags weak contrast before synthesis",
+        "also_consider": ["as-integrative-synthesizer", "as-decision-review", "as-idea-divergence-engine"],
+    },
+    "as-integrative-synthesizer": {
+        "wants": "Synthesize Parent A + Parent B into a verified Hybrid Concept C via Martin & Riel's Hidden Gem / Double Down / Decomposition pathways + Anti-Compromise Circuit Breaker",
+        "wants_tr": "İki güçlü strateji/fikri sulandırmadan sentezleme (A + B -> C): Hidden Gem, Double Down, Decomposition ve Anti-Uzlaşma devre kesicisi",
+        "core": "1) Pin Parent A, Parent B & their either/or tension (syn-open). 2) Draft candidate hybrids along Hidden Gem, Double Down or Decomposition with explicit Porter trade-offs (syn-draft). 3) Gate via syn-verify (must beat BOTH parents >50%) before syn-report.",
+        "triggers": ["synthesize ideas", "synthesize strategies", "integrative thinking", "hidden gem",
+                     "combine concepts", "hybrid concept", "fikir sentezle", "strateji sentezle",
+                     "iki fikri birleştir", "hibrit konsept", "sentezleme"],
+        "read": ["SKILL.md", "references/integrative-synthesis-protocol.md"],
+        "template": "templates/integrative-synthesis.md",
+        "first_command": "syn-open --parent-a \"...\" --parent-b \"...\" --core-tension \"...\"",
+        "stop_rule": "syn-verify rejects any mushy compromise unless Hybrid C beats BOTH Parent A and Parent B (>50%) with Rumelt consistency intact",
+        "also_consider": ["as-strategy-concept-comparator", "as-idea-divergence-engine", "as-devil-advocate"],
+    },
+    "as-geo-share-of-model": {
+        "wants": "Audit multi-engine AI Search Visibility (Share of Model™) across ChatGPT/Answer-Engine/Gemini/Claude & optimize brand proof blocks via Princeton KDD 2024 GEO levers",
+        "wants_tr": "Yapay zeka arama görünürlüğü (GEO/AEO · Share of Model™) rakip karşılaştırması, Princeton KDD 2024 kanıt bloğu denetimi ve marka stratejisi yol haritası",
+        "core": "1) Benchmark client vs category leader across >=2 AI engines (geo-audit). 2) Audit copy for quotes (+40.9%), stats (+30.6%), citations (+27.5%) & keyword stuffing (-8.3%) via geo-proof-check. 3) Emit GEO_SHARE_OF_MODEL.md via geo-playbook.",
+        "triggers": ["share of model", "geo audit", "aeo", "ai search visibility", "generative engine optimization",
+                     "agentic commerce", "yapay zeka arama", "chatgpt görünürlük", "geo stratejisi",
+                     "ai arama optimizasyonu", "marka ai görünürlüğü"],
+        "read": ["SKILL.md", "references/geo-share-of-model-guide.md"],
+        "template": "templates/geo-share-of-model.md",
+        "first_command": "geo-audit --brand \"...\" --category \"...\" --engine chatgpt --client-som-pct 15 --leader-name \"...\" --leader-som-pct 48",
+        "stop_rule": "geo-proof-check blocks legacy keyword stuffing (>4.5% density) and requires multi-engine verification (conversational vs citation-first AI engines share only ~11% domains)",
+        "also_consider": ["as-brand-strategy-architect", "as-wide-search", "as-newbiz-chemistry-radar"],
+    },
 }
 
 _WORD_START = r"(?<![a-z0-9çğıöşüâîû])"
@@ -9984,6 +10634,22 @@ def _route_prompt(prompt: str) -> List[Dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 INTENT_RULES: List[Dict[str, Any]] = [
+    {"intent": "idea_divergence", "skill": "as-idea-divergence-engine", "advisory_mode": None,
+     "patterns": ["goldenberg", "bisociation", "divergent ideation", "creative territories", "mode collapse",
+                  "yaratıcı fikir üret", "özgün fikir", "klişe kır", "fikir çeşitliliği"],
+     "means": "generate orthogonal creative territories using Goldenberg 6/16 templates, bisociation and tail sampling"},
+    {"intent": "strategy_concept_comparator", "skill": "as-strategy-concept-comparator", "advisory_mode": None,
+     "patterns": ["compare concepts", "compare strategies", "bradley-terry", "pugh matrix", "pairwise tournament",
+                  "wwhtbt", "fikir karşılaştır", "strateji karşılaştır", "konsept karşılaştır"],
+     "means": "compare 3-6 concepts/strategies via position-swapped pairwise tournament, Bradley-Terry MLE and Pugh Matrix"},
+    {"intent": "integrative_synthesizer", "skill": "as-integrative-synthesizer", "advisory_mode": None,
+     "patterns": ["synthesize ideas", "synthesize strategies", "integrative thinking", "hidden gem",
+                  "hybrid concept", "fikir sentezle", "strateji sentezle", "iki fikri birleştir", "hibrit konsept"],
+     "means": "synthesize Parent A + Parent B into a verified Hybrid C via Hidden Gem / Double Down / Decomposition"},
+    {"intent": "geo_share_of_model", "skill": "as-geo-share-of-model", "advisory_mode": None,
+     "patterns": ["share of model", "geo audit", "aeo", "ai search visibility", "generative engine optimization",
+                  "agentic commerce", "yapay zeka arama", "geo stratejisi", "chatgpt görünürlük"],
+     "means": "audit multi-engine Share of Model and Princeton KDD 2024 GEO proof blocks"},
     {"intent": "cfo_effectiveness_lab", "skill": "as-cfo-effectiveness-lab", "advisory_mode": None,
      "patterns": ["cfo budget", "60/40", "binet", "esov", "excess share of voice", "going dark",
                   "system1", "cost of dull", "cfo bütçe", "reklam ön testi", "marka bütçesi"],
@@ -11915,6 +12581,106 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--value-rationale", required=True, dest="value_rationale")
     p.add_argument("--output")
     p.set_defaults(func=cmd_price_renegotiate)
+
+    # ---- v5.6 Global-Leapfrog Divergence, Debiased Comparison, Integrative Synthesis & GEO
+    p = sub.add_parser("idea-box", help="Open an anti-mode-collapse morphological box with banned clichés")
+    p.add_argument("--brand", required=True)
+    p.add_argument("--brief-tension", required=True, dest="brief_tension")
+    p.add_argument("--ban-cliche", action="append", dest="ban_cliche")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_idea_box)
+
+    p = sub.add_parser("idea-seed", help="Register a Goldenberg 6/16 + Koestler bisociation territory seed with tail sampling")
+    p.add_argument("--headline", required=True)
+    p.add_argument("--template", required=True, choices=sorted(GOLDENBERG_TEMPLATES))
+    p.add_argument("--sub-version", dest="sub_version")
+    p.add_argument("--koestler-matrix", required=True, dest="koestler_matrix")
+    p.add_argument("--mechanic", required=True)
+    p.add_argument("--porter-tradeoff", required=True, dest="porter_tradeoff")
+    p.add_argument("--typicality-prob", type=float, default=0.10, dest="typicality_prob")
+    p.add_argument("--synthetic-persona-claim", action="store_true", dest="synthetic_persona_claim")
+    p.add_argument("--verbatim-grounded", action="store_true", dest="verbatim_grounded")
+    p.set_defaults(func=cmd_idea_seed)
+
+    p = sub.add_parser("idea-novelty", help="Check seeds for Artificial Hivemind overlap & Goldenberg diversity -> IDEA_TERRITORIES.md")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_idea_novelty)
+
+    p = sub.add_parser("cmp-open", help="Initialize a debiased strategy/concept pairwise tournament & Pugh comparison")
+    p.add_argument("--question", required=True)
+    p.add_argument("--datum-id", default="C1", dest="datum_id")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_cmp_open)
+
+    p = sub.add_parser("cmp-add", help="Add a normalized candidate with Porter trade-off, Wardley stage & Martin WWHTBT")
+    p.add_argument("--name", required=True)
+    p.add_argument("--summary", required=True)
+    p.add_argument("--tradeoff", required=True)
+    p.add_argument("--wardley-stage", dest="wardley_stage", choices=WARDLEY_STAGES, default="custom")
+    p.add_argument("--wwhtbt", required=True)
+    p.add_argument("--cheapest-test", required=True, dest="cheapest_test")
+    p.set_defaults(func=cmd_cmp_add)
+
+    p = sub.add_parser("cmp-match", help="Record a position-swapped pairwise match ((A,B) and (B,A)) on one orthogonal criterion")
+    p.add_argument("--candidate-a", required=True, dest="candidate_a")
+    p.add_argument("--candidate-b", required=True, dest="candidate_b")
+    p.add_argument("--criterion", required=True, choices=CMP_CRITERIA)
+    p.add_argument("--order-ab-winner", required=True, dest="order_ab_winner", choices=("A", "B", "TIE"))
+    p.add_argument("--order-ba-winner", required=True, dest="order_ba_winner", choices=("A", "B", "TIE"))
+    p.add_argument("--rationale")
+    p.set_defaults(func=cmd_cmp_match)
+
+    p = sub.add_parser("cmp-rank", help="Compute Bradley-Terry MLE ranking, Pugh Matrix & Pareto-diverse Parents A/B -> CONCEPT_COMPARISON.md")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_cmp_rank)
+
+    p = sub.add_parser("syn-open", help="Initialize an integrative synthesis session (Parent A + Parent B -> Hybrid C)")
+    p.add_argument("--parent-a", required=True, dest="parent_a")
+    p.add_argument("--parent-b", required=True, dest="parent_b")
+    p.add_argument("--core-tension", required=True, dest="core_tension")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_syn_open)
+
+    p = sub.add_parser("syn-draft", help="Draft a candidate Hybrid Concept along Hidden Gem, Double Down or Decomposition")
+    p.add_argument("--pathway", required=True, choices=SYN_PATHWAYS)
+    p.add_argument("--title", required=True)
+    p.add_argument("--gem-from-a", required=True, dest="gem_from_a")
+    p.add_argument("--gem-from-b", required=True, dest="gem_from_b")
+    p.add_argument("--unifying-mechanism", required=True, dest="unifying_mechanism")
+    p.add_argument("--porter-tradeoff", required=True, dest="porter_tradeoff")
+    p.set_defaults(func=cmd_syn_draft)
+
+    p = sub.add_parser("syn-verify", help="Anti-Compromise Circuit Breaker: Hybrid C graduates ONLY if it beats BOTH Parent A and Parent B (>50%)")
+    p.add_argument("--hybrid-id", required=True, dest="hybrid_id")
+    p.add_argument("--win-rate-vs-a", type=float, required=True, dest="win_rate_vs_a")
+    p.add_argument("--win-rate-vs-b", type=float, required=True, dest="win_rate_vs_b")
+    p.add_argument("--rumelt-consistent", action="store_true", dest="rumelt_consistent")
+    p.add_argument("--new-fatal-flaw", action="store_true", dest="new_fatal_flaw")
+    p.set_defaults(func=cmd_syn_verify)
+
+    p = sub.add_parser("syn-report", help="Render INTEGRATIVE_SYNTHESIS.md DNA lineage report")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_syn_report)
+
+    p = sub.add_parser("geo-audit", help="Record Share-of-Model™ competitive benchmark on ChatGPT, Answer-Engine, Gemini or Claude")
+    p.add_argument("--brand", required=True)
+    p.add_argument("--category", required=True)
+    p.add_argument("--engine", required=True, choices=GEO_ENGINES)
+    p.add_argument("--client-som-pct", type=float, required=True, dest="client_som_pct")
+    p.add_argument("--leader-name", required=True, dest="leader_name")
+    p.add_argument("--leader-som-pct", type=float, required=True, dest="leader_som_pct")
+    p.add_argument("--hallucination-detected", action="store_true", dest="hallucination_detected")
+    p.add_argument("--dominant-citation-surface", dest="dominant_citation_surface")
+    p.set_defaults(func=cmd_geo_audit)
+
+    p = sub.add_parser("geo-proof-check", help="Audit copy/file against Princeton KDD 2024 GEO levers (quotes, stats, citations & keyword-stuffing penalty)")
+    p.add_argument("--file")
+    p.add_argument("--text")
+    p.set_defaults(func=cmd_geo_proof_check)
+
+    p = sub.add_parser("geo-playbook", help="Render GEO_SHARE_OF_MODEL.md C-suite retainer strategy")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_geo_playbook)
 
     p = sub.add_parser("prompt-fix",
                        help="Understand a raw prompt: normalize it, classify the intent, "
