@@ -380,6 +380,39 @@
     "Score this incoming 6-agency RFP fee and retainer burn rate",
     "Debug why parser.py throws a KeyError"
    ]
+  },
+  "as-cfo-effectiveness-lab": {
+   "should_trigger": [
+    "Defend our 60/40 brand budget to the CFO using IPA splits, eSOV and Going Dark erosion",
+    "CFO butce savunmasi: finans kategorisinde marka-aktivasyon orani ve System1 reklam on testi yap",
+    "Pre-test this commercial storyboard for Cost of Dull left-brain traps and first-3-seconds Brand Fluency"
+   ],
+   "near_miss": [
+    "Build a 15-slide keynote pitch deck with Visual QA",
+    "Check RÖK fine bands for a Turkish Black Friday discount banner"
+   ]
+  },
+  "as-turkey-risk-shield": {
+   "should_trigger": [
+    "Audit our greenwashing eco-pack ad and discount banner against the 1 Aug 2026 Reklam Kurulu 6502 fine bands",
+    "Bu 10 Kasim ve Anneler Gunu kampanyasini sosyal medya linc riski ve Reklam Kurulu ceza riskine karsi tara",
+    "Run a Turkey risk shield check for AI deepfake, dark pattern and Ekşi Sözlük AI-slop backlash"
+   ],
+   "near_miss": [
+    "Model our eSOV market share growth in B2B software",
+    "Review my Python pull request diff for SQL injection"
+   ]
+  },
+  "as-agency-pricing-architect": {
+   "should_trigger": [
+    "Solve the AI efficiency paradox with Blair Enns 3-option value pricing and an AMI 55/25/20 AGI audit",
+    "Ajans fiyatlama: yuksek enflasyon icin TUFE kur endeksli retainer yenileme ve fiyat revizyonu hazirla",
+    "Convert our hourly social retainer into an output-based AI-velocity subscription without citing internal rent costs"
+   ],
+   "near_miss": [
+    "Score our PizzaLazza campaign on the Effie Türkiye rubric",
+    "Analyze sales.csv monthly revenue rows"
+   ]
   }
  }
 }

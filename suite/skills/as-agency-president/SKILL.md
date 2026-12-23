@@ -1,6 +1,6 @@
 ---
 name: as-agency-president
-description: Use for agency president, pitch go no-go, spec pitch, retainer profitability, over-servicing, Marka Takımı, ajans başkanı, konkür, retainer kârlılık, ekip doluluk. Gates pitches on ROI, audits retainer burn & protects Brand Team capacity; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+description: Use for agency president, pitch go no-go, retainer profitability, Marka Takımı, ajans başkanı, konkür, ekip doluluk. ROI pitch gate, retainer burn & Brand Team guard; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

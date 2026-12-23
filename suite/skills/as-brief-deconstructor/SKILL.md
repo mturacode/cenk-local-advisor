@@ -1,6 +1,6 @@
 ---
 name: as-brief-deconstructor
-description: Use for client brief, creative brief, consumer tension, platform idea, müşteri brief, brief aç, tüketici içgörüsü, platform fikri. Deconstructs briefs into real commercial problem, human tension, platform idea and Marka Takımı scope; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+description: Use for client brief, creative brief, consumer tension, müşteri brief, brief aç, tüketici içgörüsü. Commercial problem, human tension, platform idea & Marka Takımı scope; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

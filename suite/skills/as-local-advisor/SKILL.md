@@ -1,6 +1,6 @@
 ---
 name: as-local-advisor
-description: Senior technical advisor for architecture, design, planning and trade-off questions from conversation without scanning files; use for what to do, design reviews, symptom theories ("bence ... emin degilim") or deep consultations (research, perspectives, devil's advocate).
+description: Senior technical advisor for architecture, design, planning and trade-off questions from conversation without scanning files; supports hypothesis checks and deep consultations.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

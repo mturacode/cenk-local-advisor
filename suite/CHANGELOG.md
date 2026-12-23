@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.5.0 — CFO Effectiveness Lab, 1 Aug 2026 Turkey Risk Shield & AI-Era Agency Pricing (2026-12-23)
+
+> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*
+
+Built from 2 deep primary-source research rounds covering `karbonat.com`, IAB Türkiye 2025–2026, Resmî Gazete 1 Jul 2026 No. 33297 (effective 1 Aug 2026 Reklam Kurulu overhaul), IPA / Binet & Field, Ehrenberg-Bass, System1 / Orlando Wood, AMI 55/25/20, and Blair Enns (**35 skills, 141 subcommands, 18 playbooks**):
+
+- **`as-cfo-effectiveness-lab`** (`eff-budget`, `eff-esov`, `eff-pretest`, `eff-memo`): exact IPA *Effectiveness in Context* category splits (`80:20` Finance, `74:26` Online, `69:31` Durables, `60:40` FMCG, `46:54` B2B, `35:65` Startup), eSOV annual share modeling, Ehrenberg-Bass *When Brands Go Dark* (`-16% / -25% / -36%`), and System1 Star / Orlando Wood *"Cost of Dull"* + 3s Brand Fluency pre-testing (`CFO_EFFECTIVENESS_MEMO.md`).
+- **`as-turkey-risk-shield`** (`tr-reklam-audit`, `tr-linc-scan`, `tr-shield-report`): 1 Aug 2026 Ticaret Bakanlığı Reklam Kurulu statutory audit with exact **2026 6502 Madde 77/12 TL fine bands** (`1.08M–10.84M TL` Internet/Social, `3.99M–39.92M TL` National TV) across AI deepfakes, *"ChatGPT'ye göre #1"*, greenwashing, fake discounts (*bindirim-indirim*), dark patterns, and health claims + Turkish social media **"Linç"** scanner (`TURKEY_RISK_SHIELD.md`).
+- **`as-agency-pricing-architect`** (`price-agi`, `price-ai-options`, `price-inflation-msa`, `price-renegotiate`): AMI 55/25/20 AGI profitability audit, Blair Enns 3-option AI-Velocity pricing ladder solving the **AI Efficiency Paradox**, Turkish semi-annual/quarterly **TÜFE/FX MSA indexation**, and value-anchored renewal generator that mechanically blocks internal-cost excuses (`PRICING_ARCHITECTURE.md`).
+- **`as-agency-president` (`agency-pitch-gate`) upgrade:** adds `--engagement-type retainer|project` enforcing Karbonat's verbatim `karbonat.com` no-project-pitch rule (`KARBONAT_NO_PROJECT_PITCH_POLICY`).
+- **3 new playbooks** (`defend-cfo-budget`, `shield-turkey-launch`, `reprice-ai-retainer` — 18 total) + primary-source research memo in `docs/RESEARCH_KARBONAT_V55.md`.
+
 ## 5.4.0 — Head of Strategy, Award Jury Simulator & CMO Chemistry Upgrade (2026-12-23)
 
 > *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*

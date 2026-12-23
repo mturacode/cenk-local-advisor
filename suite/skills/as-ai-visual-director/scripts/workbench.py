@@ -188,7 +188,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
-VERSION = "5.4.0"
+VERSION = "5.5.0"
 DEFAULT_STATE_DIR = ".local-workbench"
 MAX_FILE_BYTES = 512 * 1024  # 512 KB cap for scoped local file reads
 MAX_SCAN_FILES = 200
@@ -6883,6 +6883,8 @@ def cmd_agency_pitch_gate(args: argparse.Namespace) -> Dict[str, Any]:
     burn = max(1.0, float(args.pitch_cost) - float(args.spec_work_fee or 0.0))
     expected_roi = round(expected_value / burn, 2)
     flags = []
+    if getattr(args, "engagement_type", "retainer") == "project":
+        flags.append("KARBONAT_NO_PROJECT_PITCH_POLICY: Karbonat does not enter project-based pitches (proje bazlı çalışmalar için konkur davetlerine kesinlikle katılmıyoruz).")
     if args.invited_agencies >= 5 and (args.spec_work_fee or 0) <= 0:
         flags.append("NO_GO_SPEC_TRAP: 5+ invited agencies with zero pitch fee")
     if args.team_load == "HIGH" and expected_roi < 6.0:
@@ -6890,7 +6892,7 @@ def cmd_agency_pitch_gate(args: argparse.Namespace) -> Dict[str, Any]:
     if args.chemistry <= 4:
         flags.append("LOW_CHEMISTRY: transactional client signals in brief Q&A")
 
-    if expected_roi < 3.0 or ("NO_GO_SPEC_TRAP" in " ".join(flags) and args.strategic_value < 8) or args.chemistry <= 3:
+    if getattr(args, "engagement_type", "retainer") == "project" or expected_roi < 3.0 or ("NO_GO_SPEC_TRAP" in " ".join(flags) and args.strategic_value < 8) or args.chemistry <= 3:
         decision = "NO_GO"
         status = "FAIL"
     elif expected_roi < 5.0 or flags:
@@ -8384,6 +8386,486 @@ def cmd_biz_door_opener(args: argparse.Namespace) -> Dict[str, Any]:
     }
 
 
+# ----------------------------------------------- as-cfo-effectiveness-lab
+# Grounded in IPA / Les Binet & Peter Field (Effectiveness in Context, eSOV),
+# Ehrenberg-Bass (When Brands Go Dark -16%/-25%/-36%), and System1 / Orlando Wood
+# (Star/Spike/Brand Fluency + Right-Brain vs Left-Brain "Cost of Dull" audit).
+
+EFF_LEDGER_NAME = "effectiveness_ledger.json"
+
+IPA_SPLITS: Dict[str, Dict[str, Any]] = {
+    "finance": {"brand": 80, "activation": 20, "source": "IPA Effectiveness in Context (2018)",
+                "note": "High trust & frictionless digital lead capture; most over-activated sector in practice."},
+    "online-subscription": {"brand": 74, "activation": 26, "source": "IPA Effectiveness in Context (2018)",
+                            "note": "Digital paradox: frictionless PPC starves future demand unless heavily balanced with brand building."},
+    "leader": {"brand": 72, "activation": 28, "source": "IPA Effectiveness in Context (2018, Fig. 67)",
+               "note": "Market leaders need heavier broad-reach memory reinforcement to defend share."},
+    "durables": {"brand": 69, "activation": 31, "source": "IPA Effectiveness in Context (2018)",
+                 "note": "Infrequent, high-ticket purchases require deep pre-existing mental availability."},
+    "retail": {"brand": 64, "activation": 36, "source": "IPA Effectiveness in Context (2018)",
+               "note": "Emotional store equity paired with localized/promotional footfall triggers."},
+    "fmcg": {"brand": 60, "activation": 40, "source": "IPA Effectiveness in Context (2018)",
+             "note": "Habitual, low-research purchases; classic 60:40 IPA baseline."},
+    "offline": {"brand": 55, "activation": 45, "source": "IPA Effectiveness in Context (2018)",
+                "note": "Physical distribution carries part of conversion load."},
+    "b2b": {"brand": 46, "activation": 54, "source": "Binet & Field / LinkedIn B2B Institute (2019)",
+            "note": "Complex rational pipelines still require ~half of budget on brand building for the 95% out-of-market buyers."},
+    "startup": {"brand": 35, "activation": 65, "source": "IPA Effectiveness in Context (2018)",
+                "note": "Years 1-2 exception for cash-flow survival; pivot rapidly back toward 57:43+ after Year 1."},
+}
+
+GOING_DARK_DECAY = {1: -16.0, 2: -25.0, 3: -36.0}
+RIGHT_BRAIN_FEATURES = ("character-agency", "dialogue-betweenness", "narrative-arc", "vivid-place", "melodic-music", "wit-humor")
+LEFT_BRAIN_TRAPS = ("talking-head-lecture", "disembodied-vo", "flat-placeless", "disembodied-hands", "rhythmic-no-melody", "late-logo-reveal")
+
+
+def cmd_eff_budget(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / EFF_LEDGER_NAME
+    ledger = load_json(path, {})
+    bench = IPA_SPLITS[args.category]
+    cur_brand = args.current_brand_pct
+    if not (0 <= cur_brand <= 100):
+        raise WorkbenchError("INVALID_PCT", "--current-brand-pct must be 0..100.")
+    gap = cur_brand - bench["brand"]
+    dark_yrs = max(0, min(3, args.going_dark_years or 0))
+    dark_loss = GOING_DARK_DECAY.get(dark_yrs, 0.0)
+    warnings: List[str] = []
+    if gap <= -15:
+        warnings.append(f"SEVERE_OVER_ACTIVATION: Brand share is {abs(gap)} pts below IPA {args.category} benchmark ({bench['brand']}:{bench['activation']}) — risking rising CAC & price sensitivity.")
+    elif gap < -5:
+        warnings.append(f"MODERATE_UNDER_BRANDING: Brand share is {abs(gap)} pts below optimal ({bench['brand']}:{bench['activation']}).")
+    if dark_yrs >= 1:
+        warnings.append(f"GOING_DARK_EROSION: Ehrenberg-Bass empirical average sales loss after {dark_yrs} yr(s) dark is {dark_loss}%.")
+    rec = {
+        "brand": args.brand.strip(),
+        "category": args.category,
+        "optimal_split": {"brand_pct": bench["brand"], "activation_pct": bench["activation"]},
+        "current_split": {"brand_pct": cur_brand, "activation_pct": 100 - cur_brand},
+        "brand_gap_pts": gap,
+        "going_dark_years": dark_yrs,
+        "expected_going_dark_sales_delta_pct": dark_loss,
+        "source": bench["source"],
+        "driver": bench["note"],
+        "warnings": warnings,
+        "updated_at": utc_now_iso(),
+    }
+    ledger["budget"] = rec
+    save_json(path, ledger)
+    return {"status": "WARN" if warnings else "OK", "budget": rec}
+
+
+def cmd_eff_esov(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / EFF_LEDGER_NAME
+    ledger = load_json(path, {})
+    esov = round(args.sov - args.som, 2)
+    alpha_map = {"average": 0.055, "leader": 0.14, "challenger": 0.04}
+    alpha = alpha_map[args.brand_tier]
+    base_delta = round((esov / 10.0) * (alpha * 10.0), 3)  # exact alpha * esov
+    cmult = max(1.0, min(10.0, float(args.creative_multiplier or 1.0)))
+    creative_delta = round(base_delta * cmult, 3)
+    rec = {
+        "sov_pct": args.sov,
+        "som_pct": args.som,
+        "esov_pts": esov,
+        "brand_tier": args.brand_tier,
+        "annual_efficiency_alpha": alpha,
+        "baseline_annual_share_delta_pct": base_delta,
+        "creative_multiplier": cmult,
+        "creative_amplified_share_delta_pct": creative_delta,
+        "recession_arbitrage_note": (
+            "Positive eSOV during a downturn correlates with ~5x more very large business effects (IPA Databank)."
+            if esov > 0 else "Negative eSOV signals quiet market-share erosion over 12-24 months."
+        ),
+        "updated_at": utc_now_iso(),
+    }
+    ledger["esov"] = rec
+    save_json(path, ledger)
+    return {"status": "WARN" if esov < 0 else "OK", "esov": rec}
+
+
+def cmd_eff_pretest(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / EFF_LEDGER_NAME
+    ledger = load_json(path, {})
+    rb = sorted(set(args.right_brain or []))
+    lb = sorted(set(args.left_brain or []))
+    raw_star = 2.0 + (0.65 * len(rb)) - (0.45 * len(lb))
+    star = round(max(1.0, min(5.9, raw_star)), 2)
+    fluency = "STRONG" if args.early_dba_3s else "WEAK_LATE_BRANDING"
+    blockers: List[str] = []
+    warnings: List[str] = []
+    if star < 2.5:
+        blockers.append(f"COST_OF_DULL_RISK: Predicted System1 Star ({star}/5.9) signals dull/left-brain execution — rewrite for characters, narrative arc & emotional melody before shoot spend.")
+    elif star < 3.5:
+        warnings.append(f"MODEST_EMOTIONAL_PULL: Predicted Star ({star}/5.9); add right-brain wit, character agency or melodic score.")
+    if not args.early_dba_3s:
+        blockers.append("LATE_BRANDING_LEAK: Embed Distinctive Brand Assets (color/sonic/pack/character) inside first 2-3 seconds so emotional credit does not transfer to rivals (Kantar/System1).")
+    if not args.cep_visible:
+        warnings.append("MISSING_CEP_LINK: Show a clear Category Entry Point buying situation to build Mental Availability.")
+    rec = {
+        "concept": args.concept.strip(),
+        "right_brain_features": rb,
+        "left_brain_traps": lb,
+        "predicted_star_band": star,
+        "early_dba_3s": bool(args.early_dba_3s),
+        "cep_visible": bool(args.cep_visible),
+        "brand_fluency_outlook": fluency,
+        "blockers": blockers,
+        "warnings": warnings,
+        "updated_at": utc_now_iso(),
+    }
+    ledger["pretest"] = rec
+    save_json(path, ledger)
+    return {"status": "FAIL" if blockers else ("WARN" if warnings else "PASS"), "pretest": rec}
+
+
+def cmd_eff_memo(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / EFF_LEDGER_NAME
+    ledger = load_json(path, {})
+    if not ledger:
+        raise WorkbenchError("NO_EFFECTIVENESS_DATA", "Run eff-budget, eff-esov or eff-pretest before eff-memo.")
+    out = Path(args.output) if args.output else (state_dir / "CFO_EFFECTIVENESS_MEMO.md")
+    b = ledger.get("budget")
+    e = ledger.get("esov")
+    p = ledger.get("pretest")
+    lines = [
+        "# Boardroom Effectiveness & CFO CapEx Defense Memo",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        "*Grounded in IPA / Binet & Field (Effectiveness in Context), Ehrenberg-Bass (When Brands Go Dark), and System1 / Kantar Pre-Testing.*",
+        "",
+    ]
+    if b:
+        lines += [
+            f"## 1. Optimal Brand vs. Activation Split — {b['brand']} ({b['category']})",
+            f"- **IPA Benchmark:** **{b['optimal_split']['brand_pct']}% Brand / {b['optimal_split']['activation_pct']}% Activation** ({b['source']})",
+            f"- **Current Split:** {b['current_split']['brand_pct']}% Brand / {b['current_split']['activation_pct']}% Activation (Gap: `{b['brand_gap_pts']:+d}` pts)",
+            f"- **Why It Matters:** {b['driver']}",
+            f"- **Going Dark Risk ({b['going_dark_years']} yr):** Expected sales delta `{b['expected_going_dark_sales_delta_pct']}%` (Ehrenberg-Bass: -16% Y1 / -25% Y2 / -36% Y3).",
+            "",
+        ]
+    if e:
+        lines += [
+            "## 2. Excess Share of Voice (eSOV) & Downturn Arbitrage",
+            f"- **SOV:** {e['sov_pct']}% | **SOM:** {e['som_pct']}% | **eSOV:** `{e['esov_pts']:+.2f}` pts ({e['brand_tier']})",
+            f"- **Projected Annual Share Growth:** `{e['baseline_annual_share_delta_pct']:+.3f}%` baseline (`{e['creative_amplified_share_delta_pct']:+.3f}%` at {e['creative_multiplier']}x creative fame multiplier)",
+            f"- **Strategic Note:** {e['recession_arbitrage_note']}",
+            "",
+        ]
+    if p:
+        lines += [
+            f"## 3. System1 / Orlando Wood Creative Pre-Test — {p['concept']}",
+            f"- **Predicted Star Band:** `{p['predicted_star_band']} / 5.9` | **Brand Fluency Outlook:** `{p['brand_fluency_outlook']}`",
+            f"- **Right-Brain 5-Star Drivers:** {', '.join(p['right_brain_features']) or 'none'}",
+            f"- **Left-Brain Cost-of-Dull Traps:** {', '.join(p['left_brain_traps']) or 'none'}",
+        ]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"status": "PASS", "report": str(out)}
+
+
+# ----------------------------------------------- as-turkey-risk-shield
+# Grounded in Turkey's 1 August 2026 Ticaret Bakanlığı Reklam Kurulu statutory
+# overhaul (Resmî Gazete 1 Jul 2026 No. 33297; 6502 Madde 77/12 2026 fine bands)
+# and verified 2023-2026 Turkish social media "Linç" / cultural backlash cases.
+
+TR_SHIELD_LEDGER = "turkey_risk_shield.json"
+
+TR_2026_FINE_BANDS: Dict[str, Dict[str, Any]] = {
+    "internet-social": {"min_tl": 1083706, "max_tl": 10837065, "sanction": "Stop order + corrective ad + 24h access block"},
+    "national-tv": {"min_tl": 3991652, "max_tl": 39916524, "sanction": "Up to 3-month broadcast suspension"},
+    "national-print": {"min_tl": 1995826, "max_tl": 19958262, "sanction": "Stop / corrective order"},
+    "national-radio": {"min_tl": 1083706, "max_tl": 10837065, "sanction": "Stop / corrective order"},
+    "sms": {"min_tl": 505729, "max_tl": 5057297, "sanction": "Stop order"},
+    "ooh": {"min_tl": 108370, "max_tl": 1083706, "sanction": "Stop order"},
+}
+
+TR_GREENWASH_TERMS = ("yeşil", "doğa dostu", "sürdürülebilir", "eko", "karbon nötr", "sıfır karbon", "%100 geri dönüştürülebilir", "eco-friendly", "carbon neutral")
+TR_AI_SUPERLATIVE_RE = re.compile(r"(?:chatgpt|yapay\s*zek[aâ]|ai)\s*(?:'?y[ea]|ile|according to).*(?:en\s+iyi|en\s+büyük|bir\s+numara|#1|best)", re.I)
+TR_SPECIAL_DAYS = ("none", "10-kasim", "8-mart", "anneler-gunu", "29-ekim", "ramazan-bayram")
+
+
+def cmd_tr_reklam_audit(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / TR_SHIELD_LEDGER
+    ledger = load_json(path, {})
+    band = TR_2026_FINE_BANDS[args.channel]
+    copy_text = (args.copy_text or "").strip()
+    folded = _fold(copy_text)
+    blockers: List[str] = []
+
+    if args.uses_ai_deepfake:
+        blockers.append("RK_AI_DEEPFAKE_HARD_BAN: 1 Aug 2026 Regulation strictly prohibits AI digital replicas of real people endorsing products.")
+    if args.uses_synthetic_model and not args.ai_label_present:
+        blockers.append("RK_SYNTHETIC_MEDIA_UNDISCLOSED: 1 Aug 2026 Regulation mandates clear consumer disclosure on synthetic/virtual AI models (--ai-label-present).")
+    if TR_AI_SUPERLATIVE_RE.search(copy_text):
+        blockers.append("RK_CHATGPT_SUPERLATIVE_BAN: Reklam Kurulu sanctions unsubstantiated 'according to ChatGPT/AI #1' claims.")
+    gw_hits = [t for t in TR_GREENWASH_TERMS if _fold(t) in folded]
+    if (gw_hits or args.green_claim) and not args.lca_proof:
+        blockers.append(f"RK_GREENWASHING_UNSUBSTANTIATED: Environmental claim ({', '.join(gw_hits) or 'green-claim'}) requires scoped lifecycle & accredited/university LCA proof (--lca-proof).")
+    if args.discount_claim and not args.prior_30d_lowest_verified:
+        blockers.append("RK_FAKE_DISCOUNT_TRAP: 95.2% of 2026 discount files were fined — verify genuine prior 30-day lowest price (--prior-30d-lowest-verified).")
+    if args.dark_pattern_flag:
+        blockers.append("RK_DARK_PATTERN_VIOLATION: Pre-checked add-ons, fake FOMO timers, or cancel friction trigger immediate fines (BluTV/TOD TV precedent).")
+    if args.health_claim and not args.health_ministry_approved:
+        blockers.append("RK_UNAUTHORIZED_HEALTH_CLAIM: Health claims drove ~38% of 2025 fines — require formal authorization (--health-ministry-approved).")
+
+    rec = {
+        "campaign": args.campaign.strip(),
+        "channel": args.channel,
+        "fine_exposure_tl": band if blockers else {"min_tl": 0, "max_tl": 0, "sanction": "None if blockers remain clear"},
+        "statutory_band_reference": band,
+        "blockers": blockers,
+        "gate": "LEGAL_CLEAR" if not blockers else "REKLAM_KURULU_FINE_RISK",
+        "checked_at": utc_now_iso(),
+    }
+    ledger["reklam_audit"] = rec
+    save_json(path, ledger)
+    return {"status": "PASS" if not blockers else "FAIL", "reklam_audit": rec}
+
+
+def cmd_tr_linc_scan(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / TR_SHIELD_LEDGER
+    ledger = load_json(path, {})
+    blockers: List[str] = []
+    warnings: List[str] = []
+
+    if args.special_day == "10-kasim" and args.has_commercial_cta:
+        blockers.append("LINC_10_KASIM_EXPLOITATION: Commercial CTAs, discounts or product promos on 10 Kasım trigger instant nationwide backlash.")
+    if args.special_day == "8-mart" and args.has_commercial_cta:
+        blockers.append("LINC_8_MART_PINKWASHING: Commercial 'Women's Day discount' promos provoke fierce X/Ekşi Sözlük backlash; lead with non-opportunistic action.")
+    if args.special_day == "anneler-gunu" and args.global_mismatch_risk:
+        blockers.append("LINC_ANNELER_GUNU_DOUBLE_STANDARD: Dual-front sensitivity + Europe-vs-Turkey creative double standards risk RTÜK inquiry (Bosch May 2026 precedent).")
+    if args.obvious_ai_slop:
+        blockers.append("LINC_AI_SLOP_SINCERITY_CRISIS: Obvious uncanny GenAI reads on Turkish X/Ekşi Sözlük as 'ruhsuz/ucuz/tembellik' — apply Karbonat hybrid craft standard.")
+    if args.shrinkflation_or_price_hike and not args.empathy_value_proof:
+        warnings.append("LINC_INFLATION_TONE_DEAFNESS: Audience crowdsources gramaj/price comparisons under glossy ads — ground copy in real consumer value empathy.")
+    if args.defensive_crisis_tone:
+        blockers.append("LINC_PATISWISS_ESCALATION_RISK: Defensive/condescending social replies escalate to retail delistings within 48h (Patiswiss precedent).")
+
+    verdict = "HALT_CRISIS_RISK" if blockers else ("REVISE_TONE_OR_PROOF" if warnings else "CLEAR_TO_AIR")
+    rec = {
+        "campaign": args.campaign.strip(),
+        "special_day": args.special_day,
+        "verdict": verdict,
+        "blockers": blockers,
+        "warnings": warnings,
+        "checked_at": utc_now_iso(),
+    }
+    ledger["linc_scan"] = rec
+    save_json(path, ledger)
+    return {"status": "FAIL" if blockers else ("WARN" if warnings else "PASS"), "linc_scan": rec}
+
+
+def cmd_tr_shield_report(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / TR_SHIELD_LEDGER
+    ledger = load_json(path, {})
+    if not ledger:
+        raise WorkbenchError("NO_TR_SHIELD_DATA", "Run tr-reklam-audit or tr-linc-scan first.")
+    out = Path(args.output) if args.output else (state_dir / "TURKEY_RISK_SHIELD.md")
+    rk = ledger.get("reklam_audit")
+    lc = ledger.get("linc_scan")
+    has_block = bool((rk and rk.get("blockers")) or (lc and lc.get("blockers")))
+    lines = [
+        "# Turkey Legal & Cultural Risk Shield (1 Aug 2026 Reklam Kurulu + Social Linç Pre-Flight)",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Overall Release Gate:** `{'HALT_AND_FIX' if has_block else 'CLEAR_TO_AIR'}`",
+        "",
+    ]
+    if rk:
+        fe = rk["fine_exposure_tl"]
+        lines += [
+            f"## 1. Ticaret Bakanlığı Reklam Kurulu Audit — {rk['campaign']} (`{rk['channel']}`)",
+            f"- **Gate:** `{rk['gate']}`",
+            f"- **2026 Statutory Fine Exposure (6502 Madde 77/12):** `{fe['min_tl']:,} TL – {fe['max_tl']:,} TL` ({fe['sanction']})",
+            f"- **Blockers:** {len(rk['blockers'])}",
+        ]
+        for b in rk["blockers"]:
+            lines.append(f"  - ❌ {b}")
+        lines.append("")
+    if lc:
+        lines += [
+            f"## 2. Turkish Social Media 'Linç' & Cultural Backlash Scan — {lc['campaign']}",
+            f"- **Verdict:** `{lc['verdict']}` | **Special Day:** `{lc['special_day']}`",
+        ]
+        for b in lc["blockers"]:
+            lines.append(f"  - ❌ {b}")
+        for w in lc["warnings"]:
+            lines.append(f"  - ⚠️ {w}")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"status": "FAIL" if has_block else "PASS", "report": str(out)}
+
+
+# ----------------------------------------------- as-agency-pricing-architect
+# Solves the AI Efficiency Paradox (Blair Enns 3-Option Value Ladder), AMI
+# 55/25/20 AGI Margin discipline, and Turkey high-inflation TÜFE/ÜFE/FX MSA
+# retainer indexation & value-anchored renegotiation.
+
+PRICING_LEDGER = "pricing_architect_ledger.json"
+INTERNAL_COST_EXCUSE_RE = re.compile(
+    r"\b(?:rent|kira|ofis\s+gider|salary\s+cost|maa[şs]\s+zamm|overhead|saas\s+license|elektrik|our\s+costs\s+went\s+up|maliyetlerimiz\s+artt[ıi])\b",
+    re.I,
+)
+
+
+def cmd_price_agi(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / PRICING_LEDGER
+    ledger = load_json(path, {})
+    agi = round(float(args.gross_revenue) - float(args.pass_throughs or 0.0), 2)
+    if agi <= 0:
+        raise WorkbenchError("INVALID_AGI", "Agency Gross Income (gross_revenue - pass_throughs) must be > 0.")
+    deliv_pct = round((float(args.delivery_cost) / agi) * 100.0, 2)
+    oh_pct = round((float(args.overhead_cost) / agi) * 100.0, 2)
+    net_profit = round(agi - float(args.delivery_cost) - float(args.overhead_cost), 2)
+    net_pct = round((net_profit / agi) * 100.0, 2)
+    flags: List[str] = []
+    if deliv_pct > 55.0:
+        flags.append(f"AMI_DELIVERY_BREACH: Delivery cost is {deliv_pct}% of AGI (AMI target <=55%).")
+    if oh_pct > 25.0:
+        flags.append(f"AMI_OVERHEAD_BREACH: Overhead is {oh_pct}% of AGI (AMI target <=25%).")
+    if net_pct < 20.0:
+        flags.append(f"AMI_PROFIT_BELOW_TARGET: Net margin is {net_pct}% of AGI (AMI healthy target >=20%).")
+    critical = deliv_pct > 60.0 or net_pct < 12.0
+    rec = {
+        "client": args.client.strip(),
+        "agi": agi,
+        "delivery_pct": deliv_pct,
+        "overhead_pct": oh_pct,
+        "net_profit": net_profit,
+        "net_margin_pct": net_pct,
+        "ami_benchmark": "55% delivery / 25% overhead / 20% net profit",
+        "health": "MARGIN_EROSION_CRITICAL" if critical else ("WATCH" if flags else "HEALTHY_AMI"),
+        "flags": flags,
+        "updated_at": utc_now_iso(),
+    }
+    ledger["agi"] = rec
+    save_json(path, ledger)
+    return {"status": "FAIL" if critical else ("WARN" if flags else "PASS"), "agi_audit": rec}
+
+
+def cmd_price_ai_options(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / PRICING_LEDGER
+    ledger = load_json(path, {})
+    legacy = float(args.legacy_monthly_fee)
+    ai_cut = max(0.0, min(90.0, float(args.ai_hours_reduction_pct)))
+    hourly_paradox_loss = round(legacy * (ai_cut / 100.0), 2)
+    opt1 = round(legacy * 0.95, 2)
+    opt2 = round(legacy * 1.18, 2)
+    opt3 = round(legacy * 1.55, 2)
+    options = [
+        {"tier": "Option 1 — Base Bounded Retainer", "monthly_fee": opt1,
+         "structure": "Fixed monthly deliverables with strict out-of-scope addendum wall (zero rollover)."},
+        {"tier": "Option 2 — Target-Margin AI-Velocity Subscription (Recommended)", "monthly_fee": opt2,
+         "structure": f"Output-based deliverables + Karbonat Marka Takımı & proprietary AI-hybrid workflow ({ai_cut:.0f}% faster turnaround priced on velocity, not hours)."},
+        {"tier": "Option 3 — High Anchor Value + Outcome Hybrid", "monthly_fee": opt3,
+         "structure": "Full 4-pillar Brand Architecture + guaranteed senior Head of Strategy access + KPI upside bonus."},
+    ]
+    rec = {
+        "client": args.client.strip(),
+        "currency": args.currency.upper(),
+        "legacy_monthly_fee": legacy,
+        "ai_hours_reduction_pct": ai_cut,
+        "hourly_paradox_revenue_lost_per_month": hourly_paradox_loss,
+        "blair_enns_3_options": options,
+        "updated_at": utc_now_iso(),
+    }
+    ledger["ai_options"] = rec
+    save_json(path, ledger)
+    return {"status": "OK", "pricing_options": rec}
+
+
+def cmd_price_inflation_msa(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / PRICING_LEDGER
+    ledger = load_json(path, {})
+    base = float(args.base_monthly_fee)
+    tufe = float(args.annual_tufe_pct)
+    fx = float(args.annual_fx_pct or 0.0)
+    composite_annual = round((0.65 * tufe) + (0.35 * fx), 2) if fx > 0 else round(tufe, 2)
+    periods = 4 if args.cadence == "quarterly" else 2
+    step_pct = round(composite_annual / periods, 2)
+    adjusted_next = round(base * (1.0 + step_pct / 100.0), 2)
+    clauses = [
+        f"Automatic {args.cadence} fee indexation tied to official TÜFE ({tufe}%)" + (f" / FX ({fx}%) 65:35 composite (+{step_pct}%/period)." if fx > 0 else f" (+{step_pct}%/period)."),
+        "No Rollover Hours: Unused monthly capacity does not carry forward.",
+        "IP & Source-File Transfer Only Upon Full Payment of all invoices.",
+        "60-day written termination notice + kill-fee protection for active production.",
+        "Karbonat Policy: Retainer partnership min. 12 months; zero unpaid project-based pitches.",
+    ]
+    rec = {
+        "client": args.client.strip(),
+        "cadence": args.cadence,
+        "base_monthly_fee": base,
+        "composite_annual_index_pct": composite_annual,
+        "per_period_step_pct": step_pct,
+        "next_period_fee": adjusted_next,
+        "mandatory_msa_clauses": clauses,
+        "updated_at": utc_now_iso(),
+    }
+    ledger["inflation_msa"] = rec
+    save_json(path, ledger)
+    return {"status": "OK", "inflation_msa": rec}
+
+
+def cmd_price_renegotiate(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / PRICING_LEDGER
+    ledger = load_json(path, {})
+    rationale = args.value_rationale.strip()
+    if INTERNAL_COST_EXCUSE_RE.search(rationale):
+        return {
+            "status": "FAIL",
+            "error_code": "INTERNAL_COST_EXCUSE_BLOCKED",
+            "message": "AMI / Blair Enns Rule: NEVER justify a fee increase by citing internal rent, salaries, or overhead. Re-anchor strictly on delivered client outcomes, AI speed-to-market, and senior Marka Takımı access.",
+        }
+    out = Path(args.output) if args.output else (state_dir / "PRICING_ARCHITECTURE.md")
+    agi = ledger.get("agi")
+    opts = ledger.get("ai_options")
+    msa = ledger.get("inflation_msa")
+    lines = [
+        f"# Agency Pricing & Retainer Renegotiation Brief — {args.client.strip()}",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Runway Notice:** `{args.notice_days}` days before renewal (AMI target: 30–60 days)",
+        f"- **Value-Anchored Narrative (Zero Internal-Cost Excuses):** {rationale}",
+        f"- **Delivered Commercial Outcomes:** {args.delivered_outcomes.strip()}",
+        "",
+    ]
+    if agi:
+        lines += [
+            "## 1. AMI 55/25/20 AGI Margin Audit",
+            f"- **AGI:** `{agi['agi']:,.2f}` | **Delivery:** `{agi['delivery_pct']}%` | **Overhead:** `{agi['overhead_pct']}%` | **Net Margin:** `{agi['net_margin_pct']}%` (`{agi['health']}`)",
+            "",
+        ]
+    if opts:
+        lines += [
+            f"## 2. Solving the AI Efficiency Paradox (Blair Enns 3-Option Ladder · {opts['currency']})",
+            f"- **Hourly Billing Trap Loss ({opts['ai_hours_reduction_pct']}% AI speed gain):** `-{opts['hourly_paradox_revenue_lost_per_month']:,.2f} {opts['currency']}/mo` if billed hourly!",
+        ]
+        for o in opts["blair_enns_3_options"]:
+            lines.append(f"- **{o['tier']} — `{o['monthly_fee']:,.2f} {opts['currency']}/mo`:** {o['structure']}")
+        lines.append("")
+    if msa:
+        lines += [
+            f"## 3. High-Inflation MSA Guardrails ({msa['cadence'].title()} Indexation)",
+            f"- **Base:** `{msa['base_monthly_fee']:,.2f}` → **Next Period (`+{msa['per_period_step_pct']}%`):** `{msa['next_period_fee']:,.2f}`",
+        ]
+        for c in msa["mandatory_msa_clauses"]:
+            lines.append(f"- {c}")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"status": "PASS", "gate": "READY_FOR_RENEWAL_MEETING", "report": str(out)}
+
+
 # ------------------------------------------------------------ playbooks
 # Orchestration without a state machine: pre-composed skill chains for the
 # recurring work shapes. Each step names the skill, what it contributes, and
@@ -8702,6 +9184,57 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
             {"skill": "as-agency-president",
              "does": "if an RFP follows, run agency-pitch-gate before committing Marka Takımı hours",
              "gate": "GO or CONDITIONAL_GO"},
+        ],
+    },
+    "defend-cfo-budget": {
+        "purpose": "Win the CFO/CMO brand-budget debate in inflation/downturns using IPA category splits, eSOV math, Going Dark erosion & System1 pre-testing",
+        "steps": [
+            {"skill": "as-cfo-effectiveness-lab",
+             "does": "benchmark category Brand:Activation split (eff-budget) and model eSOV share growth (eff-esov)",
+             "gate": "empirical IPA + Ehrenberg-Bass CapEx case quantified"},
+            {"skill": "as-cfo-effectiveness-lab",
+             "does": "pre-test hero concept on Orlando Wood right-brain vs left-brain Cost-of-Dull & 3s Brand Fluency (eff-pretest)",
+             "gate": "eff-pretest PASS (Star >= 2.5 & early 3s DBA branding)"},
+            {"skill": "as-devil-advocate",
+             "does": "stress-test CFO counter-arguments (short-term EBITDA pressure, attribution skepticism)",
+             "gate": "verdict is not BLOCK"},
+            {"skill": "as-cfo-effectiveness-lab",
+             "does": "emit CFO_EFFECTIVENESS_MEMO.md ready for boardroom pitch",
+             "gate": "eff-memo PASS"},
+        ],
+    },
+    "shield-turkey-launch": {
+        "purpose": "Pre-air Turkish legal & cultural shield — 1 Aug 2026 Reklam Kurulu fine bands + social media 'Linç' backlash check + RÖK Madde 23/A",
+        "steps": [
+            {"skill": "as-turkey-risk-shield",
+             "does": "audit claims against 1 Aug 2026 Reklam Kurulu overhaul (AI deepfake, greenwashing, fake discounts, dark patterns) with exact TL fine band (tr-reklam-audit)",
+             "gate": "LEGAL_CLEAR (0 statutory blockers)"},
+            {"skill": "as-turkey-risk-shield",
+             "does": "scan concept for Turkish social media 'Linç' triggers (10 Kasım, 8 Mart, Anneler Günü double-standard, AI-slop, Patiswiss tone) via tr-linc-scan",
+             "gate": "CLEAR_TO_AIR (0 crisis blockers)"},
+            {"skill": "as-creative-director-review",
+             "does": "confirm RÖK Madde 23/A influencer disclosure & IP/likeness sign-off (cd-rok-check)",
+             "gate": "cd-rok-check PASS"},
+            {"skill": "as-turkey-risk-shield",
+             "does": "emit TURKEY_RISK_SHIELD.md sign-off report (tr-shield-report)",
+             "gate": "tr-shield-report PASS"},
+        ],
+    },
+    "reprice-ai-retainer": {
+        "purpose": "Solve the AI Efficiency Paradox & high-inflation fee erosion — AMI 55/25/20 AGI audit, Blair Enns 3-option value ladder & TÜFE/FX MSA guardrails",
+        "steps": [
+            {"skill": "as-agency-pricing-architect",
+             "does": "audit Account AGI against AMI 55/25/20 delivery/overhead/profit rule (price-agi)",
+             "gate": "margin leak quantified"},
+            {"skill": "as-agency-pricing-architect",
+             "does": "convert hourly scope to Blair Enns 3-Option AI-Velocity & Value ladder (price-ai-options) + TÜFE/FX MSA indexation (price-inflation-msa)",
+             "gate": "3 options & inflation clauses staged"},
+            {"skill": "as-devil-advocate",
+             "does": "run --archetype pricing to prepare for procurement pushback",
+             "gate": "verdict is not BLOCK"},
+            {"skill": "as-agency-pricing-architect",
+             "does": "emit 30-60 day value-anchored PRICING_ARCHITECTURE.md with zero internal-cost excuses (price-renegotiate)",
+             "gate": "price-renegotiate PASS"},
         ],
     },
 }
@@ -9358,6 +9891,45 @@ SKILL_ROUTES: Dict[str, Dict[str, Any]] = {
         "stop_rule": "biz-chemistry must pass Anti-Free-Spec gate (zero unpaid campaign concepts given away in chemistry meetings)",
         "also_consider": ["as-agency-president", "as-wide-search", "as-pitch-deck-craft"],
     },
+    "as-cfo-effectiveness-lab": {
+        "wants": "Win CFO/CMO brand-budget debates via IPA category Brand:Activation splits, eSOV math, Going Dark erosion & System1 Right-Brain pre-testing",
+        "wants_tr": "CFO/CMO bütçe savunması: IPA 60/40 kategori oranları, eSOV pazar payı modeli, Going Dark kaybı ve System1 reklam ön-testi",
+        "core": "1) Benchmark category Brand:Activation split & Going Dark decay (eff-budget). 2) Model eSOV market-share growth (eff-esov). 3) Audit concept on System1 Star/Right-Brain & 3s Brand Fluency (eff-pretest) and emit CFO_EFFECTIVENESS_MEMO.md.",
+        "triggers": ["cfo budget", "60/40", "binet", "esov", "excess share of voice", "going dark",
+                     "system1", "cost of dull", "brand fluency", "pre-test ad", "cfo bütçe",
+                     "marka bütçesi", "reklam ön testi", "pazar payı modeli", "aktivasyon oranı"],
+        "read": ["SKILL.md", "references/ipa-system1-benchmarks.md"],
+        "template": "templates/cfo-effectiveness-memo.md",
+        "first_command": "eff-budget --brand \"...\" --category finance --current-brand-pct 35 --going-dark-years 1",
+        "stop_rule": "eff-pretest must PASS (Star >= 2.5 and early 3s DBA branding) before committing full shoot & media budget",
+        "also_consider": ["as-brand-strategy-architect", "as-award-jury-simulator", "as-devil-advocate"],
+    },
+    "as-turkey-risk-shield": {
+        "wants": "Pre-air Turkish legal & cultural shield: 1 Aug 2026 Reklam Kurulu 6502 fine-band audit + Turkish social media 'Linç' backlash detector",
+        "wants_tr": "Yayın öncesi Türkiye hukuk & linç kalkanı: 1 Ağustos 2026 Reklam Kurulu ceza hesabı (6502) ve sosyal medya linç / kültürel kriz tarayıcısı",
+        "core": "1) Audit ad copy & channel against 1 Aug 2026 Reklam Kurulu overhaul (tr-reklam-audit). 2) Scan special-day, AI-slop, shrinkflation & crisis-tone backlash risks (tr-linc-scan). 3) Render TURKEY_RISK_SHIELD.md.",
+        "triggers": ["reklam kurulu", "greenwashing", "dark pattern", "bindirim indirim", "linç riski",
+                     "linc riski", "sosyal medya krizi", "kültürel hassasiyet", "10 kasım", "8 mart",
+                     "turkey risk shield", "backlash scan", "ceza riski", "yeşil aklama", "örtülü reklam"],
+        "read": ["SKILL.md", "references/reklam-kurulu-2026-and-linc.md"],
+        "template": "templates/turkey-risk-shield.md",
+        "first_command": "tr-reklam-audit --campaign \"...\" --channel internet-social --copy-text \"...\"",
+        "stop_rule": "tr-reklam-audit (LEGAL_CLEAR) and tr-linc-scan (CLEAR_TO_AIR) must both PASS before airing",
+        "also_consider": ["as-creative-director-review", "as-devil-advocate"],
+    },
+    "as-agency-pricing-architect": {
+        "wants": "Solve the AI Efficiency Paradox, enforce AMI 55/25/20 AGI margins, build Blair Enns 3-option value proposals & Turkish TÜFE/FX inflation MSAs",
+        "wants_tr": "AI verimlilik paradoksu çözümü, AMI 55/25/20 AGI kârlılığı, Blair Enns 3 seçenekli değer fiyatlaması ve Türkiye TÜFE/kur retainer sözleşmesi",
+        "core": "1) Stress-test Account AGI on AMI 55/25/20 (price-agi). 2) Convert hourly scopes to Blair Enns 3-Option AI-Velocity pricing (price-ai-options) & TÜFE/FX MSA clauses (price-inflation-msa). 3) Stage value-anchored renewal (price-renegotiate).",
+        "triggers": ["agency pricing", "ai efficiency paradox", "blair enns", "agi margin", "55/25/20",
+                     "retainer renegotiation", "inflation clause", "tüfe retainer", "fiyat revizyonu",
+                     "ajans fiyatlama", "değer bazlı fiyatlama", "retainer yenileme", "enflasyon zammı"],
+        "read": ["SKILL.md", "references/ai-era-agency-pricing.md"],
+        "template": "templates/pricing-architecture.md",
+        "first_command": "price-agi --client \"...\" --gross-revenue 500000 --pass-throughs 100000 --delivery-cost 240000 --overhead-cost 100000",
+        "stop_rule": "price-renegotiate strictly blocks internal-cost excuses (rent/salaries/overhead); anchor exclusively on client outcomes & velocity",
+        "also_consider": ["as-agency-president", "as-newbiz-chemistry-radar", "as-devil-advocate"],
+    },
 }
 
 _WORD_START = r"(?<![a-z0-9çğıöşüâîû])"
@@ -9412,6 +9984,19 @@ def _route_prompt(prompt: str) -> List[Dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 INTENT_RULES: List[Dict[str, Any]] = [
+    {"intent": "cfo_effectiveness_lab", "skill": "as-cfo-effectiveness-lab", "advisory_mode": None,
+     "patterns": ["cfo budget", "60/40", "binet", "esov", "excess share of voice", "going dark",
+                  "system1", "cost of dull", "cfo bütçe", "reklam ön testi", "marka bütçesi"],
+     "means": "model IPA category Brand:Activation splits, eSOV share growth and System1 pre-testing"},
+    {"intent": "turkey_risk_shield", "skill": "as-turkey-risk-shield", "advisory_mode": None,
+     "patterns": ["reklam kurulu", "greenwashing", "dark pattern", "bindirim indirim", "linç riski",
+                  "linc riski", "sosyal medya krizi", "yeşil aklama", "örtülü reklam", "ceza riski"],
+     "means": "audit 1 Aug 2026 Reklam Kurulu fine exposure and Turkish social media cultural backlash risk"},
+    {"intent": "agency_pricing_architect", "skill": "as-agency-pricing-architect", "advisory_mode": None,
+     "patterns": ["agency pricing", "ai efficiency paradox", "blair enns", "agi margin", "55/25/20",
+                  "retainer renegotiation", "tüfe retainer", "fiyat revizyonu", "ajans fiyatlama",
+                  "değer bazlı fiyatlama", "retainer yenileme"],
+     "means": "architect AMI 55/25/20 AGI margins, Blair Enns 3-option AI-velocity pricing and TÜFE/FX MSAs"},
     {"intent": "award_jury_simulator", "skill": "as-award-jury-simulator", "advisory_mode": None,
      "patterns": ["effie", "felis", "kristal elma", "brandverse", "award case", "award submission",
                   "ödül başvurusu", "ödül dosyası", "vaka filmi", "jüri simülatörü"],
@@ -10985,6 +11570,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--chemistry", type=int, default=7)
     p.add_argument("--team-load", dest="team_load", choices=TEAM_LOADS, default="MED")
     p.add_argument("--spec-work-fee", type=float, default=0.0, dest="spec_work_fee")
+    p.add_argument("--engagement-type", dest="engagement_type", choices=("retainer", "project"), default="retainer")
     p.set_defaults(func=cmd_agency_pitch_gate)
 
     p = sub.add_parser("agency-retainer-health",
@@ -11240,6 +11826,95 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("biz-door-opener", help="Render 1-page CMO_DOOR_OPENER.md outreach brief")
     p.add_argument("--output")
     p.set_defaults(func=cmd_biz_door_opener)
+
+    # ---- v5.5 CFO Effectiveness Lab, Turkey Risk Shield & Agency Pricing Architect
+    p = sub.add_parser("eff-budget", help="Benchmark Brand:Activation split (IPA Effectiveness in Context) & Ehrenberg-Bass Going Dark decay")
+    p.add_argument("--brand", required=True)
+    p.add_argument("--category", required=True, choices=sorted(IPA_SPLITS))
+    p.add_argument("--current-brand-pct", type=int, required=True, dest="current_brand_pct")
+    p.add_argument("--going-dark-years", type=int, default=0, dest="going_dark_years")
+    p.set_defaults(func=cmd_eff_budget)
+
+    p = sub.add_parser("eff-esov", help="Calculate Excess Share of Voice (eSOV) and projected annual market-share delta")
+    p.add_argument("--sov", type=float, required=True)
+    p.add_argument("--som", type=float, required=True)
+    p.add_argument("--brand-tier", dest="brand_tier", choices=("average", "leader", "challenger"), default="average")
+    p.add_argument("--creative-multiplier", type=float, default=1.0, dest="creative_multiplier")
+    p.set_defaults(func=cmd_eff_esov)
+
+    p = sub.add_parser("eff-pretest", help="Pre-test a script/storyboard on System1 Star/Right-Brain vs Cost-of-Dull & 3s Brand Fluency")
+    p.add_argument("--concept", required=True)
+    p.add_argument("--right-brain", action="append", dest="right_brain", choices=RIGHT_BRAIN_FEATURES)
+    p.add_argument("--left-brain", action="append", dest="left_brain", choices=LEFT_BRAIN_TRAPS)
+    p.add_argument("--early-dba-3s", action="store_true", dest="early_dba_3s")
+    p.add_argument("--cep-visible", action="store_true", dest="cep_visible")
+    p.set_defaults(func=cmd_eff_pretest)
+
+    p = sub.add_parser("eff-memo", help="Render boardroom CFO_EFFECTIVENESS_MEMO.md")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_eff_memo)
+
+    p = sub.add_parser("tr-reklam-audit", help="Audit claims & channel against 1 Aug 2026 Ticaret Bakanligi Reklam Kurulu 6502 fine bands")
+    p.add_argument("--campaign", required=True)
+    p.add_argument("--channel", required=True, choices=sorted(TR_2026_FINE_BANDS))
+    p.add_argument("--copy-text", dest="copy_text", default="")
+    p.add_argument("--uses-ai-deepfake", action="store_true", dest="uses_ai_deepfake")
+    p.add_argument("--uses-synthetic-model", action="store_true", dest="uses_synthetic_model")
+    p.add_argument("--ai-label-present", action="store_true", dest="ai_label_present")
+    p.add_argument("--green-claim", action="store_true", dest="green_claim")
+    p.add_argument("--lca-proof", action="store_true", dest="lca_proof")
+    p.add_argument("--discount-claim", action="store_true", dest="discount_claim")
+    p.add_argument("--prior-30d-lowest-verified", action="store_true", dest="prior_30d_lowest_verified")
+    p.add_argument("--dark-pattern-flag", action="store_true", dest="dark_pattern_flag")
+    p.add_argument("--health-claim", action="store_true", dest="health_claim")
+    p.add_argument("--health-ministry-approved", action="store_true", dest="health_ministry_approved")
+    p.set_defaults(func=cmd_tr_reklam_audit)
+
+    p = sub.add_parser("tr-linc-scan", help="Scan a campaign for Turkish social media 'Linç' & cultural backlash triggers")
+    p.add_argument("--campaign", required=True)
+    p.add_argument("--special-day", dest="special_day", choices=TR_SPECIAL_DAYS, default="none")
+    p.add_argument("--has-commercial-cta", action="store_true", dest="has_commercial_cta")
+    p.add_argument("--global-mismatch-risk", action="store_true", dest="global_mismatch_risk")
+    p.add_argument("--obvious-ai-slop", action="store_true", dest="obvious_ai_slop")
+    p.add_argument("--shrinkflation-or-price-hike", action="store_true", dest="shrinkflation_or_price_hike")
+    p.add_argument("--empathy-value-proof", action="store_true", dest="empathy_value_proof")
+    p.add_argument("--defensive-crisis-tone", action="store_true", dest="defensive_crisis_tone")
+    p.set_defaults(func=cmd_tr_linc_scan)
+
+    p = sub.add_parser("tr-shield-report", help="Render TURKEY_RISK_SHIELD.md pre-air legal & cultural release sign-off")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_tr_shield_report)
+
+    p = sub.add_parser("price-agi", help="Audit Account Agency Gross Income (AGI) against AMI 55/25/20 profitability benchmark")
+    p.add_argument("--client", required=True)
+    p.add_argument("--gross-revenue", type=float, required=True, dest="gross_revenue")
+    p.add_argument("--pass-throughs", type=float, default=0.0, dest="pass_throughs")
+    p.add_argument("--delivery-cost", type=float, required=True, dest="delivery_cost")
+    p.add_argument("--overhead-cost", type=float, required=True, dest="overhead_cost")
+    p.set_defaults(func=cmd_price_agi)
+
+    p = sub.add_parser("price-ai-options", help="Solve the AI Efficiency Paradox with Blair Enns 3-Option Value & AI-Velocity pricing")
+    p.add_argument("--client", required=True)
+    p.add_argument("--legacy-monthly-fee", type=float, required=True, dest="legacy_monthly_fee")
+    p.add_argument("--ai-hours-reduction-pct", type=float, required=True, dest="ai_hours_reduction_pct")
+    p.add_argument("--currency", default="TRY")
+    p.set_defaults(func=cmd_price_ai_options)
+
+    p = sub.add_parser("price-inflation-msa", help="Generate Turkish high-inflation TÜFE/FX retainer indexation & MSA guardrails")
+    p.add_argument("--client", required=True)
+    p.add_argument("--base-monthly-fee", type=float, required=True, dest="base_monthly_fee")
+    p.add_argument("--annual-tufe-pct", type=float, required=True, dest="annual_tufe_pct")
+    p.add_argument("--annual-fx-pct", type=float, default=0.0, dest="annual_fx_pct")
+    p.add_argument("--cadence", choices=("semi-annual", "quarterly"), default="semi-annual")
+    p.set_defaults(func=cmd_price_inflation_msa)
+
+    p = sub.add_parser("price-renegotiate", help="Emit 30-60d value-anchored PRICING_ARCHITECTURE.md (blocks internal-cost excuses)")
+    p.add_argument("--client", required=True)
+    p.add_argument("--notice-days", type=int, default=45, dest="notice_days")
+    p.add_argument("--delivered-outcomes", required=True, dest="delivered_outcomes")
+    p.add_argument("--value-rationale", required=True, dest="value_rationale")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_price_renegotiate)
 
     p = sub.add_parser("prompt-fix",
                        help="Understand a raw prompt: normalize it, classify the intent, "

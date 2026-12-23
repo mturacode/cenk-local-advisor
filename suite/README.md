@@ -1,8 +1,8 @@
-# cenk-local-advisor 5.4.0 (Karbonat Founder, Agency President & Head of Strategy — Claude Desktop Edition)
+# cenk-local-advisor 5.5.0 (Karbonat Founder, Agency President & Head of Strategy — Claude Desktop Edition)
 
 > **from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!**
 
-A provider-neutral advisory, brand-strategy, award-jury & creative system tailored for **Cenk Gümüşçüoğlu** (Founder, Agency President & **Head of Strategy** at **[Karbonat](https://karbonat.com)**; IAB Türkiye Board Member) — **32 skills + 15 playbooks** built for **Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor, OpenCode, and any AGENTS.md-compatible agent**.
+A provider-neutral advisory, brand-strategy, effectiveness, Turkey-risk, agency-pricing & creative system tailored for **Cenk Gümüşçüoğlu** (Founder, Agency President & **Head of Strategy** at **[Karbonat](https://karbonat.com)**; IAB Türkiye Board Member) — **35 skills + 18 playbooks** built for **Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor, OpenCode, and any AGENTS.md-compatible agent**.
 
 The suite depends on no search vendor, no API key, and no MCP server. When web access is needed, it uses only the search and fetch tools your host already provides. All ledger, scoring, audit and verification work is done by a single standard-library Python file (`workbench.py`) that runs offline and deterministically.
 
@@ -50,6 +50,9 @@ Built on the user's own `workbench.py` and `tools/generate_shared.py`. The v2.1 
 | `as-award-jury-simulator` | Effie Türkiye, Felis, Kristal Elma & Brandverse jury rubric simulator, blind-form & forbidden case-video DQ linter, 2-min case-film script | `award-open`, `award-evidence`, `award-score`, `award-audit`, `award-pack` |
 | `as-brand-strategy-architect` | Cenk's Head of Strategy desk: Ehrenberg-Bass CEPs, Jenni Romaniuk Distinctive Brand Assets (Fame × Uniqueness) & Karbonat 4-pillar architecture | `strat-open`, `strat-cep`, `strat-dba`, `strat-architecture`, `strat-check` |
 | `as-newbiz-chemistry-radar` | Proactive outbound CMO chemistry & 1-page door-opener matcher backed by Karbonat's verified 189-award Ödül Müzesi & Anti-Free-Spec gate | `biz-scan`, `biz-proof-match`, `biz-chemistry`, `biz-door-opener` |
+| `as-cfo-effectiveness-lab` | CFO brand-budget defense & pre-test lab: IPA category Brand:Activation splits, eSOV model, Going Dark decay & System1 Right-Brain audit | `eff-budget`, `eff-esov`, `eff-pretest`, `eff-memo` |
+| `as-turkey-risk-shield` | Pre-air Turkey legal & cultural shield: 1 Aug 2026 Reklam Kurulu 6502 TL fine-band audit & social media 'Linç' cultural backlash detector | `tr-reklam-audit`, `tr-linc-scan`, `tr-shield-report` |
+| `as-agency-pricing-architect` | AI Efficiency Paradox solver, AMI 55/25/20 AGI margin audit, Blair Enns 3-option value ladder & Turkish TÜFE/FX high-inflation MSAs | `price-agi`, `price-ai-options`, `price-inflation-msa`, `price-renegotiate` |
 | `as-local-debug` | A bug in a file you name; at most 2 hypotheses | `debug-hypothesis`, `scope-read --debug-scope`, `debug-report` |
 | `as-data-analysis` | A data file you name; every number traceable to a logged command | `data-register`, `data-finding`, `data-gap`, `data-report` |
 | `as-web-search` | Quick verified answers with 1-3 sources | host search/fetch tools + optional ledger |
@@ -87,6 +90,9 @@ that must pass before the next step starts:
 - **win-award** — Karbonat Ödül Müzesi growth chain: award-open + evidence → evidence-audit → official rubric score + DQ linter → RVD jury red-team → award-pack
 - **architect-brand** — Cenk's Head of Strategy chain: question-contract → CEPs + DBAs (Ehrenberg-Bass) → grill-improve → Karbonat 4-pillar architecture → brief-deconstructor
 - **hunt-newbiz** — Proactive outbound CMO chemistry chain: sea-of-sameness scan → competitor wide-search → verified 189-award proof match → Anti-Free-Spec door-opener → pitch gate
+- **defend-cfo-budget** — Boardroom CFO brand-budget defense: IPA category split + Going Dark → eSOV share model → System1 Cost-of-Dull pre-test → red-team → CFO memo
+- **shield-turkey-launch** — Pre-air Turkey launch shield: 1 Aug 2026 Reklam Kurulu 6502 audit → Turkish social media 'Linç' scan → RÖK Madde 23/A check → release sign-off
+- **reprice-ai-retainer** — AI-era & high-inflation retainer repricing: AMI 55/25/20 AGI audit → Blair Enns 3-option AI-velocity ladder + TÜFE/FX MSA → pricing red-team → value-anchored renewal brief
 
 A gate that fails stops the chain — fix the gate or explicitly record why the step is skipped. A skipped gate, silently, is the difference between a pipeline and a vibe.
 
@@ -246,13 +252,13 @@ Every command returns JSON. Exit codes: `0` = OK/PASS (doctor's WARN is also `0`
 
 ```
 local-advisor-suite/
-├── workbench.py               # the single runtime (130 subcommands)
+├── workbench.py               # the single runtime (141 subcommands)
 ├── install.py                 # project/global install for 6 hosts, manifest, uninstall
 ├── AGENTS.template.md         # rules block for Codex/ZCode/OpenCode/generic ({{WORKBENCH}})
 ├── CLAUDE.template.md         # rules block for Claude Code
 ├── CURSOR_RULE.template.mdc   # always-on Cursor rule
 ├── CURSOR_COMMAND.template.md # per-skill Cursor command generator input
-├── skills/<32 skills>/        # SKILL.md, references/, templates/, examples/, agents/, scripts/
+├── skills/<35 skills>/        # SKILL.md, references/, templates/, examples/, agents/, scripts/
 ├── references/ templates/     # shared layer (generate_shared.py writes it)
 ├── .claude-plugin/ .zcode-plugin/ .codex-plugin/ .agents/plugins/   # plugin and marketplace manifests
 ├── plugin.json                # portable Agent Plugins manifest (Codex)

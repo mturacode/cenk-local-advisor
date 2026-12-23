@@ -62,7 +62,7 @@ class WorkbenchTestCase(unittest.TestCase):
 
 class TestVersionAndContract(WorkbenchTestCase):
     def test_version_is_current(self):
-        self.assertEqual(workbench.VERSION, "5.4.0")
+        self.assertEqual(workbench.VERSION, "5.5.0")
 
     def test_v21_subcommands_still_exist(self):
         """Every v2.1 subcommand must keep working with the same name (backward compatibility)."""
@@ -1585,7 +1585,7 @@ class TestLoadSkills(WorkbenchTestCase):
     def test_list_dumps_every_route_with_triggers(self):
         data = self.ok("load-skills", "--list")
         routes = data["routes"]
-        self.assertEqual(len(routes), 32)
+        self.assertEqual(len(routes), 35)
         by_skill = {r["skill"]: r for r in routes}
         self.assertTrue(by_skill["as-local-advisor"]["fallback"])
         self.assertFalse(by_skill["as-deep-research"]["fallback"])
@@ -2301,7 +2301,7 @@ class TestNewPlaybooksAndExcerpt(WorkbenchTestCase):
         pbs = self.ok("playbook-list")
         names = {p["name"] for p in pbs["playbooks"]}
         self.assertTrue({"forge-idea", "stress-test-strategy", "evolve-and-run"}.issubset(names))
-        self.assertEqual(len(names), 15)
+        self.assertEqual(len(names), 18)
         show = self.ok("playbook-show", "--name", "forge-idea")
         self.assertIn("as-skill-evolve", show["rendered"])
         self.assertIn("as-grill-improve", show["rendered"])
@@ -2673,6 +2673,117 @@ class TestKarbonatEdition(WorkbenchTestCase):
                       [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "Ehrenberg-Bass marka stratejisi ve kategori giris noktasi")["routed"]])
         self.assertIn("as-newbiz-chemistry-radar",
                       [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "CMO tanisma toplantisi icin kapi acici hazirla")["routed"]])
+
+    def test_v55_cfo_effectiveness_turkey_shield_agency_pricing_and_project_pitch_rule(self):
+        # 1) Karbonat verbatim no-project-pitch policy in agency-pitch-gate
+        proj_nogo, code = run_wb(
+            self.state, "agency-pitch-gate", "--client", "OneOff Film Co",
+            "--annual-fee", "200000", "--pitch-cost", "10000", "--win-prob", "60",
+            "--invited-agencies", "2", "--strategic-value", "9", "--chemistry", "9",
+            "--engagement-type", "project",
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(proj_nogo["decision"], "NO_GO")
+        self.assertTrue(any("KARBONAT_NO_PROJECT_PITCH_POLICY" in f for f in proj_nogo["pitch"]["flags"]))
+
+        # 2) as-cfo-effectiveness-lab (IPA 80:20 Finance, eSOV, Going Dark, System1 Cost-of-Dull & Memo)
+        b = self.ok("eff-budget", "--brand", "DenizBank", "--category", "finance",
+                    "--current-brand-pct", "35", "--going-dark-years", "2")
+        self.assertEqual(b["budget"]["optimal_split"]["brand_pct"], 80)
+        self.assertEqual(b["budget"]["expected_going_dark_sales_delta_pct"], -25.0)
+        es = self.ok("eff-esov", "--sov", "18", "--som", "10", "--brand-tier", "leader", "--creative-multiplier", "2.0")
+        self.assertEqual(es["esov"]["esov_pts"], 8.0)
+        self.assertGreater(es["esov"]["creative_amplified_share_delta_pct"], 2.0)
+        # Dull left-brain + late branding fails pre-test (exit 2)
+        pfail, code = run_wb(
+            self.state, "eff-pretest", "--concept", "Boring Feature VO",
+            "--left-brain", "talking-head-lecture", "--left-brain", "disembodied-vo", "--left-brain", "late-logo-reveal",
+        )
+        self.assertEqual(code, 2)
+        self.assertTrue(any("COST_OF_DULL_RISK" in x for x in pfail["pretest"]["blockers"]))
+        self.assertTrue(any("LATE_BRANDING_LEAK" in x for x in pfail["pretest"]["blockers"]))
+        # Right-brain + early 3s DBA passes
+        pok = self.ok(
+            "eff-pretest", "--concept", "Warm Character Story",
+            "--right-brain", "character-agency", "--right-brain", "narrative-arc", "--right-brain", "melodic-music",
+            "--early-dba-3s", "--cep-visible",
+        )
+        self.assertEqual(pok["status"], "PASS")
+        memo = self.ok("eff-memo")
+        self.assertIn("from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                      Path(memo["report"]).read_text(encoding="utf-8"))
+
+        # 3) as-turkey-risk-shield (1 Aug 2026 Reklam Kurulu 6502 fine bands + Linç scan)
+        rk_fail, code = run_wb(
+            self.state, "tr-reklam-audit", "--campaign", "Green Promo",
+            "--channel", "internet-social",
+            "--copy-text", "ChatGPT'ye gore en iyi doga dostu %100 geri donusturulebilir urun",
+            "--green-claim", "--discount-claim", "--uses-ai-deepfake",
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(rk_fail["reklam_audit"]["fine_exposure_tl"]["max_tl"], 10837065)
+        self.assertTrue(any("RK_AI_DEEPFAKE_HARD_BAN" in x for x in rk_fail["reklam_audit"]["blockers"]))
+        self.assertTrue(any("RK_CHATGPT_SUPERLATIVE_BAN" in x for x in rk_fail["reklam_audit"]["blockers"]))
+        self.assertTrue(any("RK_GREENWASHING_UNSUBSTANTIATED" in x for x in rk_fail["reklam_audit"]["blockers"]))
+        self.assertTrue(any("RK_FAKE_DISCOUNT_TRAP" in x for x in rk_fail["reklam_audit"]["blockers"]))
+
+        lc_fail, code = run_wb(
+            self.state, "tr-linc-scan", "--campaign", "10 Kasim Sale",
+            "--special-day", "10-kasim", "--has-commercial-cta", "--obvious-ai-slop",
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(lc_fail["linc_scan"]["verdict"], "HALT_CRISIS_RISK")
+
+        self.ok("tr-reklam-audit", "--campaign", "Clean Spot", "--channel", "national-tv",
+                "--copy-text", "Sehirde sessizligin tadini cikarin", "--uses-synthetic-model", "--ai-label-present")
+        self.ok("tr-linc-scan", "--campaign", "Clean Spot", "--special-day", "none")
+        sh = self.ok("tr-shield-report")
+        self.assertEqual(sh["status"], "PASS")
+        self.assertIn("from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                      Path(sh["report"]).read_text(encoding="utf-8"))
+
+        # 4) as-agency-pricing-architect (AMI 55/25/20 AGI, AI Efficiency Paradox, TÜFE/FX MSA & zero cost-excuse gate)
+        agi_fail, code = run_wb(
+            self.state, "price-agi", "--client", "Squeezed Retainer",
+            "--gross-revenue", "500000", "--pass-throughs", "100000",
+            "--delivery-cost", "260000", "--overhead-cost", "100000",
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(agi_fail["agi_audit"]["health"], "MARGIN_EROSION_CRITICAL")
+        opts = self.ok("price-ai-options", "--client", "Squeezed Retainer",
+                       "--legacy-monthly-fee", "300000", "--ai-hours-reduction-pct", "40", "--currency", "TRY")
+        self.assertEqual(opts["pricing_options"]["hourly_paradox_revenue_lost_per_month"], 120000.0)
+        self.assertEqual(len(opts["pricing_options"]["blair_enns_3_options"]), 3)
+        msa = self.ok("price-inflation-msa", "--client", "Squeezed Retainer",
+                      "--base-monthly-fee", "350000", "--annual-tufe-pct", "36", "--annual-fx-pct", "24",
+                      "--cadence", "semi-annual")
+        self.assertGreater(msa["inflation_msa"]["next_period_fee"], 350000.0)
+        # Internal cost excuse must be blocked (exit 2)
+        exc_fail, code = run_wb(
+            self.state, "price-renegotiate", "--client", "Squeezed Retainer",
+            "--delivered-outcomes", "+34% mobile orders",
+            "--value-rationale", "Our rent and salary costs went up this year so we must raise fees",
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(exc_fail["error_code"], "INTERNAL_COST_EXCUSE_BLOCKED")
+        ren = self.ok(
+            "price-renegotiate", "--client", "Squeezed Retainer",
+            "--delivered-outcomes", "+34% net mobile orders and 40% faster campaign turnaround",
+            "--value-rationale", "Locks guaranteed senior Marka Takimi strategy access and AI-velocity output tiers",
+        )
+        self.assertEqual(ren["gate"], "READY_FOR_RENEWAL_MEETING")
+        self.assertIn("from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                      Path(ren["report"]).read_text(encoding="utf-8"))
+
+        # Playbooks + routing for all 3 new skills
+        pbs = {x["name"] for x in self.ok("playbook-list")["playbooks"]}
+        self.assertTrue({"defend-cfo-budget", "shield-turkey-launch", "reprice-ai-retainer"}.issubset(pbs))
+        self.assertIn("as-cfo-effectiveness-lab",
+                      [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "CFO butce savunmasi 60/40 ve eSOV")["routed"]])
+        self.assertIn("as-turkey-risk-shield",
+                      [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "Reklam Kurulu greenwashing ve sosyal medya linc riski")["routed"]])
+        self.assertIn("as-agency-pricing-architect",
+                      [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "AI efficiency paradox Blair Enns ve TUFE retainer fiyat revizyonu")["routed"]])
 
 
 if __name__ == "__main__":

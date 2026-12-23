@@ -1,6 +1,6 @@
 ---
 name: as-design-asset-studio
-description: Use for infographic, poster, social media graphic, carousel, theme palette, infografik, afiş, sosyal medya görseli, tema paleti. Authors pixel-precise HTML/CSS/SVG assets, 21x21 infographics & 11 curated themes for Claude Desktop; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+description: Use for infographic, poster, social graphic, carousel, theme palette, infografik, afiş, tema paleti. Pixel-precise HTML/CSS/SVG assets, 21x21 infographics & 11 themes; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 license: Apache-2.0
 compatibility: claude-desktop, cowork, claude-code, codex, zcode, cursor, opencode
 metadata:
