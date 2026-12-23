@@ -23,6 +23,7 @@ Built specifically for **Cenk Gümüşçüoğlu's Head of Strategy seat** and Ka
 3. **Audit Distinctive Brand Assets (Fame × Uniqueness Grid)** via `$WB strat-dba --asset "..." --asset-type color|sonic|character|tagline|shape|pack|typography --fame-pct N --uniqueness-pct N --proposed-action keep|invest|retire` (`>= 2` DBAs). Retiring a `USE_OR_LOSE` asset (`fame >= 50` and `uniqueness >= 50`) automatically triggers a **`PREMATURE_REBRAND_TRAP`** blocker.
 4. **Cascade into Karbonat's 4 Pillars** via `$WB strat-architecture --pillar-strategy "..." --pillar-imc "..." --pillar-film "..." --pillar-social-ai "..." --cultural-tension "..." --positioning-statement "..."`.
 5. **Run the mechanical strategy gate** with `$WB strat-check` to detect hollow clichés, validate CEP/DBA coverage, and render `BRAND_ARCHITECTURE.md`.
+6. **Persist institutional memory in Local Brand Brain** (Hebbian associative memory — Chen et al., 2015 *JMR*) via `$WB brand-init --brand "..." --category "..." --voice-tone "..." --dba "..." --ban-cliche "..."`, `$WB brand-load --brand "..."`, and `$WB brand-log-win --brand "..." --campaign "..." --outcome WIN|LOSS|MIXED --lesson "..."`.
 
 ## References & Templates
 - Read [references/ehrenberg-bass-strategy.md](references/ehrenberg-bass-strategy.md) for CEP prioritization, Jenni Romaniuk's DBA Grid, and Karbonat's 4-pillar translation rules.

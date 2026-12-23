@@ -1,4 +1,4 @@
-# cenk-local-advisor 5.6.0 (Karbonat Founder, Agency President & Head of Strategy — Claude Desktop Edition)
+# cenk-local-advisor 5.7.0 (Karbonat Founder, Agency President & Head of Strategy — Claude Desktop Edition)
 
 > **from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!**
 
@@ -258,7 +258,7 @@ Every command returns JSON. Exit codes: `0` = OK/PASS (doctor's WARN is also `0`
 
 ```
 local-advisor-suite/
-├── workbench.py               # the single runtime (155 subcommands)
+├── workbench.py               # the single runtime (161 subcommands)
 ├── install.py                 # project/global install for 6 hosts, manifest, uninstall
 ├── AGENTS.template.md         # rules block for Codex/ZCode/OpenCode/generic ({{WORKBENCH}})
 ├── CLAUDE.template.md         # rules block for Claude Code

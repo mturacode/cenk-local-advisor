@@ -62,7 +62,7 @@ class WorkbenchTestCase(unittest.TestCase):
 
 class TestVersionAndContract(WorkbenchTestCase):
     def test_version_is_current(self):
-        self.assertEqual(workbench.VERSION, "5.6.0")
+        self.assertEqual(workbench.VERSION, "5.7.0")
 
     def test_v21_subcommands_still_exist(self):
         """Every v2.1 subcommand must keep working with the same name (backward compatibility)."""
@@ -2904,6 +2904,74 @@ class TestKarbonatEdition(WorkbenchTestCase):
                       [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "Iki fikri birlestir ve hibrit konsept sentezle")["routed"]])
         self.assertIn("as-geo-share-of-model",
                       [x["brief"]["skill"] for x in self.ok("load-skills", "--prompt", "ChatGPT gorunurluk ve Share of Model GEO stratejisi")["routed"]])
+
+    def test_v57_neuro_advertising_brand_brain_triage_and_crisis_desk(self):
+        # 1) Persistent Local Brand Brain (brand-init, brand-load, brand-log-win)
+        bi = self.ok("brand-init", "--brand", "PizzaLazza", "--category", "QSR",
+                     "--voice-tone", "Bold, cheeky, neighborhood Istanbul warmth",
+                     "--dba", "Red-white checkered pizza box", "--ban-cliche", "melting cheese slow-mo",
+                     "--verbatim", "Aksam mac izlerken sicak ve hizli gelmeli", "--rok-note", "Clear combo price supers")
+        self.assertEqual(bi["slug"], "pizzalazza")
+        self.ok("brand-log-win", "--brand", "PizzaLazza", "--campaign", "Kiran Kirana Mucadele",
+                "--outcome", "WIN", "--lesson", "Mobile game mechanic crushed low-budget digital benchmarks",
+                "--metric", "Altin Felis + Brandverse Gold")
+        bl = self.ok("brand-load", "--brand", "PizzaLazza")
+        self.assertEqual(len(bl["profile"]["history"]), 1)
+        self.assertIn("PizzaLazza", self.ok("brand-load", "--list")["brands"])
+
+        # 2) Neuro-informed Client Feedback & Revision Triage (Wear-Out, Conceptual Closure, IKEA, Scope Creep)
+        tr = self.ok(
+            "brief-feedback-triage", "--client", "Fakir",
+            "--feedback", "Bu renkten cok sikildik degistirelim",
+            "--feedback", "Hikaye bitince son kareye logoyu buyutelim",
+            "--feedback", "Esim pek isinmadi daha dinamik yapalim",
+            "--feedback", "Bir de ucretsiz ek 3 Reels ekleyelim",
+            "--feedback", "Kdv dahil kampanya fiyati yanlis yazilmis duzeltelim",
+        )
+        self.assertEqual(tr["counts"]["SUBJECTIVE_BIAS_PUSHBACK"], 3)
+        self.assertEqual(tr["counts"]["SCOPE_CREEP_ADDENDUM"], 1)
+        self.assertEqual(tr["counts"]["VALID_STRATEGIC_FIX"], 1)
+        self.assertIn("from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                      Path(tr["report"]).read_text(encoding="utf-8"))
+
+        # 3) Peer-Reviewed Consumer Neuroscience & Anti-Pseudoscience Gate (eff-neuro-audit)
+        nfail, code = run_wb(
+            self.state, "eff-neuro-audit", "--concept", "Late Logo Reptilian Pitch",
+            "--active-attention-sec", "1.8", "--branding-timing", "post-resolution-endcard",
+            "--visual-clutter", "HIGH", "--pitch-claims", "Triggers the reptilian brain buy button",
+        )
+        self.assertEqual(code, 2)
+        self.assertTrue(any("NEURO_PSEUDOSCIENCE_BLOCKED" in b for b in nfail["neuro_audit"]["blockers"]))
+        self.assertTrue(any("ATTENTION_THRESHOLD_MISS" in b for b in nfail["neuro_audit"]["blockers"]))
+        self.assertTrue(any("CONCEPTUAL_CLOSURE_TRAP" in b for b in nfail["neuro_audit"]["blockers"]))
+        # Strong early DBA compresses threshold from 2.5s -> 1.5s + peak branding + sonic Dual Coding PASSES
+        nok = self.ok(
+            "eff-neuro-audit", "--concept", "Early DBA Peak Cut",
+            "--active-attention-sec", "1.8", "--strong-dba-early",
+            "--branding-timing", "peak-integrated", "--visual-clutter", "LOW", "--sonic-cue-present",
+        )
+        self.assertEqual(nok["status"], "PASS")
+        self.assertEqual(nok["neuro_audit"]["threshold_sec"], 1.5)
+
+        # 4) Active Crisis De-Escalation Desk (Patiswiss defensive blocker + Brady moral contagion + Affect Labeling)
+        cfail, code = run_wb(
+            self.state, "tr-crisis-playbook", "--brand", "FoodBrand TR",
+            "--incident", "Viral social post showing defective package", "--severity", "S4",
+            "--draft-reply", "Bu bir yalan ve karalama kampanyasi, sizin ev nemli ortam, avukatlarimiz dava acar!",
+        )
+        self.assertEqual(code, 2)
+        self.assertTrue(any("PATISWISS_DEFENSIVE_ESCALATION" in b for b in cfail["crisis_playbook"]["blockers"]))
+        self.assertTrue(any("MORAL_CONTAGION_FUEL" in b for b in cfail["crisis_playbook"]["blockers"]))
+        cok = self.ok(
+            "tr-crisis-playbook", "--brand", "FoodBrand TR",
+            "--incident", "Viral social post showing defective package", "--severity", "S4",
+            "--draft-reply", "Aldiginiz urunde bu durumla karsilasmanizin yarattigi hayal kirikligini anliyoruz. Parti incelemesini baslattik ve hemen degisim/iade sagliyoruz.",
+            "--acknowledges-emotion", "--concrete-remediation", "Batch #402 lab audit + instant replacement + direct QA hotline",
+        )
+        self.assertEqual(cok["status"], "PASS")
+        self.assertEqual(cok["crisis_playbook"]["gate"], "SAFE_TO_PUBLISH")
+        self.assertIn("from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                      Path(cok["crisis_playbook"]["report"]).read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -1,10 +1,10 @@
-# Cenk Local Advisor — Karbonat Founder, Agency President & Head of Strategy Edition (v5.6.0)
+# Cenk Local Advisor — Karbonat Founder, Agency President & Head of Strategy Edition (v5.7.0)
 
 > **from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!**
 
-> **Türkçe:** Bu paket, **Karbonat** Kurucusu, Ajans Başkanı & **Head of Strategy**'si **Cenk Gümüşçüoğlu** için özel olarak hazırlanmış; **Claude Desktop / Cowork**, Claude Code, Codex, Cursor, OpenCode ve ZCode'da çalışan eksiksiz plugin paketidir: **39 beceri**, 155 komutluk `workbench.py` çalışma zamanı, 20 playbook, sıfır bağımlılıklı test paketi ve 6 host için kurulum aracı. Kurulumdan sonra her şey **çevrimdışı** çalışır. Lisans: **Apache-2.0**.
+> **Türkçe:** Bu paket, **Karbonat** Kurucusu, Ajans Başkanı & **Head of Strategy**'si **Cenk Gümüşçüoğlu** için özel olarak hazırlanmış; **Claude Desktop / Cowork**, Claude Code, Codex, Cursor, OpenCode ve ZCode'da çalışan eksiksiz plugin paketidir: **39 beceri**, 161 komutluk `workbench.py` çalışma zamanı, 20 playbook, sıfır bağımlılıklı test paketi ve 6 host için kurulum aracı. Kurulumdan sonra her şey **çevrimdışı** çalışır. Lisans: **Apache-2.0**.
 
-This package is the complete, installable plugin tailored for **Cenk Gümüşçüoğlu** (Founder, Agency President & Head of Strategy at Karbonat) and engineered for **Claude Desktop / Cowork** + CLI agents: **39 skills**, the 155-command `workbench.py` runtime, 20 playbooks, zero-dependency test suite and an installer for 6 hosts.
+This package is the complete, installable plugin tailored for **Cenk Gümüşçüoğlu** (Founder, Agency President & Head of Strategy at Karbonat) and engineered for **Claude Desktop / Cowork** + CLI agents: **39 skills**, the 161-command `workbench.py` runtime, 20 playbooks, zero-dependency test suite and an installer for 6 hosts.
 
 ## 1) Claude Code kurulumu
 

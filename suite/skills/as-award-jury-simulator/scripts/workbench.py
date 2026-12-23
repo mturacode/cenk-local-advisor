@@ -189,7 +189,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
-VERSION = "5.6.0"
+VERSION = "5.7.0"
 DEFAULT_STATE_DIR = ".local-workbench"
 MAX_FILE_BYTES = 512 * 1024  # 512 KB cap for scoped local file reads
 MAX_SCAN_FILES = 200
@@ -6614,6 +6614,84 @@ def cmd_brief_check(args: argparse.Namespace) -> Dict[str, Any]:
     }
 
 
+# Neuro-informed Client Feedback & Revision Triage (Montoya et al. 2017 Wear-Out
+# Illusion, Norton et al. 2012 IKEA Effect, Kahneman/Knutson Loss Aversion,
+# Camerer Curse of Knowledge, Silberstein et al. 2020 Conceptual Closure)
+
+_SCOPE_CREEP_RE = re.compile(
+    r"(?:ek\s+(?:\d+\s+)?reels|extra\s+reels|bir\s+de\s+.*(?:reels|video|post|banner)|ayrica\s+.*(?:video|post|banner|sunum)|add\s+\d+\s+more|also\s+throw\s+in|bedelsiz|ucretsiz\s+ek)",
+    re.I,
+)
+_WEAROUT_RE = re.compile(
+    r"(?:sikildik|yiprandi|degistirelim|yenileyelim|tired\s+of\s+(?:our|this)|bored\s+with|refresh\s+(?:color|logo|jingle))",
+    re.I,
+)
+_LOGO_CLOSER_RE = re.compile(
+    r"(?:logo(?:yu)?\s*(?:buyut|bigger|end\s*card|sona)|packshot\s*(?:at\s+the\s+end|sona)|make\s+the\s+logo\s+bigger)",
+    re.I,
+)
+_IKEA_CURSE_RE = re.compile(
+    r"(?:ben\s+yazdim|my\s+(?:rewrite|edit|spouse|wife|husband)|esim|genel\s+mudur.*(?:isinmadi|begenmedi)|daha\s+dinamik|more\s+dynamic|put\s+all\s+\d+|tum\s+ozellikleri\s+ekle)",
+    re.I,
+)
+
+
+def cmd_brief_feedback_triage(args: argparse.Namespace) -> Dict[str, Any]:
+    """Triage messy client revision feedback into (1) Valid Strategic/Commercial Fix,
+    (2) Biased Subjective Pushback (diagnosed with peer-reviewed neuro/cognitive bias),
+    and (3) Hidden Scope Creep requiring a paid change-order addendum."""
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    items_raw = [x.strip() for x in (args.feedback or []) if x.strip()]
+    if not items_raw:
+        raise WorkbenchError("NO_FEEDBACK", "Pass at least one --feedback item to triage.")
+    triaged: List[Dict[str, Any]] = []
+    counts = {"VALID_STRATEGIC_FIX": 0, "SUBJECTIVE_BIAS_PUSHBACK": 0, "SCOPE_CREEP_ADDENDUM": 0}
+    for idx, fb in enumerate(items_raw, 1):
+        ffb = _fold(fb)
+        if _SCOPE_CREEP_RE.search(ffb):
+            bucket = "SCOPE_CREEP_ADDENDUM"
+            bias = "Unpriced Scope Expansion"
+            reframe = "Schedule A dışındaki ek prodüksiyon/adaptasyon talebi — Marka Takımı kapasitesini korumak için mini ek bütçe/zeyilname (change-order) ile planlayalım."
+        elif _WEAROUT_RE.search(ffb):
+            bucket = "SUBJECTIVE_BIAS_PUSHBACK"
+            bias = "Wear-Out Illusion / Inverted-U Habituation (Montoya et al., 2017; Schmidt & Eisend, 2015)"
+            reframe = "İç ekip yoğun maruziyetle doyuma ulaştı; tüketici ise ~8–10 aralıklı maruziyetlik akıcılık (processing fluency) eğrisinde. DBA'ları kilitleyip sadece yaratıcı uygulamayı tazeleyelim."
+        elif _LOGO_CLOSER_RE.search(ffb):
+            bucket = "SUBJECTIVE_BIAS_PUSHBACK"
+            bias = "Loss Aversion -> Conceptual Closure Risk (Knutson et al., 2008; Silberstein et al., 2020, r=0.52)"
+            reframe = "Hikâye bittikten sonra son kareye dev logo/packshot koymak sol frontal bellekte Conceptual Closure çöküşü yaratır; marka ipucunu duygusal zirvenin içine erken yerleştirmek hatırlamayı artırır."
+        elif _IKEA_CURSE_RE.search(ffb):
+            bucket = "SUBJECTIVE_BIAS_PUSHBACK"
+            bias = "IKEA Effect + Curse of Knowledge + System 2 Confabulation (Norton et al., 2012; Camerer et al., 1989; Haidt, 2001)"
+            reframe = "Ürünü içeriden çok iyi bilmek soğuk kitlede akıcılık (Reber et al., 2004) ve 2.5 sn dikkat eşiğini bozar; geri bildirimi stratejik probleme kilitleyip uygulamayı 3 sn anlaşılırlık testine göre yargılayalım."
+        else:
+            bucket = "VALID_STRATEGIC_FIX"
+            bias = "None detected — actionable commercial/brief alignment"
+            reframe = "Geçerli ticari/stratejik düzeltme: ilgili Marka Takımı (Strateji/Kreatif/Sosyal) aksiyon listesine alındı."
+        counts[bucket] += 1
+        triaged.append({"id": f"FB{idx}", "feedback": fb, "bucket": bucket, "cognitive_diagnosis": bias, "client_reframe": reframe})
+    out = Path(args.output) if args.output else (state_dir / "FEEDBACK_TRIAGE.md")
+    lines = [
+        f"# Neuro-Informed Client Feedback & Revision Triage — {args.client.strip()}",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Summary:** Valid Fixes: `{counts['VALID_STRATEGIC_FIX']}` · Cognitive-Bias Pushbacks: `{counts['SUBJECTIVE_BIAS_PUSHBACK']}` · Scope-Creep Addenda: `{counts['SCOPE_CREEP_ADDENDUM']}`",
+        "",
+        "| ID | Raw Client Feedback | Triage Bucket | Peer-Reviewed Diagnosis | Executive Client Reply / Reframe |",
+        "|---|---|---|---|---|",
+    ]
+    for t in triaged:
+        lines.append(f"| {t['id']} | {t['feedback']} | `{t['bucket']}` | {t['cognitive_diagnosis']} | {t['client_reframe']} |")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {
+        "status": "WARN" if (counts["SCOPE_CREEP_ADDENDUM"] or counts["SUBJECTIVE_BIAS_PUSHBACK"]) else "PASS",
+        "counts": counts,
+        "triaged": triaged,
+        "report": str(out),
+    }
+
+
 # ----------------------------------------- as-creative-director-review
 # Built for Creative Direction at Karbonat: 6-axis campaign scoring,
 # Full-Shoot vs Hybrid AI-CGI vs Zero-Set Full-AI production matrix,
@@ -8196,6 +8274,82 @@ def cmd_strat_check(args: argparse.Namespace) -> Dict[str, Any]:
     }
 
 
+# Persistent Local Brand Brain (Hebbian Associative Memory — Chen et al., 2015 JMR;
+# Keller 1993; Romaniuk 2018): preserves Marka Takımı institutional memory across sessions.
+
+BRAND_BRAIN_DIR = "brand_brains"
+
+
+def _brand_slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", _fold(name)).strip("-") or "brand"
+
+
+def cmd_brand_init(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    bdir = state_dir / BRAND_BRAIN_DIR
+    bdir.mkdir(parents=True, exist_ok=True)
+    slug = _brand_slug(args.brand)
+    path = bdir / f"{slug}.json"
+    if path.is_file() and not args.force:
+        raise WorkbenchError("BRAND_BRAIN_EXISTS", f"Brand Brain for '{args.brand}' already exists (pass --force to overwrite).")
+    profile = {
+        "brand": args.brand.strip(),
+        "slug": slug,
+        "category": args.category.strip(),
+        "voice_tone": args.voice_tone.strip(),
+        "locked_dbas": [x.strip() for x in (args.dba or []) if x.strip()],
+        "banned_cliches": [x.strip() for x in (args.ban_cliche or []) if x.strip()],
+        "real_verbatims": [x.strip() for x in (args.verbatim or []) if x.strip()],
+        "rok_sensitivities": [x.strip() for x in (args.rok_note or []) if x.strip()],
+        "history": [],
+        "created_at": utc_now_iso(),
+        "updated_at": utc_now_iso(),
+    }
+    save_json(path, profile)
+    return {
+        "status": "OK",
+        "brand": profile["brand"],
+        "slug": slug,
+        "path": str(path),
+        "hebbian_note": "Persistent Brand Brain locks associative memory weights (Chen et al., 2015 JMR) so Marka Takımı never resets consumer mental structures.",
+    }
+
+
+def cmd_brand_load(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    bdir = state_dir / BRAND_BRAIN_DIR
+    if args.list:
+        files = sorted(bdir.glob("*.json")) if bdir.is_dir() else []
+        return {"status": "OK", "brands": [load_json(f, {}).get("brand", f.stem) for f in files]}
+    if not args.brand:
+        raise WorkbenchError("MISSING_BRAND", "Specify --brand NAME or --list.")
+    path = bdir / f"{_brand_slug(args.brand)}.json"
+    if not path.is_file():
+        raise WorkbenchError("BRAND_NOT_FOUND", f"No Brand Brain found for '{args.brand}'. Create one via brand-init.")
+    profile = load_json(path, {})
+    return {"status": "OK", "profile": profile}
+
+
+def cmd_brand_log_win(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / BRAND_BRAIN_DIR / f"{_brand_slug(args.brand)}.json"
+    if not path.is_file():
+        raise WorkbenchError("BRAND_NOT_FOUND", f"No Brand Brain found for '{args.brand}'. Create one via brand-init.")
+    profile = load_json(path, {})
+    entry = {
+        "id": f"H{len(profile.get('history', [])) + 1}",
+        "campaign": args.campaign.strip(),
+        "outcome": args.outcome,
+        "lesson": args.lesson.strip(),
+        "metric": (args.metric or "").strip() or None,
+        "logged_at": utc_now_iso(),
+    }
+    profile.setdefault("history", []).append(entry)
+    profile["updated_at"] = utc_now_iso()
+    save_json(path, profile)
+    return {"status": "OK", "brand": profile["brand"], "entry": entry, "history_count": len(profile["history"])}
+
+
 # ----------------------------------------------- as-newbiz-chemistry-radar
 # Proactive outbound CMO chemistry & verified Karbonat Ödül Müzesi matcher
 # (189 awards across 30 brands: 38 Felis, 24 Kristal Elma, 10 Brandverse, 2 Effie).
@@ -8564,8 +8718,66 @@ def cmd_eff_memo(args: argparse.Namespace) -> Dict[str, Any]:
             f"- **Right-Brain 5-Star Drivers:** {', '.join(p['right_brain_features']) or 'none'}",
             f"- **Left-Brain Cost-of-Dull Traps:** {', '.join(p['left_brain_traps']) or 'none'}",
         ]
+    na = ledger.get("neuro_audit")
+    if na:
+        lines += [
+            "",
+            f"## 4. Consumer Neuroscience & Anti-Pseudoscience Audit — {na['concept']}",
+            f"- **Attention Window:** `{na['active_attention_sec']}s` (Threshold: `{na['threshold_sec']}s` with DBA=`{na['strong_dba_early']}`) | **Gate:** `{na['gate']}`",
+            f"- **Branding Timing:** `{na['branding_timing']}` | **Dual-Coding Sonic Cue:** `{na['sonic_cue_present']}` | **Visual Clutter:** `{na['visual_clutter']}`",
+        ]
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return {"status": "PASS", "report": str(out)}
+
+
+# Peer-Reviewed Neuro-Advertising & Anti-Pseudoscience Gate
+# Grounded in Nelson-Field (2.5s / 1.5s DBA), Silberstein et al. (2020, Frontiers
+# in Neuroscience, FC5 Conceptual Closure r=0.52), Pieters et al. (2010, JM),
+# Paivio (1986), Poldrack (2006/2011), Ariely & Berns (2010), Cesario et al. (2020).
+
+_NEURO_PSEUDOSCIENCE_RE = re.compile(
+    r"(?:surungen\s+beyin|reptilian\s+brain|croc\s+brain|buy\s+button|satin\s+alma\s+dugmesi|subliminal\s+(?:mind|control|bilincalti\s+zorla)|region\s+\w+\s+lit\s+up\s+proves)",
+    re.I,
+)
+
+
+def cmd_eff_neuro_audit(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / EFF_LEDGER_NAME
+    ledger = load_json(path, {})
+    threshold = 1.5 if args.strong_dba_early else 2.5
+    att = float(args.active_attention_sec)
+    blockers: List[str] = []
+    warnings: List[str] = []
+
+    if args.pitch_claims and _NEURO_PSEUDOSCIENCE_RE.search(_fold(args.pitch_claims)):
+        blockers.append("NEURO_PSEUDOSCIENCE_BLOCKED: Discredited 'reptilian/croc brain' (Cesario et al., 2020), 'buy button' (Ariely & Berns, 2010), or reverse-inference hype (Poldrack, 2011) detected — replace with peer-reviewed attention/fluency/memory encoding terms.")
+    if att < threshold:
+        blockers.append(f"ATTENTION_THRESHOLD_MISS: {att:.1f}s active attention is below the {threshold:.1f}s memory-encoding threshold (Nelson-Field; Rossiter et al., 2001) — embed strong DBAs inside 1.5s or shift to higher-attention format.")
+    if args.branding_timing == "post-resolution-endcard":
+        blockers.append("CONCEPTUAL_CLOSURE_TRAP: Isolating branding after narrative resolution collides with the FC5 memory-encoding trough (r=0.52; Silberstein et al., 2020) — anchor branding at the emotional peak before story closure.")
+    if args.visual_clutter == "HIGH":
+        warnings.append("PROCESSING_DISFLUENCY: High feature clutter degrades brand attention, comprehension and perceived truth (Pieters et al., 2010 JM; Reber et al., 2004).")
+    if not args.sonic_cue_present:
+        warnings.append("SINGLE_CHANNEL_CODING: Adding a congruent sonic logo/melodic cue unlocks auditory+visual Dual Coding (Paivio, 1986; Krishnan et al., 2012).")
+
+    gate = "NEURO_READY" if not blockers else "NEURO_FIX_REQUIRED"
+    rec = {
+        "concept": args.concept.strip(),
+        "active_attention_sec": att,
+        "strong_dba_early": bool(args.strong_dba_early),
+        "threshold_sec": threshold,
+        "branding_timing": args.branding_timing,
+        "visual_clutter": args.visual_clutter,
+        "sonic_cue_present": bool(args.sonic_cue_present),
+        "gate": gate,
+        "blockers": blockers,
+        "warnings": warnings,
+        "checked_at": utc_now_iso(),
+    }
+    ledger["neuro_audit"] = rec
+    save_json(path, ledger)
+    return {"status": "FAIL" if blockers else ("WARN" if warnings else "PASS"), "neuro_audit": rec}
 
 
 # ----------------------------------------------- as-turkey-risk-shield
@@ -8702,6 +8914,72 @@ def cmd_tr_shield_report(args: argparse.Namespace) -> Dict[str, Any]:
             lines.append(f"  - ⚠️ {w}")
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return {"status": "FAIL" if has_block else "PASS", "report": str(out)}
+
+
+# Active Crisis De-Escalation Desk (Brady et al., 2017 PNAS +20%/moral-emotional
+# word; Crockett, 2017 Nature Human Behaviour; Brady et al., 2021 Science Advances
+# reinforcement->norm shift; Lieberman et al., 2007 Affect Labeling rVLPFC->amygdala).
+
+_DEFENSIVE_CRISIS_RE = re.compile(
+    r"(?:avukat|dava\s+acar|hukuki\s+surec\s+baslat|karalama\s+kampanyasi|kasitli|sizin\s+(?:ev|saklama)|nemli\s+ortam|bize\s+karsi|dev\s+marka|sue|lawyers|false\s+accusation|your\s+fault)",
+    re.I,
+)
+_MORAL_FUEL_WORDS = (
+    "skandal", "ihanet", "rezalet", "utanç", "ahlaksız", "saldırı", "düşman", "yalan", "kumpas",
+    "outrage", "shame", "disgrace", "betrayal", "attack", "lies", "malicious",
+)
+
+
+def cmd_tr_crisis_playbook(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / TR_SHIELD_LEDGER
+    ledger = load_json(path, {})
+    draft = (args.draft_reply or "").strip()
+    folded = _fold(draft)
+    blockers: List[str] = []
+    warnings: List[str] = []
+
+    if draft and _DEFENSIVE_CRISIS_RE.search(folded):
+        blockers.append("PATISWISS_DEFENSIVE_ESCALATION: Draft reply contains legal threats, customer blame, or corporate flexing — triggers status threat & zero-cost moral pile-on (Crockett, 2017; Patiswiss Apr 2024 precedent).")
+    moral_hits = [w for w in _MORAL_FUEL_WORDS if _fold(w) in folded]
+    if moral_hits:
+        blockers.append(f"MORAL_CONTAGION_FUEL: Draft contains moral-emotional word(s) ({', '.join(moral_hits)}) — each adds ~+20% viral diffusion (Brady et al., 2017 PNAS).")
+    if draft and not args.acknowledges_emotion:
+        warnings.append("MISSING_AFFECT_LABELING: Open with plain, non-defensive acknowledgment of the customer's frustration to activate rVLPFC amygdala down-regulation (Lieberman et al., 2007 Psych. Science).")
+    if not args.concrete_remediation:
+        blockers.append("MISSING_CONCRETE_REMEDIATION: Specify exact operational fix (batch audit, refund/recall, direct contact) to starve the bystander outrage loop.")
+
+    sev = args.severity
+    action_mode = (
+        "IMMEDIATE_PUBLIC_AFFECT_LABEL_AND_FIX" if sev in {"S3", "S4"}
+        else ("DIRECT_1TO1_FAST_RESOLUTION" if sev == "S2" else "MONITOR_NO_AMPLIFICATION")
+    )
+    out = Path(args.output) if args.output else (state_dir / "CRISIS_PLAYBOOK.md")
+    lines = [
+        f"# Active Crisis De-Escalation Playbook — {args.brand.strip()} (`{sev}`)",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Trigger Incident:** {args.incident.strip()}",
+        f"- **Recommended Posture:** `{action_mode}` (intervene before reinforcement learning tips into network norm learning — Brady et al., 2021)",
+        f"- **Draft Safety Gate:** `{'SAFE_TO_PUBLISH' if not blockers else 'HALT_REWRITE_DRAFT'}`",
+        "",
+        "## 3-Channel First-Response Architecture (Neurologically Grounded)",
+        "1. **Social Media (X / Instagram / LinkedIn):** Zero legal threats, zero moral-emotional adjectives; open with plain **Affect Labeling** + exact operational fix + single dedicated resolution channel.",
+        "2. **Press / Trade & Regulator Readiness:** Short factual timeline, verifiable QA/batch audit proof, and spokesperson single-voice discipline.",
+        "3. **Internal Team / Retail & Dealer Network:** Proactive briefing so store staff and retail partners (Migros/CarrefourSA/dealers) receive clear refund/exchange instructions before escalation.",
+        f"- **Committed Remediation:** {args.concrete_remediation or 'MISSING — REQUIRED'}",
+    ]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    rec = {
+        "brand": args.brand.strip(), "severity": sev, "action_mode": action_mode,
+        "moral_fuel_hits": moral_hits, "blockers": blockers, "warnings": warnings,
+        "gate": "SAFE_TO_PUBLISH" if not blockers else "HALT_REWRITE_DRAFT",
+        "report": str(out),
+    }
+    ledger["crisis_playbook"] = rec
+    save_json(path, ledger)
+    return {"status": "FAIL" if blockers else ("WARN" if warnings else "PASS"), "crisis_playbook": rec}
 
 
 # ----------------------------------------------- as-agency-pricing-architect
@@ -12681,6 +12959,57 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("geo-playbook", help="Render GEO_SHARE_OF_MODEL.md C-suite retainer strategy")
     p.add_argument("--output")
     p.set_defaults(func=cmd_geo_playbook)
+
+    # ---- v5.7 Advertising Neuroscience, Local Brand Brain, Revision Triage & Crisis Desk
+    p = sub.add_parser("brand-init", help="Create a persistent Local Brand Brain (voice, locked DBAs, banned clichés, verbatims, RÖK notes)")
+    p.add_argument("--brand", required=True)
+    p.add_argument("--category", required=True)
+    p.add_argument("--voice-tone", required=True, dest="voice_tone")
+    p.add_argument("--dba", action="append")
+    p.add_argument("--ban-cliche", action="append", dest="ban_cliche")
+    p.add_argument("--verbatim", action="append")
+    p.add_argument("--rok-note", action="append", dest="rok_note")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_brand_init)
+
+    p = sub.add_parser("brand-load", help="Load a saved Local Brand Brain profile or list all stored Karbonat client brains")
+    p.add_argument("--brand")
+    p.add_argument("--list", action="store_true")
+    p.set_defaults(func=cmd_brand_load)
+
+    p = sub.add_parser("brand-log-win", help="Log a campaign win/loss lesson into a client's Local Brand Brain")
+    p.add_argument("--brand", required=True)
+    p.add_argument("--campaign", required=True)
+    p.add_argument("--outcome", required=True, choices=("WIN", "LOSS", "MIXED"))
+    p.add_argument("--lesson", required=True)
+    p.add_argument("--metric")
+    p.set_defaults(func=cmd_brand_log_win)
+
+    p = sub.add_parser("brief-feedback-triage", help="Neuro-informed client revision triage: Valid Fix vs Cognitive-Bias Pushback vs Scope Creep -> FEEDBACK_TRIAGE.md")
+    p.add_argument("--client", required=True)
+    p.add_argument("--feedback", action="append", required=True)
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_brief_feedback_triage)
+
+    p = sub.add_parser("eff-neuro-audit", help="Peer-reviewed neuro-advertising audit (2.5s/1.5s active attention, FC5 Conceptual Closure, Dual Coding & anti-pseudoscience gate)")
+    p.add_argument("--concept", required=True)
+    p.add_argument("--active-attention-sec", type=float, required=True, dest="active_attention_sec")
+    p.add_argument("--strong-dba-early", action="store_true", dest="strong_dba_early")
+    p.add_argument("--branding-timing", dest="branding_timing", choices=("peak-integrated", "early-continuous", "post-resolution-endcard"), default="peak-integrated")
+    p.add_argument("--visual-clutter", dest="visual_clutter", choices=("LOW", "MED", "HIGH"), default="LOW")
+    p.add_argument("--sonic-cue-present", action="store_true", dest="sonic_cue_present")
+    p.add_argument("--pitch-claims", dest="pitch_claims")
+    p.set_defaults(func=cmd_eff_neuro_audit)
+
+    p = sub.add_parser("tr-crisis-playbook", help="Active social-media crisis de-escalation desk (Brady +20% moral-contagion filter, Affect Labeling & 3-channel response -> CRISIS_PLAYBOOK.md)")
+    p.add_argument("--brand", required=True)
+    p.add_argument("--incident", required=True)
+    p.add_argument("--severity", choices=("S1", "S2", "S3", "S4"), default="S3")
+    p.add_argument("--draft-reply", dest="draft_reply")
+    p.add_argument("--acknowledges-emotion", action="store_true", dest="acknowledges_emotion")
+    p.add_argument("--concrete-remediation", dest="concrete_remediation")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_tr_crisis_playbook)
 
     p = sub.add_parser("prompt-fix",
                        help="Understand a raw prompt: normalize it, classify the intent, "

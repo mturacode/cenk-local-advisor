@@ -52,6 +52,9 @@ Great agencies never take a client brief literally. Built around Karbonat's comm
 4. **Run the mechanical creative-readiness gate (`brief-check`).**
    `READY_FOR_CREATIVE` (`PASS`) renders `CREATIVE_BRIEF.md` and hands off to `as-creative-director-review`. Missing KPI, tension, scope, or out-of-scope returns `NEEDS_CLIENT_PUSHBACK` (`FAIL`, exit 2).
 
+5. **Triage messy client revision feedback (`brief-feedback-triage`).**
+   Run `$WB brief-feedback-triage --client "..." --feedback "..."` to split chaotic client notes into Valid Strategic Fixes, Peer-Reviewed Neuro/Cognitive-Bias Pushbacks (Wear-Out Illusion, IKEA Effect, Conceptual Closure, Curse of Knowledge), or Scope Creep Addenda (`FEEDBACK_TRIAGE.md`).
+
 ## Stop rules
 
 - Never brief Creative on `NEEDS_CLIENT_PUSHBACK` — push back on the client first.

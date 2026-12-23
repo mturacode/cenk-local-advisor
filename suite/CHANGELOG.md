@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.7.0 — Advertising Neuroscience, Local Brand Brain, Revision Triage, Active Crisis Desk & Turkish Gift Guide (2026-12-23)
+
+> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*
+
+Fuses peer-reviewed consumer neuroscience (`Venkatraman et al. JMR 2015`, `Silberstein et al. Frontiers 2020`, `Nelson-Field`, `Montoya et al. 2017`, `Norton et al. 2012`, `Brady et al. PNAS 2017`, `Crockett NHB 2017`, `Lieberman et al. 2007`, `Poldrack 2011`, `Cesario et al. 2020`) directly into Karbonat's daily agency workflows (**39 skills, 161 subcommands, 20 playbooks**, keeping context budget clean at `7,737 / 8,000`):
+
+- **Persistent Local Brand Brain** (`brand-init`, `brand-load`, `brand-log-win` in `as-brand-strategy-architect`): Hebbian associative client memory preserving voice, locked DBAs, banned clichés, real ESOMAR verbatims, RÖK notes & campaign win/loss lessons across sessions.
+- **Consumer Neuroscience & Anti-Pseudoscience Gate** (`eff-neuro-audit` in `as-cfo-effectiveness-lab`): enforces `2.5s` / `1.5s` DBA active-attention thresholds, catches `FC5` **Conceptual Closure** post-resolution end-card traps ($r=0.52$), checks Dual Coding sonic cues & visual clutter, and mechanically blocks discredited *"reptilian brain" / "buy button"* pseudoscience.
+- **Neuro-Informed Client Feedback & Revision Triage** (`brief-feedback-triage` in `as-brief-deconstructor`): splits messy client mails into Valid Strategic Fix, Cognitive-Bias Pushback (Wear-Out Illusion, IKEA Effect, Conceptual Closure, Curse of Knowledge), or Scope Creep Addendum (`FEEDBACK_TRIAGE.md`).
+- **Active Crisis De-Escalation Desk** (`tr-crisis-playbook` in `as-turkey-risk-shield`): catches Patiswiss-style defensive replies and Brady `+20%/word` moral-emotional contagion fuel, enforces Lieberman **Affect Labeling** + 3-channel first response (`CRISIS_PLAYBOOK.md`).
+- **Cenk's Turkish Gift Experience:** [CENK_BASLANGIC_REHBERI.md](../CENK_BASLANGIC_REHBERI.md) (10 copy-paste Monday-morning Karbonat prompts) + interactive standalone [docs/CENK_GIFT_CARD.html](../docs/CENK_GIFT_CARD.html) + peer-reviewed neuroscience memo ([docs/RESEARCH_NEURO_ADVERTISING_V57.md](../docs/RESEARCH_NEURO_ADVERTISING_V57.md)).
+
 ## 5.6.0 — Global Agency Leapfrog: Divergence, Debiased Comparison, A+B→C Synthesis & GEO Share-of-Model™ (2026-12-23)
 
 > *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*
