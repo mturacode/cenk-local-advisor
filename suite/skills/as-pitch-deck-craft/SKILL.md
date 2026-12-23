@@ -1,6 +1,6 @@
 ---
 name: as-pitch-deck-craft
-description: Use for pitch deck, slide deck, presentation, pptx, credentials deck, client proposal, visual QA, sunum hazırla, konkür sunumu, slayt, teklif dokümanı. Claude Desktop deck & client-doc blueprint with wall-of-text guard, placeholder scan and ruthless visual QA loop; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+description: Use for pitch deck, slide deck, pptx, credentials deck, client proposal, visual QA, sunum hazırla, konkür sunumu, slayt. Claude Desktop deck blueprint with anti-AI-slop design rules, wall-of-text guard & visual QA; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 license: Apache-2.0
 compatibility: claude-desktop, cowork, claude-code, codex, zcode, cursor, opencode
 metadata:
@@ -65,5 +65,6 @@ An Agency President & Creative Director wins or loses in the deck room. Built sp
 ## References
 
 - `references/deck-visual-qa.md` — Pitch narrative arc, image aspect-ratio math, typography/spacing discipline, and `.pptx`/`.docx`/`.pdf` QA checklist.
+- `references/brand-creative-decks.md` — Anti-AI-slop brand & creative pitch deck direction (no default cards, asymmetric grids, Klein Blue Swiss editorial system).
 - `templates/deck-qa.md` — Deck blueprint & QA report skeleton matching `DECK_QA.md`.
 - `examples/pitch-deck-qa.md` — Real CLI run catching and fixing a visual overlap before `READY_FOR_CLIENT`.

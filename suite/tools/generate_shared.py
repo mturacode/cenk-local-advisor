@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS_DIR = ROOT / "skills"
-VERSION = "5.2.0"
+VERSION = "5.3.0"
 
 
 def write_file(path: Path, content: str) -> None:
@@ -53,7 +53,7 @@ def generate_shared_files() -> None:
                 "name": "cenk-local-advisor",
                 "displayName": "Cenk Local Advisor (Karbonat Edition)",
                 "version": VERSION,
-                "description": "27 portable advisory & creative skills for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat President & Creative Director Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                "description": "29 portable advisory, strategy & visual design skills for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat President & Creative Director Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
                 "author": {"name": "Turac (mturacode)"},
                 "license": "Apache-2.0",
             },
@@ -69,7 +69,7 @@ def generate_shared_files() -> None:
             {
                 "name": "cenk-local-advisor",
                 "version": VERSION,
-                "description": "27 portable advisory & creative skills for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat President & Creative Director Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                "description": "29 portable advisory, strategy & visual design skills for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat President & Creative Director Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
                 "skills": "./skills/",
             },
             indent=2,
@@ -941,7 +941,9 @@ SKILL_INTERFACES = {
     "as-creative-director-review": ("Creative Director Review", "Karbonat CD gate: 6-axis creative scoring, Full-Shoot vs Hybrid AI-CGI vs Full-AI production matrix and RÖK pre-flight — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
     "as-agency-president": ("Agency President Desk", "Karbonat President desk: Pitch Go/No-Go ROI gate, retainer burn audit and Marka Takimi protection — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
     "as-ai-visual-director": ("AI Visual Director", "Claude Desktop vendor-neutral AI visual/video direction: code-vs-gen routing, reference-first real people, canonical anchors & pixel QA — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
-    "as-pitch-deck-craft": ("Pitch Deck Craft", "Claude Desktop pitch deck & client-doc craft: assertion slides, wall-of-text guard, placeholder scan & ruthless Visual QA loop — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
+    "as-pitch-deck-craft": ("Pitch Deck Craft", "Claude Desktop pitch deck & client-doc craft: assertion slides, brand-creative anti-AI-slop rules, wall-of-text guard & ruthless Visual QA loop — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
+    "as-design-asset-studio": ("Design Asset Studio", "Claude Desktop HTML/CSS/SVG social visuals, posters, 21x21 infographics & 11 curated palettes — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
+    "as-editorial-showcase": ("Editorial Showcase", "Claude Desktop magazine-quality editorial case studies, brand books & self-contained campaign microsite HTML prototypes — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
 }
 
 FRONTMATTER_DESC_RE = re.compile(r"^description:\s*(.+)$", re.M)

@@ -1,6 +1,6 @@
 ---
 name: as-creative-director-review
-description: Use for creative director review, campaign scoring, logo swap test, hybrid AI production, full AI commercial, RÖK check, kreatif direktör, kampanya değerlendir, reklam filmi, rök kontrol. Scores creative routes, gates Shoot/Hybrid-AI/Full-AI tier & RÖK compliance; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+description: Use for creative director review, campaign scoring, logo swap test, hybrid AI/full AI commercial, RÖK check, kreatif direktör, kampanya değerlendir, reklam filmi. Scores creative routes, Shoot/Hybrid-AI/Full-AI tier & RÖK gate; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

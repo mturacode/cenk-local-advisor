@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.3.0 — Visual Design Studio & Editorial Showcase Upgrade (2026-12-23)
+
+> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*
+
+Integrates curated visual-design, infographic, theme-palette, magazine-editorial, microsite-scaffold, and anti-AI-slop pitch-deck patterns into the Claude Desktop / Cowork creative agency suite (**29 skills, 116 subcommands, 12 playbooks**):
+
+- **`as-design-asset-studio`** (`asset-theme`, `asset-plan`, `asset-check`): 11 curated theme palettes (10 Theme Factory hex/font systems + `klein-swiss-editorial` CSS `:root` tokens), **21×21 Infographic Layout × Visual Style Matrix**, exact pixel canvas presets (`1080x1350`, `1080x1920`, `1200x675`, A3 poster), and HTML/SVG asset pre-flight checks (`ASSET_BRIEF.md`).
+- **`as-editorial-showcase`** (`editorial-scaffold`, `editorial-check`): zero-dependency single-file HTML `magazine-spread` (Photo Magazine aesthetic for agency case studies & annual reports) and 5-section `campaign-microsite` prototypes ready for Claude Desktop Artifacts, verified by responsive/inline-CSS/placeholder QA.
+- **`as-pitch-deck-craft` upgrade**: adds `references/brand-creative-decks.md` with anti-AI-slop creative agency pitch rules and the Klein Blue Swiss Editorial design system.
+
 ## 5.2.0 — Claude Desktop Creative Craft Upgrade (2026-12-23)
 
 > *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*

@@ -1,6 +1,6 @@
 ---
 name: as-ai-visual-director
-description: Use for AI visual direction, image prompt, video prompt, storyboard, character consistency, turnaround sheet, pinned frames, AI görsel, storyboard hazırla, karakter tutarlılığı. Vendor-neutral AI visual/video direction for Claude Desktop: code-vs-gen routing, reference-first real people, canonical anchors & pixel QA; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+description: Use for AI visual direction, image/video prompt, storyboard, character consistency, turnaround sheet, pinned frames, AI görsel, storyboard hazırla. Vendor-neutral AI visual/video direction for Claude Desktop: code-vs-gen routing, anchors & pixel QA; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 license: Apache-2.0
 compatibility: claude-desktop, cowork, claude-code, codex, zcode, cursor, opencode
 metadata:

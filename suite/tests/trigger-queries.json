@@ -325,6 +325,28 @@
     "Deconstruct the client brief into consumer tension",
     "Compare five CRM vendors in a markdown table"
    ]
+  },
+  "as-design-asset-studio": {
+   "should_trigger": [
+    "Design a 1080x1350 Instagram carousel and poster with the Klein Swiss Editorial theme palette",
+    "Bu strateji icin 21x21 infografik matrisinden bento-grid ve craft-handmade stiliyle sosyal medya gorseli planla",
+    "Pick a curated color palette and typography tokens for our campaign visual asset kit"
+   ],
+   "near_miss": [
+    "Build a 15-slide keynote pitch deck with Visual QA",
+    "Review my Python backend pull request for security bugs"
+   ]
+  },
+  "as-editorial-showcase": {
+   "should_trigger": [
+    "Build a self-contained photo magazine spread HTML case study for our award-winning Karbonat campaign",
+    "Bu lansman icin tek dosyalik kampanya mikrositesi HTML prototipi ve marka kitabi duzeni olustur",
+    "Scaffold a responsive single-file campaign landing page microsite for Claude Desktop Artifacts"
+   ],
+   "near_miss": [
+    "Check RÖK legal compliance on this TV commercial script",
+    "Analyze monthly revenue rows inside sales.csv"
+   ]
   }
  }
 }

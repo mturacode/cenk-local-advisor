@@ -62,7 +62,7 @@ class WorkbenchTestCase(unittest.TestCase):
 
 class TestVersionAndContract(WorkbenchTestCase):
     def test_version_is_current(self):
-        self.assertEqual(workbench.VERSION, "5.2.0")
+        self.assertEqual(workbench.VERSION, "5.3.0")
 
     def test_v21_subcommands_still_exist(self):
         """Every v2.1 subcommand must keep working with the same name (backward compatibility)."""
@@ -1585,7 +1585,7 @@ class TestLoadSkills(WorkbenchTestCase):
     def test_list_dumps_every_route_with_triggers(self):
         data = self.ok("load-skills", "--list")
         routes = data["routes"]
-        self.assertEqual(len(routes), 27)
+        self.assertEqual(len(routes), 29)
         by_skill = {r["skill"]: r for r in routes}
         self.assertTrue(by_skill["as-local-advisor"]["fallback"])
         self.assertFalse(by_skill["as-deep-research"]["fallback"])
@@ -2457,6 +2457,85 @@ class TestKarbonatEdition(WorkbenchTestCase):
         dok = self.ok("deck-check")
         self.assertEqual(dok["gate"], "READY_FOR_CLIENT")
         self.assertEqual(dok["status"], "PASS")
+
+    def test_design_asset_studio_and_editorial_showcase(self):
+        # 11 curated theme palettes + CSS :root tokens
+        themes = self.ok("asset-theme", "--list")
+        self.assertEqual(len(themes["themes"]), 11)
+        klein = self.ok("asset-theme", "--theme", "klein-swiss-editorial")
+        self.assertIn("--bg:", klein["css_variables"])
+        self.assertIn("#0038b8", klein["css_variables"])
+
+        # Asset plan with 21x21 infographic matrix & exact canvas
+        plan = self.ok(
+            "asset-plan",
+            "--title", "Karbonat 2027 Marka Mimarisi",
+            "--asset-type", "infographic",
+            "--format", "instagram-4x5",
+            "--theme", "klein-swiss-editorial",
+            "--layout", "bento-grid",
+            "--style", "bold-graphic",
+        )
+        self.assertEqual(plan["asset"]["dimensions_px"]["width"], 1080)
+        self.assertEqual(plan["asset"]["dimensions_px"]["height"], 1350)
+        self.assertEqual(plan["asset"]["layout"], "bento-grid")
+        self.assertEqual(plan["asset"]["style"], "bold-graphic")
+
+        # asset-check PASS on clean inline HTML asset, FAIL on placeholder
+        clean_asset = Path(self.tmp.name) / "poster.html"
+        clean_asset.write_text(
+            "<!doctype html><html><head><style>body{margin:0;background:#F4F5F7;}</style></head>"
+            "<body><svg viewBox='0 0 1080 1350'><rect width='1080' height='1350'/></svg></body></html>",
+            encoding="utf-8",
+        )
+        self.assertEqual(self.ok("asset-check", "--file", str(clean_asset))["status"], "PASS")
+        bad_asset = Path(self.tmp.name) / "bad_poster.html"
+        bad_asset.write_text("<html><body><h1>Lorem ipsum TBD</h1></body></html>", encoding="utf-8")
+        afail, code = run_wb(self.state, "asset-check", "--file", str(bad_asset))
+        self.assertEqual(code, 2)
+        self.assertEqual(afail["status"], "FAIL")
+
+        # Editorial showcase: magazine-spread + campaign-microsite + editorial-check
+        mag_out = Path(self.tmp.name) / "karbonat_magazine.html"
+        mag = self.ok(
+            "editorial-scaffold",
+            "--mode", "magazine-spread",
+            "--brand", "Karbonat",
+            "--title", "Markanizi Kopurtuyoruz — 2027 Vaka Kitabi",
+            "--tagline", "Strateji, hibrit AI-CGI produksiyon ve marka takimi disiplini",
+            "--theme", "klein-swiss-editorial",
+            "--output", str(mag_out),
+        )
+        self.assertEqual(mag["status"], "OK")
+        self.assertIn("from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                      mag_out.read_text(encoding="utf-8"))
+        self.assertEqual(self.ok("editorial-check", "--file", str(mag_out))["status"], "PASS")
+
+        site_out = Path(self.tmp.name) / "campaign_microsite.html"
+        site = self.ok(
+            "editorial-scaffold",
+            "--mode", "campaign-microsite",
+            "--brand", "Karbonat Launch",
+            "--title", "Yeni Nesil Lansman Mikrositesi",
+            "--tagline", "Tek dosyada canli onizleme ve sifir bagimlilikli prototip",
+            "--cta", "Kampanya Briefini Incele",
+            "--theme", "sunset-boulevard",
+            "--output", str(site_out),
+        )
+        self.assertEqual(site["status"], "OK")
+        self.assertEqual(self.ok("editorial-check", "--file", str(site_out))["status"], "PASS")
+
+        bad_site = Path(self.tmp.name) / "bad_site.html"
+        bad_site.write_text("<html><body><p>TODO placeholder copy</p></body></html>", encoding="utf-8")
+        efail, code = run_wb(self.state, "editorial-check", "--file", str(bad_site))
+        self.assertEqual(code, 2)
+        self.assertEqual(efail["status"], "FAIL")
+
+        # Skill routing checks for both new skills
+        r1 = self.ok("load-skills", "--prompt", "Instagram 4x5 infografik ve tema paleti hazirla")
+        self.assertIn("as-design-asset-studio", [x["brief"]["skill"] for x in r1["routed"]])
+        r2 = self.ok("load-skills", "--prompt", "Bu kampanya icin photo magazine vaka kitabi ve mikrosite HTML prototipi yap")
+        self.assertIn("as-editorial-showcase", [x["brief"]["skill"] for x in r2["routed"]])
 
 
 if __name__ == "__main__":

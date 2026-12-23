@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Cenk Local Advisor — Karbonat President & Creative Director Edition (v5.2.0).
+Cenk Local Advisor — Karbonat President & Creative Director Edition (v5.3.0).
 from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 
 A deterministic, zero-dependency Python 3 CLI runtime built on local-advisor-suite v5.0,
@@ -10,7 +10,9 @@ and optimized for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and 
   - as-creative-director-review (cd-*): 6-axis creative scoring, Full-Shoot vs Hybrid AI-CGI vs Full-AI production matrix, RÖK pre-flight
   - as-agency-president (agency-*): Pitch Go/No-Go ROI gate, retainer burn & scope-creep audit, Marka Takımı protection
   - as-ai-visual-director (vis-*): vendor-neutral AI visual/video direction — code vs generation, reference-first real people, canonical anchors, video shot staging & accuracy QA loop
-  - as-pitch-deck-craft (deck-*): Claude Desktop pitch deck & client doc blueprint, wall-of-text guard, placeholder scan & visual QA verification loop
+  - as-pitch-deck-craft (deck-*): Claude Desktop pitch deck & client doc blueprint, brand-creative anti-AI-slop rules, wall-of-text guard, placeholder scan & visual QA loop
+  - as-design-asset-studio (asset-*): HTML/CSS/SVG social visuals, posters, 21x21 infographics & 10 curated Theme Factory palettes for Claude Desktop Artifacts
+  - as-editorial-showcase (editorial-*): magazine-quality landscape editorial reports & self-contained campaign microsite HTML prototypes
   - + agency & pitch panel presets, campaign & agency-pitch devil-advocate archetypes, and 4 Karbonat playbooks.
 
 Original Local Advisor & Deep Research Workbench foundation:
@@ -186,7 +188,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
-VERSION = "5.2.0"
+VERSION = "5.3.0"
 DEFAULT_STATE_DIR = ".local-workbench"
 MAX_FILE_BYTES = 512 * 1024  # 512 KB cap for scoped local file reads
 MAX_SCAN_FILES = 200
@@ -7417,6 +7419,272 @@ def cmd_deck_check(args: argparse.Namespace) -> Dict[str, Any]:
     }
 
 
+# --------------------------------------------- as-design-asset-studio
+# Adapted from skillfam/skills-design-visual (design-asset-studio +
+# baoyu-infographic 21x21 taxonomy + theme-factory 10 curated palettes)
+# for pixel-precise HTML/CSS/SVG creative assets in Claude Desktop Artifacts.
+
+ASSET_LEDGER_NAME = "asset_ledger.json"
+ASSET_TYPES = ("social-carousel", "social-post", "poster", "infographic", "banner", "packshot-card")
+ASSET_FORMATS = {
+    "instagram-4x5": (1080, 1350),
+    "story-9x16": (1080, 1920),
+    "linkedin-16x9": (1920, 1080),
+    "square-1x1": (1080, 1080),
+    "poster-a3": (1754, 2480),
+    "infographic-tall": (1200, 2400),
+}
+INFOGRAPHIC_LAYOUTS = (
+    "bento-grid", "binary-comparison", "bridge", "circular-flow", "comic-strip",
+    "comparison-matrix", "dashboard", "dense-modules", "funnel", "hierarchical-layers",
+    "hub-spoke", "iceberg", "isometric-map", "jigsaw", "linear-progression",
+    "periodic-table", "story-mountain", "structural-breakdown", "tree-branching",
+    "venn-diagram", "winding-roadmap",
+)
+INFOGRAPHIC_STYLES = (
+    "aged-academia", "bold-graphic", "chalkboard", "claymation", "corporate-memphis",
+    "craft-handmade", "cyberpunk-neon", "hand-drawn-edu", "ikea-manual", "kawaii",
+    "knolling", "lego-brick", "morandi-journal", "origami", "pixel-art",
+    "pop-laboratory", "retro-pop-grid", "storybook-watercolor", "subway-map",
+    "technical-schematic", "ui-wireframe",
+)
+CURATED_THEMES: Dict[str, Dict[str, Any]] = {
+    "arctic-frost": {"bg": "#fafafa", "surface": "#d4e4f7", "accent": "#4a6fa5", "muted": "#c0c0c0", "text": "#1b263b", "heading_font": "DejaVu Sans, Inter, sans-serif", "body_font": "DejaVu Sans, Inter, sans-serif", "best_for": "clean tech, pharma, precision"},
+    "botanical-garden": {"bg": "#f5f3ed", "surface": "#ebe6da", "accent": "#4a7c59", "muted": "#b7472a", "text": "#1f2d23", "heading_font": "Georgia, DejaVu Serif, serif", "body_font": "DejaVu Sans, sans-serif", "best_for": "food, FMCG natural, organic brands"},
+    "desert-rose": {"bg": "#e8d5c4", "surface": "#f4ebe2", "accent": "#5d2e46", "muted": "#b87d6d", "text": "#2c1722", "heading_font": "FreeSans, Helvetica Neue, sans-serif", "body_font": "FreeSans, Helvetica Neue, sans-serif", "best_for": "fashion, beauty, boutique retail"},
+    "forest-canopy": {"bg": "#faf9f6", "surface": "#e9ece2", "accent": "#2d4a2b", "muted": "#7d8471", "text": "#182717", "heading_font": "Georgia, FreeSerif, serif", "body_font": "FreeSans, sans-serif", "best_for": "sustainability, outdoor, wellness"},
+    "golden-hour": {"bg": "#f6efe4", "surface": "#d4b896", "accent": "#f4a900", "muted": "#c1666b", "text": "#4a403a", "heading_font": "FreeSans, Helvetica Neue, sans-serif", "body_font": "FreeSans, sans-serif", "best_for": "hospitality, food, warm seasonal campaigns"},
+    "midnight-galaxy": {"bg": "#2b1e3e", "surface": "#392952", "accent": "#a490c2", "muted": "#4a4e8f", "text": "#e6e6fa", "heading_font": "FreeSans, Inter, sans-serif", "body_font": "FreeSans, Inter, sans-serif", "best_for": "entertainment, luxury, creative agencies"},
+    "modern-minimalist": {"bg": "#ffffff", "surface": "#f3f4f6", "accent": "#36454f", "muted": "#708090", "text": "#1a202c", "heading_font": "DejaVu Sans, Inter, sans-serif", "body_font": "DejaVu Sans, Inter, sans-serif", "best_for": "architecture, modern B2B, portfolios"},
+    "ocean-depths": {"bg": "#1a2332", "surface": "#243145", "accent": "#2d8b8b", "muted": "#a8dadc", "text": "#f1faee", "heading_font": "DejaVu Sans, Inter, sans-serif", "body_font": "DejaVu Sans, Inter, sans-serif", "best_for": "corporate, finance, executive trust"},
+    "sunset-boulevard": {"bg": "#fff7ec", "surface": "#fde8cf", "accent": "#e76f51", "muted": "#f4a261", "text": "#264653", "heading_font": "Helvetica Neue, Inter, sans-serif", "body_font": "Helvetica Neue, Inter, sans-serif", "best_for": "energetic consumer, social, summer campaigns"},
+    "tech-innovation": {"bg": "#0f172a", "surface": "#1e293b", "accent": "#38bdf8", "muted": "#64748b", "text": "#f8fafc", "heading_font": "Inter, DejaVu Sans, sans-serif", "body_font": "Inter, DejaVu Sans, sans-serif", "best_for": "AI, SaaS, electronics, digital launches"},
+    "klein-swiss-editorial": {"bg": "#f7f5ef", "surface": "#edeae0", "accent": "#0038b8", "muted": "#d8d7d2", "text": "#101010", "heading_font": "Helvetica Neue, Inter, sans-serif", "body_font": "Helvetica Neue, Inter, sans-serif", "best_for": "Karbonat high-craft Swiss poster & creative pitch decks (anti-AI-slop)"},
+}
+
+
+def cmd_asset_theme(args: argparse.Namespace) -> Dict[str, Any]:
+    if args.list:
+        return {
+            "status": "OK",
+            "themes": [
+                {"name": k, "bg": v["bg"], "accent": v["accent"], "text": v["text"], "best_for": v["best_for"]}
+                for k, v in sorted(CURATED_THEMES.items())
+            ],
+        }
+    name = (args.theme or "klein-swiss-editorial").strip()
+    if name not in CURATED_THEMES:
+        raise WorkbenchError("UNKNOWN_THEME", f"Unknown theme '{name}'.", {"known": sorted(CURATED_THEMES)})
+    t = CURATED_THEMES[name]
+    css_vars = (
+        f":root {{\n"
+        f"  --bg: {t['bg']};\n"
+        f"  --surface: {t['surface']};\n"
+        f"  --accent: {t['accent']};\n"
+        f"  --muted: {t['muted']};\n"
+        f"  --text: {t['text']};\n"
+        f"  --font-heading: {t['heading_font']};\n"
+        f"  --font-body: {t['body_font']};\n"
+        f"}}\n"
+    )
+    return {"status": "OK", "theme": name, "tokens": t, "css_variables": css_vars}
+
+
+def cmd_asset_plan(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    path = state_dir / ASSET_LEDGER_NAME
+    ledger = load_json(path, {"assets": []})
+    w, h = ASSET_FORMATS[args.format]
+    theme_name = args.theme or "klein-swiss-editorial"
+    if theme_name not in CURATED_THEMES:
+        raise WorkbenchError("UNKNOWN_THEME", f"Unknown theme '{theme_name}'.", {"known": sorted(CURATED_THEMES)})
+    aid = f"AS{len(ledger['assets']) + 1}"
+    rec = {
+        "id": aid,
+        "title": args.title.strip(),
+        "asset_type": args.asset_type,
+        "format": args.format,
+        "dimensions_px": {"width": w, "height": h},
+        "theme": theme_name,
+        "palette": CURATED_THEMES[theme_name],
+        "layout": args.layout,
+        "style": args.style,
+        "authoring_surface": "HTML/CSS or SVG (exact pixel canvas; renderable directly in Claude Desktop Artifacts)",
+        "created_at": utc_now_iso(),
+    }
+    ledger["assets"].append(rec)
+    save_json(path, ledger)
+    return {
+        "status": "OK",
+        "asset": rec,
+        "next": f"Author self-contained HTML/CSS or SVG at {w}x{h}px using theme tokens, then run asset-check --file <output.html|svg>.",
+    }
+
+
+def cmd_asset_check(args: argparse.Namespace) -> Dict[str, Any]:
+    fp = Path(args.file)
+    if not fp.is_file():
+        raise WorkbenchError("FILE_NOT_FOUND", f"Asset file not found: {fp}")
+    text = fp.read_text(encoding="utf-8", errors="replace")
+    issues: List[str] = []
+    warnings: List[str] = []
+    if _DECK_PLACEHOLDER_RE.search(text):
+        issues.append("LEFTOVER_PLACEHOLDER: remove placeholder text (lorem ipsum, TBD, TODO, xxxx, {{...}}).")
+    if re.search(r"https?://(?:cdn\.|unpkg\.com|fonts\.googleapis\.com)", text, re.I):
+        warnings.append("EXTERNAL_CDN_DEPENDENCY: external CDN links may fail offline or inside sandboxed Claude Desktop previews — prefer self-contained inline styles/SVG.")
+    if fp.suffix.lower() in {".html", ".htm"} and "<style" not in text.lower():
+        warnings.append("MISSING_INLINE_STYLE: HTML visual asset should inline CSS for single-file portability.")
+    if fp.suffix.lower() == ".svg" and "viewBox" not in text:
+        issues.append("SVG_MISSING_VIEWBOX: add an explicit viewBox attribute so scaling preserves aspect ratio.")
+    status = "FAIL" if issues else ("WARN" if warnings else "PASS")
+    return {
+        "status": status,
+        "file": str(fp),
+        "bytes": len(text.encode("utf-8")),
+        "issues": issues,
+        "warnings": warnings,
+    }
+
+
+# ----------------------------------------------- as-editorial-showcase
+# Adapted from skillfam/skills-design-visual (photo-magazine +
+# landing-page-scaffold + design-system-builder) for Karbonat editorial case
+# studies, brand books & self-contained campaign microsites in Claude Desktop.
+
+EDITORIAL_MODES = ("magazine-spread", "campaign-microsite")
+
+
+def cmd_editorial_scaffold(args: argparse.Namespace) -> Dict[str, Any]:
+    """Generate a complete, zero-dependency, self-contained single-file HTML
+    editorial magazine spread or 5-section campaign microsite ready for Claude Desktop Artifacts."""
+    theme_name = args.theme or "klein-swiss-editorial"
+    if theme_name not in CURATED_THEMES:
+        raise WorkbenchError("UNKNOWN_THEME", f"Unknown theme '{theme_name}'.", {"known": sorted(CURATED_THEMES)})
+    t = CURATED_THEMES[theme_name]
+    out = Path(args.output)
+    if out.exists() and not args.force:
+        raise WorkbenchError("FILE_EXISTS", f"{out} already exists (pass --force to overwrite).")
+    title = args.title.strip()
+    brand = args.brand.strip()
+    tagline = args.tagline.strip()
+    cta = (args.cta or "Explore the Campaign").strip()
+    if args.mode == "magazine-spread":
+        body_sections = f"""
+  <main class="spread">
+    <header class="hero-spread">
+      <div class="kicker">{brand} · Editorial Showcase</div>
+      <h1>{title}</h1>
+      <p class="lead">{tagline}</p>
+    </header>
+    <section class="metrics-band" aria-label="Headline impact">
+      <div class="metric"><span class="num">01</span><span class="lbl">Consumer Tension &amp; Insight</span></div>
+      <div class="metric"><span class="num">02</span><span class="lbl">Platform Idea Across Channels</span></div>
+      <div class="metric"><span class="num">03</span><span class="lbl">Craft &amp; Commercial Lift</span></div>
+    </section>
+    <section class="two-col">
+      <article>
+        <h2>Why does this shift the category?</h2>
+        <p>Open each editorial spread with a sharp strategic question, pair bold typographic hierarchy with generous whitespace, and anchor every big number to verifiable campaign evidence.</p>
+      </article>
+      <aside class="callout">
+        <h3>Marka Takımı Note</h3>
+        <p>Designed without generic rounded card clutter — strong grid lines, disciplined palette, and full-bleed photographic framing.</p>
+      </aside>
+    </section>
+  </main>"""
+    else:
+        body_sections = f"""
+  <main class="microsite">
+    <section class="hero">
+      <div class="kicker">{brand}</div>
+      <h1>{title}</h1>
+      <p class="lead">{tagline}</p>
+      <a class="cta-btn" href="#cta">{cta}</a>
+    </section>
+    <section class="proof" aria-label="Social proof">
+      <div><strong>Dedicated Marka Takımı</strong><span>Integrated strategy, creative &amp; digital</span></div>
+      <div><strong>3-Tier Production</strong><span>Full-Shoot · Hybrid AI-CGI · Zero-Set AI</span></div>
+      <div><strong>Commercial Clarity</strong><span>Built to move real brand KPIs</span></div>
+    </section>
+    <section class="features">
+      <div class="feat"><h2>01 / Insight</h2><p>Human consumer tension that passes the logo-swap test.</p></div>
+      <div class="feat"><h2>02 / Craft</h2><p>Unmistakable art direction across ATL, digital and social.</p></div>
+      <div class="feat"><h2>03 / Velocity</h2><p>AI as a creative accelerator — never a substitute for taste.</p></div>
+    </section>
+    <section class="cta-band" id="cta">
+      <h2>Ready to put this live?</h2>
+      <a class="cta-btn" href="#top">{cta}</a>
+    </section>
+  </main>"""
+
+    html_doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{brand} — {title}</title>
+  <style>
+    :root {{
+      --bg: {t['bg']}; --surface: {t['surface']}; --accent: {t['accent']};
+      --muted: {t['muted']}; --text: {t['text']};
+      --font-heading: {t['heading_font']}; --font-body: {t['body_font']};
+    }}
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    body {{ background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.55; padding: 4vw 6vw; }}
+    .kicker {{ text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.8rem; color: var(--accent); font-weight: 700; margin-bottom: 1rem; }}
+    h1 {{ font-family: var(--font-heading); font-size: clamp(2.4rem, 6vw, 5.2rem); line-height: 0.96; letter-spacing: -0.03em; max-width: 18ch; margin-bottom: 1.5rem; }}
+    h2 {{ font-family: var(--font-heading); font-size: 1.5rem; margin-bottom: 0.75rem; }}
+    .lead {{ font-size: 1.2rem; max-width: 56ch; opacity: 0.9; margin-bottom: 2rem; }}
+    .metrics-band, .proof, .features {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; border-top: 2px solid var(--text); border-bottom: 1px solid var(--muted); padding: 2rem 0; margin: 2.5rem 0; }}
+    .metric .num {{ display: block; font-size: 2.8rem; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 0.4rem; }}
+    .two-col {{ display: grid; grid-template-columns: 2fr 1fr; gap: 3rem; align-items: start; }}
+    .callout {{ border-left: 4px solid var(--accent); padding-left: 1.25rem; }}
+    .cta-btn {{ display: inline-block; background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 700; padding: 0.9rem 1.8rem; letter-spacing: 0.04em; }}
+    .cta-band {{ padding: 3rem 0 1rem; border-top: 3px solid var(--accent); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }}
+    footer {{ margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--muted); font-size: 0.85rem; opacity: 0.75; }}
+    @media (max-width: 768px) {{ .two-col {{ grid-template-columns: 1fr; }} }}
+  </style>
+</head>
+<body id="top">
+{body_sections}
+  <footer>from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!</footer>
+</body>
+</html>
+"""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html_doc, encoding="utf-8")
+    return {
+        "status": "OK",
+        "mode": args.mode,
+        "theme": theme_name,
+        "output": str(out),
+        "bytes": len(html_doc.encode("utf-8")),
+        "next": f"Open {out} in browser or Claude Desktop Artifact preview, customize copy/imagery, then run editorial-check --file {out}.",
+    }
+
+
+def cmd_editorial_check(args: argparse.Namespace) -> Dict[str, Any]:
+    fp = Path(args.file)
+    if not fp.is_file():
+        raise WorkbenchError("FILE_NOT_FOUND", f"Editorial HTML file not found: {fp}")
+    text = fp.read_text(encoding="utf-8", errors="replace")
+    issues: List[str] = []
+    if "<meta name=\"viewport\"" not in text and "<meta name='viewport'" not in text:
+        issues.append("MISSING_VIEWPORT_META: add responsive viewport meta tag.")
+    if "<style" not in text.lower():
+        issues.append("MISSING_INLINED_CSS: keep CSS inlined for single-file Claude Desktop Artifact portability.")
+    if "<h1" not in text.lower():
+        issues.append("MISSING_H1: editorial spread or microsite must open with a clear <h1> hierarchy.")
+    if _DECK_PLACEHOLDER_RE.search(text):
+        issues.append("LEFTOVER_PLACEHOLDER: replace placeholder tokens before client presentation.")
+    return {
+        "status": "PASS" if not issues else "FAIL",
+        "file": str(fp),
+        "issue_count": len(issues),
+        "issues": issues,
+    }
+
+
 # ------------------------------------------------------------ playbooks
 # Orchestration without a state machine: pre-composed skill chains for the
 # recurring work shapes. Each step names the skill, what it contributes, and
@@ -8256,15 +8524,44 @@ SKILL_ROUTES: Dict[str, Dict[str, Any]] = {
     "as-pitch-deck-craft": {
         "wants": "Claude Desktop pitch deck, slides & client proposal craft: narrative blueprint, wall-of-text guard, placeholder scan & ruthless Visual QA loop",
         "wants_tr": "Claude Desktop için konkür sunumu, slayt ve müşteri teklif tasarımı: anlatı iskeleti, duvar-yazısı uyarısı, yer tutucu taraması ve görsel QA",
-        "core": "1) Pin deck audience, format, palette and slide count (deck-init). 2) Map assertion-led slides keeping pitch density <=65 words (deck-slide). 3) Render & inspect slides assuming defects exist (deck-qa) and pass deck-check before client delivery.",
+        "core": "1) Pin deck audience, format, palette and slide count (deck-init). 2) Map assertion-led slides keeping pitch density <=65 words (deck-slide) using brand-creative anti-AI-slop rules. 3) Render & inspect slides assuming defects exist (deck-qa) and pass deck-check before client delivery.",
         "triggers": ["pitch deck", "slide deck", "presentation", "pptx", "credentials deck", "client proposal",
                      "visual qa", "sunum hazırla", "konkür sunumu", "slayt", "deck hazırla", "sunum tasarımı",
                      "teklif dokümanı", "slayt kontrol"],
-        "read": ["SKILL.md", "references/deck-visual-qa.md"],
+        "read": ["SKILL.md", "references/deck-visual-qa.md", "references/brand-creative-decks.md"],
         "template": "templates/deck-qa.md",
         "first_command": "deck-init --title \"...\" --audience creative-pitch --format pptx --target-slides 15",
         "stop_rule": "never deliver a deck with open visual QA failures, leftover placeholders, or zero rendered visual inspections",
-        "also_consider": ["as-brief-deconstructor", "as-ai-visual-director", "as-devil-advocate"],
+        "also_consider": ["as-brief-deconstructor", "as-ai-visual-director", "as-design-asset-studio", "as-devil-advocate"],
+    },
+    "as-design-asset-studio": {
+        "wants": "Author social-media graphics, posters, 21x21 infographics & branded visual assets in pixel-precise HTML/CSS/SVG with 11 curated palettes",
+        "wants_tr": "Sosyal medya görselleri, afiş, 21x21 infografik ve marka tema paletlerini HTML/CSS/SVG ile piksel hassasiyetinde üretme",
+        "core": "1) Select theme tokens (asset-theme) and plan exact canvas + 21x21 infographic layout x style (asset-plan). 2) Author self-contained HTML/CSS or SVG directly for Claude Desktop Artifacts. 3) Run asset-check to verify zero placeholders or broken external links.",
+        "triggers": ["infographic", "poster", "social media graphic", "carousel", "theme palette", "design asset",
+                     "infografik", "afiş", "sosyal medya görseli", "karusel", "tema paleti", "tasarım varlığı",
+                     "bento grid", "svg grafik"],
+        "read": ["SKILL.md", "references/profiles-social-poster.md", "references/infographic-21x21-matrix.md",
+                 "references/theme-palettes.md"],
+        "template": "templates/asset-brief.md",
+        "first_command": "asset-plan --title \"...\" --asset-type infographic --format instagram-4x5 --theme klein-swiss-editorial",
+        "stop_rule": "never ship HTML/SVG assets with leftover placeholders, broken CDN links or unverified viewBox dimensions",
+        "also_consider": ["as-ai-visual-director", "as-editorial-showcase", "as-pitch-deck-craft"],
+    },
+    "as-editorial-showcase": {
+        "wants": "Build magazine-quality editorial case studies, brand books, annual reports & self-contained campaign microsite HTML prototypes",
+        "wants_tr": "Dergi kalitesinde editoryal vaka kitapları, marka kitapları ve tek dosyalık kampanya mikrosite HTML prototipleri üretme",
+        "core": "1) Pick magazine-spread or campaign-microsite mode and curated theme (editorial-scaffold). 2) Customize narrative spreads, photography slots and big-number cards without rounded-card clutter. 3) Validate responsive single-file portability via editorial-check.",
+        "triggers": ["editorial report", "photo magazine", "brand book", "case study layout",
+                     "landing page scaffold", "campaign landing page", "landing page html",
+                     "campaign microsite", "microsite", "mikrosite", "html prototype", "design system",
+                     "dergi raporu", "vaka kitabı", "marka kitabı", "kampanya mikrositesi",
+                     "landing page tasarla", "editoryal tasarım"],
+        "read": ["SKILL.md", "references/editorial-magazine-system.md", "references/microsite-and-design-tokens.md"],
+        "template": "templates/editorial-brief.md",
+        "first_command": "editorial-scaffold --mode campaign-microsite --brand \"...\" --title \"...\" --tagline \"...\" --output showcase.html",
+        "stop_rule": "editorial-check must PASS (responsive viewport, inlined CSS, H1 hierarchy, zero placeholders) before client preview",
+        "also_consider": ["as-design-asset-studio", "as-ai-visual-director", "as-pitch-deck-craft"],
     },
 }
 
@@ -8320,6 +8617,16 @@ def _route_prompt(prompt: str) -> List[Dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 INTENT_RULES: List[Dict[str, Any]] = [
+    {"intent": "design_asset_studio", "skill": "as-design-asset-studio", "advisory_mode": None,
+     "patterns": ["infographic", "poster", "social media graphic", "carousel", "theme palette",
+                  "infografik", "afiş", "sosyal medya görseli", "karusel", "tema paleti"],
+     "means": "produce pixel-precise HTML/CSS/SVG social visuals, posters, infographics and themes"},
+    {"intent": "editorial_showcase", "skill": "as-editorial-showcase", "advisory_mode": None,
+     "patterns": ["editorial report", "photo magazine", "brand book", "landing page scaffold",
+                 "campaign landing page", "landing page html", "landing page tasarla",
+                  "campaign microsite", "dergi raporu", "vaka kitabı", "marka kitabı",
+                  "kampanya mikrositesi", "editoryal tasarım"],
+     "means": "scaffold magazine-quality editorial case studies or campaign microsite HTML prototypes"},
     {"intent": "ai_visual_director", "skill": "as-ai-visual-director", "advisory_mode": None,
      "patterns": ["ai visual", "visual direction", "image prompt", "video prompt", "storyboard",
                   "character consistency", "ai görsel", "görsel prompt", "storyboard hazırla",
@@ -9968,6 +10275,45 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--file", help="Optional extracted markdown/text export to scan for leftover placeholders")
     p.add_argument("--output")
     p.set_defaults(func=cmd_deck_check)
+
+    # ---- v5.3 Design & Editorial Visual Suite (adapted from skillfam/skills-design-visual)
+    p = sub.add_parser("asset-theme",
+                       help="List or emit CSS variables & font pairings for 11 curated visual themes (Theme Factory + Klein Swiss)")
+    p.add_argument("--theme", choices=sorted(CURATED_THEMES))
+    p.add_argument("--list", action="store_true")
+    p.set_defaults(func=cmd_asset_theme)
+
+    p = sub.add_parser("asset-plan",
+                       help="Plan a social graphic, poster or 21x21 infographic at exact pixel dimensions")
+    p.add_argument("--title", required=True)
+    p.add_argument("--asset-type", required=True, dest="asset_type", choices=ASSET_TYPES)
+    p.add_argument("--format", choices=sorted(ASSET_FORMATS), default="instagram-4x5")
+    p.add_argument("--theme", choices=sorted(CURATED_THEMES), default="klein-swiss-editorial")
+    p.add_argument("--layout", choices=INFOGRAPHIC_LAYOUTS)
+    p.add_argument("--style", choices=INFOGRAPHIC_STYLES)
+    p.set_defaults(func=cmd_asset_plan)
+
+    p = sub.add_parser("asset-check",
+                       help="Audit an HTML/CSS/SVG visual asset for placeholders, external CDN risks and SVG viewBox")
+    p.add_argument("--file", required=True)
+    p.set_defaults(func=cmd_asset_check)
+
+    p = sub.add_parser("editorial-scaffold",
+                       help="Generate a zero-dependency single-file HTML magazine spread or 5-section campaign microsite")
+    p.add_argument("--mode", required=True, choices=EDITORIAL_MODES)
+    p.add_argument("--brand", required=True)
+    p.add_argument("--title", required=True)
+    p.add_argument("--tagline", required=True)
+    p.add_argument("--cta")
+    p.add_argument("--theme", choices=sorted(CURATED_THEMES), default="klein-swiss-editorial")
+    p.add_argument("--output", required=True)
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_editorial_scaffold)
+
+    p = sub.add_parser("editorial-check",
+                       help="Validate an editorial HTML spread or microsite for responsive viewport, inlined CSS, H1 and zero placeholders")
+    p.add_argument("--file", required=True)
+    p.set_defaults(func=cmd_editorial_check)
 
     p = sub.add_parser("prompt-fix",
                        help="Understand a raw prompt: normalize it, classify the intent, "
