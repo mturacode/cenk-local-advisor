@@ -1,6 +1,6 @@
 ---
 name: as-competing-hypotheses
-description: Use for competing hypotheses, ACH matrix, which theory is true, rakip hipotezler, çürütme matrisi. Runs CIA ACH: scores evidence horizontally, ranks by least inconsistent evidence, flags confirmation bias and linchpins.
+description: Use for competing hypotheses, ACH matrix, rakip hipotezler, çürütme matrisi. CIA ACH disconfirmation ranking & linchpins.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:

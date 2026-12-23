@@ -24,6 +24,7 @@ Built specifically for **Cenk Gümüşçüoğlu's Head of Strategy seat** and Ka
 4. **Cascade into Karbonat's 4 Pillars** via `$WB strat-architecture --pillar-strategy "..." --pillar-imc "..." --pillar-film "..." --pillar-social-ai "..." --cultural-tension "..." --positioning-statement "..."`.
 5. **Run the mechanical strategy gate** with `$WB strat-check` to detect hollow clichés, validate CEP/DBA coverage, and render `BRAND_ARCHITECTURE.md`.
 6. **Persist institutional memory in Local Brand Brain** (Hebbian associative memory — Chen et al., 2015 *JMR*) via `$WB brand-init --brand "..." --category "..." --voice-tone "..." --dba "..." --ban-cliche "..."`, `$WB brand-load --brand "..."`, and `$WB brand-log-win --brand "..." --campaign "..." --outcome WIN|LOSS|MIXED --lesson "..."`.
+7. **Map Category Visual & Cultural Semiotic Codes** via `$WB strat-semiotics-codes --category "..." --residual "..." --dominant "..." --emergent "..."` (`SEMIOTIC_CODES.md`).
 
 ## References & Templates
 - Read [references/ehrenberg-bass-strategy.md](references/ehrenberg-bass-strategy.md) for CEP prioritization, Jenni Romaniuk's DBA Grid, and Karbonat's 4-pillar translation rules.

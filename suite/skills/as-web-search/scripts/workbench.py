@@ -189,7 +189,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
-VERSION = "5.7.0"
+VERSION = "5.8.0"
 DEFAULT_STATE_DIR = ".local-workbench"
 MAX_FILE_BYTES = 512 * 1024  # 512 KB cap for scoped local file reads
 MAX_SCAN_FILES = 200
@@ -8730,6 +8730,431 @@ def cmd_eff_memo(args: argparse.Namespace) -> Dict[str, Any]:
     return {"status": "PASS", "report": str(out)}
 
 
+# ----------------------------------------------- v5.8.0 Karbonat Full-Agency OS
+# Covers all 3 phases: (1) COO Ops / HHI / QBR / AI Rights Contract Governor,
+# (2) Talent Vampire / Triple-Bid / PPM / Sonic Audio / Turkish Verbal Studio,
+# (3) B2B2C Multi-Stakeholder Matrix / Media Attention Referee / Procurement
+#     Give-Get Room & Category Semiotic Codes.
+
+def cmd_agency_ops_hhi(args: argparse.Namespace) -> Dict[str, Any]:
+    """COO Marka Takımı Ops: Client Revenue Concentration (HHI + >20% fragility),
+    top-1 loss runway stress test, revision-fatigue & SPI 75% utilization / 15% EBITDA gate."""
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    revs: Dict[str, float] = {}
+    for entry in (args.client_rev or []):
+        if ":" not in entry:
+            raise WorkbenchError("INVALID_CLIENT_REV", f"Expected 'Client:Amount', got '{entry}'.")
+        c, val = entry.rsplit(":", 1)
+        revs[c.strip()] = float(val.strip())
+    if not revs:
+        raise WorkbenchError("NO_CLIENTS", "Provide at least one --client-rev 'Client:Amount'.")
+    total_rev = sum(revs.values())
+    if total_rev <= 0:
+        raise WorkbenchError("INVALID_REVENUE", "Total revenue must be > 0.")
+    shares = {c: round((v / total_rev) * 100.0, 2) for c, v in revs.items()}
+    hhi = round(sum(s * s for s in shares.values()), 1)  # 0..10000
+    top_client, top_share = max(shares.items(), key=lambda kv: kv[1])
+    remaining_rev = round(total_rev - revs[top_client], 2)
+    fixed_cost = float(args.monthly_fixed_cost or 0.0)
+    top1_surplus = round(remaining_rev - fixed_cost, 2) if fixed_cost > 0 else None
+
+    blockers: List[str] = []
+    warnings: List[str] = []
+    if top_share > 20.0:
+        blockers.append(f"CLIENT_CONCENTRATION_FRAGILITY: '{top_client}' is {top_share}% of agency revenue (>20% single-client fragility threshold; HHI={hhi}).")
+    if top1_surplus is not None and top1_surplus < 0:
+        blockers.append(f"TOP1_LOSS_DEFICIT: Losing '{top_client}' leaves a monthly deficit of {top1_surplus:,.2f} against fixed costs.")
+    if args.utilization_pct is not None and args.utilization_pct < 75.0:
+        warnings.append(f"SPI_UTILIZATION_LOW: Utilization {args.utilization_pct}% is below SPI healthy floor (75%; 2026 avg 67.6%).")
+    if args.ebitda_pct is not None and args.ebitda_pct < 15.0:
+        warnings.append(f"SPI_EBITDA_LOW: EBITDA {args.ebitda_pct}% is below healthy independent floor (15%; 2026 avg 9.9%).")
+    if args.revision_rounds is not None and args.revision_rounds > 3:
+        blockers.append(f"REVISION_CREEP_CHANGE_ORDER: {args.revision_rounds} revision rounds (>3 cap) — issue formal Change Order before next round.")
+    if args.weekend_overtime_weeks and args.weekend_overtime_weeks >= 2:
+        warnings.append(f"TURNOVER_RISK_SIGNAL: {args.weekend_overtime_weeks} consecutive overtime weeks threatens Karbonat's low-turnover Marka Takımı advantage (IPA 2025 creative turnover 27.6%).")
+
+    out = Path(args.output) if args.output else (state_dir / "COO_OPS_DASHBOARD.md")
+    lines = [
+        "# COO Marka Takımı Operations & Concentration Dashboard",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Total Monthly Revenue:** `{total_rev:,.2f}` | **HHI Concentration:** `{hhi}` | **Top Client:** `{top_client}` (`{top_share}%`)",
+        f"- **Top-1 Loss Stress Surplus:** `{top1_surplus:,.2f}`" if top1_surplus is not None else "- **Top-1 Loss Stress:** provide `--monthly-fixed-cost` to model cash buffer",
+        f"- **Ops Gate:** `{'OPS_HEALTHY' if not blockers else 'OPS_RED_ALERT'}`",
+    ]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {
+        "status": "FAIL" if blockers else ("WARN" if warnings else "PASS"),
+        "hhi": hhi, "top_client": top_client, "top_share_pct": top_share,
+        "top1_loss_surplus": top1_surplus, "shares": shares,
+        "blockers": blockers, "warnings": warnings, "report": str(out),
+    }
+
+
+def cmd_agency_qbr_shield(args: argparse.Namespace) -> Dict[str, Any]:
+    """Account Health & CMO Transition QBR Shield (ANA 7.3-8.1yr tenure vs $204k pitch cost)."""
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    proofs = [p.strip() for p in (args.value_proof or []) if p.strip()]
+    blockers: List[str] = []
+    warnings: List[str] = []
+    if args.senior_contacts < 3 and args.cmo_tenure_months >= 30:
+        blockers.append(f"CMO_TRANSITION_CHURN_RISK: Only {args.senior_contacts} senior contacts (<3) while CMO tenure is {args.cmo_tenure_months} months (>=30m transition zone) — single-champion risk.")
+    elif args.senior_contacts < 3:
+        warnings.append(f"THIN_RELATIONSHIP_DEPTH: Expand to >=3 senior client contacts (have {args.senior_contacts}).")
+    if len(proofs) < 5:
+        blockers.append(f"THIN_VALUE_LEDGER: QBR needs >=5 cold-readable 12-month commercial/brand proofs for an incoming CMO (have {len(proofs)}).")
+    out = Path(args.output) if args.output else (state_dir / "ACCOUNT_QBR_SHIELD.md")
+    lines = [
+        f"# Account Health & CMO Transition QBR Shield — {args.client.strip()}",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Senior Contacts:** `{args.senior_contacts}` | **CMO Tenure:** `{args.cmo_tenure_months}` months | **12-Month Value Proofs:** `{len(proofs)}/5`",
+        f"- **Retention Gate:** `{'RETENTION_SHIELDED' if not blockers else 'ACCOUNT_AT_RISK'}`",
+        "",
+        "## Cold-Readable Value Ledger",
+    ] + [f"- {p}" for p in proofs]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {
+        "status": "FAIL" if blockers else ("WARN" if warnings else "PASS"),
+        "gate": "RETENTION_SHIELDED" if not blockers else "ACCOUNT_AT_RISK",
+        "blockers": blockers, "warnings": warnings, "report": str(out),
+    }
+
+
+def cmd_agency_ai_contract_lint(args: argparse.Namespace) -> Dict[str, Any]:
+    """AI Rights, EU AI Act Article 50 (2 Aug 2026) & MSA Indemnity Contract Linter."""
+    fp = Path(args.file)
+    if not fp.is_file():
+        raise WorkbenchError("FILE_NOT_FOUND", f"Contract file not found: {fp}")
+    text = _fold(fp.read_text(encoding="utf-8", errors="replace"))
+    required_clauses = {
+        "ai_tool_disclosure": (r"(?:ai\s+tool|yapay\s+zeka\s+ara[cç]|synthetic\s+tool|generative\s+model)", "Missing AI tool disclosure clause."),
+        "indemnity_cap": (r"(?:cap(?:ped)?\s+(?:at|to)|tazminat\s+[uü]st\s+s[iı]n[iı]r|liability\s+limit|sorumluluk\s+s[iı]n[iı]r)", "Missing liability/indemnity cap (refuse uncapped AI indemnity)."),
+        "no_model_training": (r"(?:no\s+(?:model\s+)?training|model\s+e[gğ]itiminde\s+kullan[iı]lmayacak|zero\s+retention)", "Missing guarantee that client brand data will not train third-party models."),
+        "talent_clone_limit": (r"(?:voice|likeness|ses\s+ve\s+y[uü]z|klonlama|muvafakat)", "Missing actor/celebrity voice & likeness cloning scope/duration limit."),
+        "article50_labeling": (r"(?:article\s+50|madde\s+50|machine[- ]readable|makine\s+okunabilir|deepfake\s+(?:label|beyan)|ai\s+disclosure)", "Missing EU AI Act Art. 50 / TR synthetic labeling responsibility."),
+        "ai_revision_ip": (r"(?:copyright|telif\s+sahipli[gğ]i|ip\s+ownership|fikri\s+m[uü]lkiyet)", "Missing AI-assisted revision IP ownership boundary."),
+    }
+    missing = [msg for _, (pat, msg) in required_clauses.items() if not re.search(pat, text, re.I)]
+    if re.search(r"(?:unlimited\s+indemnit|s[iı]n[iı]rs[iı]z\s+tazminat|uncapped\s+liability)", text, re.I):
+        missing.insert(0, "UNCAPPED_INDEMNITY_DETECTED: Contract contains unlimited/uncapped indemnity — hard reject before signing.")
+    return {
+        "status": "PASS" if not missing else "FAIL",
+        "gate": "CONTRACT_SAFE" if not missing else "CONTRACT_RISK_BLOCKED",
+        "missing_count": len(missing),
+        "issues": missing,
+    }
+
+
+def cmd_price_procurement_room(args: argparse.Namespace) -> Dict[str, Any]:
+    """Procurement Negotiation Give-Get Room (extension to as-agency-pricing-architect):
+    bans unilateral discounts without scope/term/payment trade-offs and protects floor margin."""
+    orig = float(args.proposed_fee)
+    req_disc = float(args.requested_discount_pct)
+    floor_margin = float(args.floor_margin_pct)
+    delivery = float(args.delivery_cost)
+    discounted_fee = round(orig * (1.0 - req_disc / 100.0), 2)
+    margin_after = round(((discounted_fee - delivery) / max(1.0, discounted_fee)) * 100.0, 2)
+    gets = [g.strip() for g in (args.get_concession or []) if g.strip()]
+    blockers: List[str] = []
+    if req_disc > 0 and not gets:
+        blockers.append("UNILATERAL_DISCOUNT_BLOCKED: Never grant a procurement discount without a concrete Give-Get trade-off (scope trim, 24-month lock, 15-day payment, or case-study rights).")
+    if margin_after < floor_margin:
+        blockers.append(f"FLOOR_MARGIN_BREACHED: {req_disc}% discount drops margin to {margin_after}% (below {floor_margin}% floor) — cut deliverables proportionally instead of cutting rate.")
+    return {
+        "status": "PASS" if not blockers else "FAIL",
+        "gate": "GIVE_GET_APPROVED" if not blockers else "REJECT_UNILATERAL_DISCOUNT",
+        "discounted_fee": discounted_fee,
+        "margin_after_pct": margin_after,
+        "get_concessions": gets,
+        "blockers": blockers,
+    }
+
+
+def cmd_strat_semiotics_codes(args: argparse.Namespace) -> Dict[str, Any]:
+    """Category Visual & Cultural Semiotic Code Map (extension to as-brand-strategy-architect):
+    classifies Residual / Dominant / Emergent category codes to find Von Restorff whitespace."""
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    res = [x.strip() for x in (args.residual or []) if x.strip()]
+    dom = [x.strip() for x in (args.dominant or []) if x.strip()]
+    emg = [x.strip() for x in (args.emergent or []) if x.strip()]
+    if not (dom and emg):
+        raise WorkbenchError("INCOMPLETE_SEMIOTICS", "Provide at least one --dominant code (category cliché) and one --emergent code (ownable territory).")
+    out = Path(args.output) if args.output else (state_dir / "SEMIOTIC_CODES.md")
+    lines = [
+        f"# Category Semiotic & Cultural Code Map — {args.category.strip()}",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Residual Codes (Fading clichés):** {', '.join(res) or 'none logged'}",
+        f"- **Dominant Codes (Sea-of-Sameness traps to break):** {', '.join(dom)}",
+        f"- **Emergent Codes (Ownable whitespace territories):** {', '.join(emg)}",
+    ]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"status": "PASS", "dominant_count": len(dom), "emergent_count": len(emg), "report": str(out)}
+
+
+# ----------------------------------------------- as-talent-sonic-production
+# Covers Karbonat's celebrity/director hero films (Nesine, Pizza Lazza, atyarışı),
+# Triple-Bid production comparison, PPM lint, and award-winning Audio/Sonic craft
+# (Effie x System1 Cannes 2026 +75% profit / +81% trust / 9x SoundOut brand-name).
+
+def cmd_talent_vampire_check(args: argparse.Namespace) -> Dict[str, Any]:
+    """Celebrity Congruence & Vampire-Effect Gate (Scientific Reports Feb 2026; JAMS 46-study meta)."""
+    score = round(
+        (0.35 * args.brand_congruence * 10.0)
+        + (0.25 * (10 - min(10, args.other_brand_deals_12m * 2)) * 10.0)
+        + (0.20 * (10 - args.scandal_risk) * 10.0)
+        + (0.20 * (10 if args.idea_survives_without_celebrity else 2) * 10.0),
+        1,
+    )
+    blockers: List[str] = []
+    if not args.idea_survives_without_celebrity:
+        blockers.append("VAMPIRE_EFFECT_TRAP: Idea collapses without the celebrity — high risk of celebrity stealing brand memory (Scientific Reports Feb 2026).")
+    if args.brand_congruence < 6:
+        blockers.append("LOW_PRODUCT_CONGRUENCE: JAMS 46-study meta-analysis shows celebrity ROI drops near zero without strong brand-celebrity fit.")
+    if args.other_brand_deals_12m >= 4:
+        blockers.append(f"OVEREXPOSED_TALENT: {args.other_brand_deals_12m} brand deals in last 12 months dilutes attribution.")
+    if score < 60.0:
+        blockers.append(f"TALENT_SCORE_BELOW_60: Weighted fit score {score}/100 < 60 threshold.")
+    return {
+        "status": "PASS" if not blockers else "FAIL",
+        "talent": args.talent.strip(),
+        "brand": args.brand.strip(),
+        "fit_score": score,
+        "gate": "APPROVE_TALENT" if not blockers else "REJECT_VAMPIRE_RISK",
+        "blockers": blockers,
+    }
+
+
+def cmd_prod_triple_bid(args: argparse.Namespace) -> Dict[str, Any]:
+    """Normalize 2-3 production house JSON/CSV bids & flag >=20% outliers or missing rights."""
+    if len(args.bid_file or []) < 2:
+        raise WorkbenchError("INSUFFICIENT_BIDS", "Provide at least 2 --bid-file JSON files to compare.")
+    bids = []
+    for bf in args.bid_file:
+        p = Path(bf)
+        if not p.is_file():
+            raise WorkbenchError("FILE_NOT_FOUND", f"Bid file not found: {p}")
+        bids.append(json.loads(p.read_text(encoding="utf-8")))
+    keys = ("director", "dop", "casting", "set_art", "post_vfx", "music_rights", "producer_fee")
+    outliers: List[str] = []
+    missing_items: List[str] = []
+    totals = {}
+    for b in bids:
+        house = b.get("house", "Unknown")
+        totals[house] = sum(float(b.get(k, 0) or 0) for k in keys)
+        for k in ("music_rights", "revision_rounds_included"):
+            if b.get(k) in (None, 0, ""):
+                missing_items.append(f"{house}: missing or zero '{k}' — hidden cost trap.")
+    for k in keys:
+        vals = [float(b.get(k, 0) or 0) for b in bids if float(b.get(k, 0) or 0) > 0]
+        if len(vals) >= 2:
+            avg = sum(vals) / len(vals)
+            for b in bids:
+                v = float(b.get(k, 0) or 0)
+                if avg > 0 and abs(v - avg) / avg >= 0.20:
+                    outliers.append(f"{b.get('house')}.{k}: {v:,.0f} deviates >=20% from avg {avg:,.0f}")
+    return {
+        "status": "WARN" if (outliers or missing_items) else "PASS",
+        "totals": totals,
+        "outliers_20pct": outliers,
+        "missing_scope_traps": missing_items,
+    }
+
+
+def cmd_prod_ppm_lint(args: argparse.Namespace) -> Dict[str, Any]:
+    """Pre-Production Meeting (PPM) Mandatory Sign-Off Linter."""
+    checks = {
+        "cast_options_locked": args.cast_options_locked,
+        "usage_rights_duration_media": args.usage_rights_locked,
+        "product_beauty_shot_sec_locked": args.beauty_shot_locked,
+        "audio_vo_plan_locked": args.audio_plan_locked,
+        "ai_synthetic_consent_cleared": args.ai_consent_cleared,
+    }
+    missing = [k for k, ok in checks.items() if not ok]
+    return {
+        "status": "PASS" if not missing else "FAIL",
+        "gate": "PPM_CLEARED_FOR_SHOOT" if not missing else "PPM_HOLD_MISSING_SIGNOFFS",
+        "missing": missing,
+    }
+
+
+def cmd_sonic_audio_audit(args: argparse.Namespace) -> Dict[str, Any]:
+    """Audio, Radio & Sonic Branding Gate (Effie x System1 Cannes 2026 +75% profit;
+    SoundOut 9x brand-name sonic logo; Turkish 30s radio pacing 60-75 words)."""
+    script = args.script.strip()
+    words = re.findall(r"[a-zA-Z0-9çğıöşüÇĞİÖŞÜ]+", script)
+    wc = len(words)
+    dur = max(5, int(args.duration_sec))
+    max_words = round(dur * 2.5)  # 75 words for 30s Turkish radio
+    brand_folded = _fold(args.brand)
+    folded_words = [_fold(w) for w in words]
+    brand_mentions = sum(1 for w in folded_words if brand_folded in w)
+    first_10s_idx = max(1, round(len(folded_words) * min(1.0, 10.0 / dur)))
+    brand_early = any(brand_folded in w for w in folded_words[:first_10s_idx])
+    blockers: List[str] = []
+    warnings: List[str] = []
+    if wc > max_words:
+        blockers.append(f"AUDIO_OVERPACKED_PACING: {wc} words in {dur}s exceeds {max_words}-word ceiling (2.5 words/sec) — rushed radio kills processing fluency.")
+    if brand_mentions == 0:
+        blockers.append(f"NO_BRAND_NAME_IN_AUDIO: Brand '{args.brand}' never spoken — SoundOut 2025 shows brand-name sonic cues are 9x more effective.")
+    elif not brand_early:
+        blockers.append(f"LATE_BRAND_MENTION: '{args.brand}' does not appear in the first 10s — risking zero attribution.")
+    if not args.sonic_hook_first_5s:
+        warnings.append("MISSING_5S_SONIC_HOOK: Add an unmistakable acoustic/SFX hook in the opening 5 seconds.")
+    if not args.brand_name_in_sonic_logo:
+        warnings.append("SONIC_LOGO_OPPORTUNITY: Pairing brand name with melodic sonic logo boosts long-term recall 9x (SoundOut).")
+    return {
+        "status": "FAIL" if blockers else ("WARN" if warnings else "PASS"),
+        "word_count": wc, "max_words": max_words, "brand_mentions": brand_mentions,
+        "brand_in_first_10s": brand_early,
+        "gate": "AUDIO_READY" if not blockers else "REWRITE_AUDIO_SCRIPT",
+        "blockers": blockers, "warnings": warnings,
+    }
+
+
+# ----------------------------------------------- as-turkish-copy-verbal-studio
+# Dedicated Copywriter Desk: persistent verbal-identity.json per brand, OOH 7-word
+# limit, Turkish cliché ratio (>15% FAIL), regulated-category claim pre-filter.
+
+VERBAL_DIR = "verbal_identities"
+TR_COPY_CLICHES = (
+    "essiz", "yenilikci", "hayatiniza deger", "fark yaratan", "en iyisi", "mukemmel deneyim",
+    "sinirlari asan", "gelecegi sekillendiren", "kalitenin adresi", "vazgecilmez", "guvenilir cozum",
+)
+REGULATED_CLAIM_RE = re.compile(
+    r"(?:kesin\s+kazanc|garanti\s+kazan|hastaligi\s+iyilestir|anne\s+sutunden\s+(?:iyi|ustun)|%100\s+tedavi|sifir\s+risk)",
+    re.I,
+)
+
+
+def cmd_copy_verbal_init(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    vdir = state_dir / VERBAL_DIR
+    vdir.mkdir(parents=True, exist_ok=True)
+    slug = _brand_slug(args.brand)
+    path = vdir / f"{slug}.json"
+    profile = {
+        "brand": args.brand.strip(), "addressing": args.addressing,
+        "tone": args.tone.strip(),
+        "banned_cliches": [c.strip() for c in (args.ban_cliche or []) if c.strip()],
+        "regulated_category": args.regulated_category,
+        "updated_at": utc_now_iso(),
+    }
+    save_json(path, profile)
+    return {"status": "OK", "brand": profile["brand"], "path": str(path)}
+
+
+def cmd_copy_lint(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    prof = {}
+    if args.brand:
+        p = state_dir / VERBAL_DIR / f"{_brand_slug(args.brand)}.json"
+        if p.is_file():
+            prof = load_json(p, {})
+    text = args.copy_text.strip()
+    folded = _fold(text)
+    words = re.findall(r"[a-z0-9çğıöşü]+", folded)
+    wc = max(1, len(words))
+    cliche_list = list(TR_COPY_CLICHES) + [_fold(c) for c in prof.get("banned_cliches", [])]
+    hits = [c for c in cliche_list if c and c in folded]
+    cliche_word_count = sum(len(c.split()) for c in hits)
+    cliche_pct = round((cliche_word_count / wc) * 100.0, 1)
+    blockers: List[str] = []
+    if args.format == "ooh" and wc > 7:
+        blockers.append(f"OOH_WORD_LIMIT_EXCEEDED: Billboard/OOH copy has {wc} words (hard cap: 7 words for 2-second comprehension).")
+    if cliche_pct > 15.0:
+        blockers.append(f"CLICHE_RATIO_OVER_15PCT: {cliche_pct}% cliché noise ({', '.join(hits)}) — rewrite with concrete Turkish idiom/contrast.")
+    if REGULATED_CLAIM_RE.search(folded):
+        blockers.append("REGULATED_CLAIM_BLOCKED: Prohibited medical/baby-formula/guaranteed-betting claim detected — fails RÖK & 6502.")
+    return {
+        "status": "PASS" if not blockers else "FAIL",
+        "format": args.format, "word_count": wc, "est_read_sec": round(wc / 2.5, 1),
+        "cliche_hits": hits, "cliche_pct": cliche_pct,
+        "gate": "COPY_APPROVED" if not blockers else "COPY_REWRITE_REQUIRED",
+        "blockers": blockers,
+    }
+
+
+# ----------------------------------------------- as-stakeholder-media-architect
+# Covers Karbonat's B2B2C building-materials/fintech stakeholder chain (Egepen,
+# Kuzeyboru, Payten) + COM-B barrier check + Cross-Media / Retail Media Referee.
+
+def cmd_b2b2c_matrix_check(args: argparse.Namespace) -> Dict[str, Any]:
+    """Multi-Stakeholder B2B2C Message Matrix & COM-B Behavior-Barrier Gate."""
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    rows = []
+    for raw in (args.stakeholder or []):
+        parts = [x.strip() for x in raw.split("|")]
+        if len(parts) < 3:
+            raise WorkbenchError("INVALID_STAKEHOLDER", f"Use 'Role|ProofPoint|Channel', got '{raw}'.")
+        rows.append({"role": parts[0], "proof": parts[1], "channel": parts[2]})
+    blockers: List[str] = []
+    warnings: List[str] = []
+    if len(rows) < 3:
+        blockers.append(f"INCOMPLETE_DECISION_CHAIN: B2B2C matrix requires >=3 decision stakeholders (e.g. consumer, installer/usta, dealer/bayi; have {len(rows)}).")
+    if any(not r["proof"] or not r["channel"] for r in rows):
+        blockers.append("EMPTY_STAKEHOLDER_PROOF_OR_CHANNEL: Every stakeholder must have a concrete proof point and channel.")
+    if args.behavior_barrier == "opportunity" and args.proposed_tactic == "awareness-film-only":
+        blockers.append("COM_B_BARRIER_MISMATCH: Problem is an Opportunity barrier (distribution/price/installer friction) — an awareness-film-only tactic will fail without dealer/channel enablement.")
+    out = Path(args.output) if args.output else (state_dir / "B2B2C_STAKEHOLDER_MATRIX.md")
+    lines = [
+        f"# B2B2C Multi-Stakeholder & Behavior Architecture — {args.brand.strip()}",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Unified Brand Promise:** {args.brand_promise.strip()}",
+        f"- **COM-B Barrier:** `{args.behavior_barrier}` | **Tactic:** `{args.proposed_tactic}` | **Gate:** `{'MATRIX_VALID' if not blockers else 'MATRIX_GAPS_BLOCKED'}`",
+        "",
+        "| Stakeholder | Role-Specific Proof Point | Primary Channel |",
+        "|---|---|---|",
+    ] + [f"| {r['role']} | {r['proof']} | {r['channel']} |" for r in rows]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {
+        "status": "FAIL" if blockers else ("WARN" if warnings else "PASS"),
+        "gate": "MATRIX_VALID" if not blockers else "MATRIX_GAPS_BLOCKED",
+        "stakeholders": rows, "blockers": blockers, "warnings": warnings, "report": str(out),
+    }
+
+
+def cmd_media_attention_referee(args: argparse.Namespace) -> Dict[str, Any]:
+    """Cross-Media, CTV & Retail Media Referee (deduplication >100% check, narrow-targeting
+    plateau alert per WARC Multiplier Effect 2025, and upper-to-retail DBA coherence)."""
+    ch_reach: Dict[str, float] = {}
+    for entry in (args.channel_reach or []):
+        if ":" not in entry:
+            raise WorkbenchError("INVALID_CHANNEL_REACH", f"Expected 'Channel:ReachPct', got '{entry}'.")
+        ch, pct = entry.rsplit(":", 1)
+        ch_reach[ch.strip().lower()] = float(pct.strip())
+    if not ch_reach:
+        raise WorkbenchError("NO_CHANNELS", "Provide --channel-reach 'tv:65' etc.")
+    naive_sum = round(sum(ch_reach.values()), 1)
+    # Sainsbury / independent deduplicated reach estimate: 1 - prod(1 - r_i)
+    dedup = round((1.0 - math.prod(max(0.0, 1.0 - min(1.0, r / 100.0)) for r in ch_reach.values())) * 100.0, 1)
+    blockers: List[str] = []
+    warnings: List[str] = []
+    if args.claimed_total_reach_pct is not None and args.claimed_total_reach_pct > 100.0:
+        blockers.append(f"REACH_OVER_100_DEDUP_ERROR: Media plan naively summed channel reach to {args.claimed_total_reach_pct}% (>100%) without deduplication (est. net reach ~{dedup}%).")
+    elif args.claimed_total_reach_pct is not None and args.claimed_total_reach_pct > dedup + 15.0:
+        warnings.append(f"INFLATED_REACH_CLAIM: Plan claims {args.claimed_total_reach_pct}% vs Sainsbury net estimate {dedup}% — demand deduplication methodology.")
+    if args.performance_share_pct > 65.0:
+        warnings.append(f"PERFORMANCE_PLATEAU_RISK: {args.performance_share_pct}% performance/retail-media share risks WARC Multiplier Effect plateau without upper-funnel brand reach.")
+    if args.avg_frequency > 8.0 and dedup < 50.0:
+        blockers.append(f"OVER_TARGETED_FREQUENCY_WASTE: Narrow reach ({dedup}%) hit at {args.avg_frequency}x frequency wastes budget on the same small cohort.")
+    if args.retail_media_dba_match_score < 7:
+        warnings.append("RETAIL_DBA_DISCONNECT: Retail-media creatives do not visibly carry upper-funnel Distinctive Brand Assets — losing point-of-sale memory transfer.")
+    return {
+        "status": "FAIL" if blockers else ("WARN" if warnings else "PASS"),
+        "naive_reach_sum_pct": naive_sum,
+        "estimated_dedup_reach_pct": dedup,
+        "gate": "MEDIA_PLAN_SOUND" if not blockers else "CHALLENGE_MEDIA_PLAN",
+        "blockers": blockers, "warnings": warnings,
+    }
+
+
 # Peer-Reviewed Neuro-Advertising & Anti-Pseudoscience Gate
 # Grounded in Nelson-Field (2.5s / 1.5s DBA), Silberstein et al. (2020, Frontiers
 # in Neuroscience, FC5 Conceptual Closure r=0.52), Pieters et al. (2010, JM),
@@ -9711,6 +10136,431 @@ def cmd_geo_playbook(args: argparse.Namespace) -> Dict[str, Any]:
     return {"status": "PASS", "report": str(out)}
 
 
+# ----------------------------------------------- v5.8.0 Karbonat Full-Agency OS
+# Covers all 3 phases: (1) COO Ops / HHI / QBR / AI Rights Contract Governor,
+# (2) Talent Vampire / Triple-Bid / PPM / Sonic Audio / Turkish Verbal Studio,
+# (3) B2B2C Multi-Stakeholder Matrix / Media Attention Referee / Procurement
+#     Give-Get Room & Category Semiotic Codes.
+
+def cmd_agency_ops_hhi(args: argparse.Namespace) -> Dict[str, Any]:
+    """COO Marka Takımı Ops: Client Revenue Concentration (HHI + >20% fragility),
+    top-1 loss runway stress test, revision-fatigue & SPI 75% utilization / 15% EBITDA gate."""
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    revs: Dict[str, float] = {}
+    for entry in (args.client_rev or []):
+        if ":" not in entry:
+            raise WorkbenchError("INVALID_CLIENT_REV", f"Expected 'Client:Amount', got '{entry}'.")
+        c, val = entry.rsplit(":", 1)
+        revs[c.strip()] = float(val.strip())
+    if not revs:
+        raise WorkbenchError("NO_CLIENTS", "Provide at least one --client-rev 'Client:Amount'.")
+    total_rev = sum(revs.values())
+    if total_rev <= 0:
+        raise WorkbenchError("INVALID_REVENUE", "Total revenue must be > 0.")
+    shares = {c: round((v / total_rev) * 100.0, 2) for c, v in revs.items()}
+    hhi = round(sum(s * s for s in shares.values()), 1)  # 0..10000
+    top_client, top_share = max(shares.items(), key=lambda kv: kv[1])
+    remaining_rev = round(total_rev - revs[top_client], 2)
+    fixed_cost = float(args.monthly_fixed_cost or 0.0)
+    top1_surplus = round(remaining_rev - fixed_cost, 2) if fixed_cost > 0 else None
+
+    blockers: List[str] = []
+    warnings: List[str] = []
+    if top_share > 20.0:
+        blockers.append(f"CLIENT_CONCENTRATION_FRAGILITY: '{top_client}' is {top_share}% of agency revenue (>20% single-client fragility threshold; HHI={hhi}).")
+    if top1_surplus is not None and top1_surplus < 0:
+        blockers.append(f"TOP1_LOSS_DEFICIT: Losing '{top_client}' leaves a monthly deficit of {top1_surplus:,.2f} against fixed costs.")
+    if args.utilization_pct is not None and args.utilization_pct < 75.0:
+        warnings.append(f"SPI_UTILIZATION_LOW: Utilization {args.utilization_pct}% is below SPI healthy floor (75%; 2026 avg 67.6%).")
+    if args.ebitda_pct is not None and args.ebitda_pct < 15.0:
+        warnings.append(f"SPI_EBITDA_LOW: EBITDA {args.ebitda_pct}% is below healthy independent floor (15%; 2026 avg 9.9%).")
+    if args.revision_rounds is not None and args.revision_rounds > 3:
+        blockers.append(f"REVISION_CREEP_CHANGE_ORDER: {args.revision_rounds} revision rounds (>3 cap) — issue formal Change Order before next round.")
+    if args.weekend_overtime_weeks and args.weekend_overtime_weeks >= 2:
+        warnings.append(f"TURNOVER_RISK_SIGNAL: {args.weekend_overtime_weeks} consecutive overtime weeks threatens Karbonat's low-turnover Marka Takımı advantage (IPA 2025 creative turnover 27.6%).")
+
+    out = Path(args.output) if args.output else (state_dir / "COO_OPS_DASHBOARD.md")
+    lines = [
+        "# COO Marka Takımı Operations & Concentration Dashboard",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Total Monthly Revenue:** `{total_rev:,.2f}` | **HHI Concentration:** `{hhi}` | **Top Client:** `{top_client}` (`{top_share}%`)",
+        f"- **Top-1 Loss Stress Surplus:** `{top1_surplus:,.2f}`" if top1_surplus is not None else "- **Top-1 Loss Stress:** provide `--monthly-fixed-cost` to model cash buffer",
+        f"- **Ops Gate:** `{'OPS_HEALTHY' if not blockers else 'OPS_RED_ALERT'}`",
+    ]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {
+        "status": "FAIL" if blockers else ("WARN" if warnings else "PASS"),
+        "hhi": hhi, "top_client": top_client, "top_share_pct": top_share,
+        "top1_loss_surplus": top1_surplus, "shares": shares,
+        "blockers": blockers, "warnings": warnings, "report": str(out),
+    }
+
+
+def cmd_agency_qbr_shield(args: argparse.Namespace) -> Dict[str, Any]:
+    """Account Health & CMO Transition QBR Shield (ANA 7.3-8.1yr tenure vs $204k pitch cost)."""
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    proofs = [p.strip() for p in (args.value_proof or []) if p.strip()]
+    blockers: List[str] = []
+    warnings: List[str] = []
+    if args.senior_contacts < 3 and args.cmo_tenure_months >= 30:
+        blockers.append(f"CMO_TRANSITION_CHURN_RISK: Only {args.senior_contacts} senior contacts (<3) while CMO tenure is {args.cmo_tenure_months} months (>=30m transition zone) — single-champion risk.")
+    elif args.senior_contacts < 3:
+        warnings.append(f"THIN_RELATIONSHIP_DEPTH: Expand to >=3 senior client contacts (have {args.senior_contacts}).")
+    if len(proofs) < 5:
+        blockers.append(f"THIN_VALUE_LEDGER: QBR needs >=5 cold-readable 12-month commercial/brand proofs for an incoming CMO (have {len(proofs)}).")
+    out = Path(args.output) if args.output else (state_dir / "ACCOUNT_QBR_SHIELD.md")
+    lines = [
+        f"# Account Health & CMO Transition QBR Shield — {args.client.strip()}",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Senior Contacts:** `{args.senior_contacts}` | **CMO Tenure:** `{args.cmo_tenure_months}` months | **12-Month Value Proofs:** `{len(proofs)}/5`",
+        f"- **Retention Gate:** `{'RETENTION_SHIELDED' if not blockers else 'ACCOUNT_AT_RISK'}`",
+        "",
+        "## Cold-Readable Value Ledger",
+    ] + [f"- {p}" for p in proofs]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {
+        "status": "FAIL" if blockers else ("WARN" if warnings else "PASS"),
+        "gate": "RETENTION_SHIELDED" if not blockers else "ACCOUNT_AT_RISK",
+        "blockers": blockers, "warnings": warnings, "report": str(out),
+    }
+
+
+def cmd_agency_ai_contract_lint(args: argparse.Namespace) -> Dict[str, Any]:
+    """AI Rights, EU AI Act Article 50 (2 Aug 2026) & MSA Indemnity Contract Linter."""
+    fp = Path(args.file)
+    if not fp.is_file():
+        raise WorkbenchError("FILE_NOT_FOUND", f"Contract file not found: {fp}")
+    text = _fold(fp.read_text(encoding="utf-8", errors="replace"))
+    required_clauses = {
+        "ai_tool_disclosure": (r"(?:ai\s+tool|yapay\s+zeka\s+ara[cç]|synthetic\s+tool|generative\s+model)", "Missing AI tool disclosure clause."),
+        "indemnity_cap": (r"(?:cap(?:ped)?\s+(?:at|to)|tazminat\s+[uü]st\s+s[iı]n[iı]r|liability\s+limit|sorumluluk\s+s[iı]n[iı]r)", "Missing liability/indemnity cap (refuse uncapped AI indemnity)."),
+        "no_model_training": (r"(?:no\s+(?:model\s+)?training|model\s+e[gğ]itiminde\s+kullan[iı]lmayacak|zero\s+retention)", "Missing guarantee that client brand data will not train third-party models."),
+        "talent_clone_limit": (r"(?:voice|likeness|ses\s+ve\s+y[uü]z|klonlama|muvafakat)", "Missing actor/celebrity voice & likeness cloning scope/duration limit."),
+        "article50_labeling": (r"(?:article\s+50|madde\s+50|machine[- ]readable|makine\s+okunabilir|deepfake\s+(?:label|beyan)|ai\s+disclosure)", "Missing EU AI Act Art. 50 / TR synthetic labeling responsibility."),
+        "ai_revision_ip": (r"(?:copyright|telif\s+sahipli[gğ]i|ip\s+ownership|fikri\s+m[uü]lkiyet)", "Missing AI-assisted revision IP ownership boundary."),
+    }
+    missing = [msg for _, (pat, msg) in required_clauses.items() if not re.search(pat, text, re.I)]
+    if re.search(r"(?:unlimited\s+indemnit|s[iı]n[iı]rs[iı]z\s+tazminat|uncapped\s+liability)", text, re.I):
+        missing.insert(0, "UNCAPPED_INDEMNITY_DETECTED: Contract contains unlimited/uncapped indemnity — hard reject before signing.")
+    return {
+        "status": "PASS" if not missing else "FAIL",
+        "gate": "CONTRACT_SAFE" if not missing else "CONTRACT_RISK_BLOCKED",
+        "missing_count": len(missing),
+        "issues": missing,
+    }
+
+
+def cmd_price_procurement_room(args: argparse.Namespace) -> Dict[str, Any]:
+    """Procurement Negotiation Give-Get Room (extension to as-agency-pricing-architect):
+    bans unilateral discounts without scope/term/payment trade-offs and protects floor margin."""
+    orig = float(args.proposed_fee)
+    req_disc = float(args.requested_discount_pct)
+    floor_margin = float(args.floor_margin_pct)
+    delivery = float(args.delivery_cost)
+    discounted_fee = round(orig * (1.0 - req_disc / 100.0), 2)
+    margin_after = round(((discounted_fee - delivery) / max(1.0, discounted_fee)) * 100.0, 2)
+    gets = [g.strip() for g in (args.get_concession or []) if g.strip()]
+    blockers: List[str] = []
+    if req_disc > 0 and not gets:
+        blockers.append("UNILATERAL_DISCOUNT_BLOCKED: Never grant a procurement discount without a concrete Give-Get trade-off (scope trim, 24-month lock, 15-day payment, or case-study rights).")
+    if margin_after < floor_margin:
+        blockers.append(f"FLOOR_MARGIN_BREACHED: {req_disc}% discount drops margin to {margin_after}% (below {floor_margin}% floor) — cut deliverables proportionally instead of cutting rate.")
+    return {
+        "status": "PASS" if not blockers else "FAIL",
+        "gate": "GIVE_GET_APPROVED" if not blockers else "REJECT_UNILATERAL_DISCOUNT",
+        "discounted_fee": discounted_fee,
+        "margin_after_pct": margin_after,
+        "get_concessions": gets,
+        "blockers": blockers,
+    }
+
+
+def cmd_strat_semiotics_codes(args: argparse.Namespace) -> Dict[str, Any]:
+    """Category Visual & Cultural Semiotic Code Map (extension to as-brand-strategy-architect):
+    classifies Residual / Dominant / Emergent category codes to find Von Restorff whitespace."""
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    res = [x.strip() for x in (args.residual or []) if x.strip()]
+    dom = [x.strip() for x in (args.dominant or []) if x.strip()]
+    emg = [x.strip() for x in (args.emergent or []) if x.strip()]
+    if not (dom and emg):
+        raise WorkbenchError("INCOMPLETE_SEMIOTICS", "Provide at least one --dominant code (category cliché) and one --emergent code (ownable territory).")
+    out = Path(args.output) if args.output else (state_dir / "SEMIOTIC_CODES.md")
+    lines = [
+        f"# Category Semiotic & Cultural Code Map — {args.category.strip()}",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Residual Codes (Fading clichés):** {', '.join(res) or 'none logged'}",
+        f"- **Dominant Codes (Sea-of-Sameness traps to break):** {', '.join(dom)}",
+        f"- **Emergent Codes (Ownable whitespace territories):** {', '.join(emg)}",
+    ]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"status": "PASS", "dominant_count": len(dom), "emergent_count": len(emg), "report": str(out)}
+
+
+# ----------------------------------------------- as-talent-sonic-production
+# Covers Karbonat's celebrity/director hero films (Nesine, Pizza Lazza, atyarışı),
+# Triple-Bid production comparison, PPM lint, and award-winning Audio/Sonic craft
+# (Effie x System1 Cannes 2026 +75% profit / +81% trust / 9x SoundOut brand-name).
+
+def cmd_talent_vampire_check(args: argparse.Namespace) -> Dict[str, Any]:
+    """Celebrity Congruence & Vampire-Effect Gate (Scientific Reports Feb 2026; JAMS 46-study meta)."""
+    score = round(
+        (0.35 * args.brand_congruence * 10.0)
+        + (0.25 * (10 - min(10, args.other_brand_deals_12m * 2)) * 10.0)
+        + (0.20 * (10 - args.scandal_risk) * 10.0)
+        + (0.20 * (10 if args.idea_survives_without_celebrity else 2) * 10.0),
+        1,
+    )
+    blockers: List[str] = []
+    if not args.idea_survives_without_celebrity:
+        blockers.append("VAMPIRE_EFFECT_TRAP: Idea collapses without the celebrity — high risk of celebrity stealing brand memory (Scientific Reports Feb 2026).")
+    if args.brand_congruence < 6:
+        blockers.append("LOW_PRODUCT_CONGRUENCE: JAMS 46-study meta-analysis shows celebrity ROI drops near zero without strong brand-celebrity fit.")
+    if args.other_brand_deals_12m >= 4:
+        blockers.append(f"OVEREXPOSED_TALENT: {args.other_brand_deals_12m} brand deals in last 12 months dilutes attribution.")
+    if score < 60.0:
+        blockers.append(f"TALENT_SCORE_BELOW_60: Weighted fit score {score}/100 < 60 threshold.")
+    return {
+        "status": "PASS" if not blockers else "FAIL",
+        "talent": args.talent.strip(),
+        "brand": args.brand.strip(),
+        "fit_score": score,
+        "gate": "APPROVE_TALENT" if not blockers else "REJECT_VAMPIRE_RISK",
+        "blockers": blockers,
+    }
+
+
+def cmd_prod_triple_bid(args: argparse.Namespace) -> Dict[str, Any]:
+    """Normalize 2-3 production house JSON/CSV bids & flag >=20% outliers or missing rights."""
+    if len(args.bid_file or []) < 2:
+        raise WorkbenchError("INSUFFICIENT_BIDS", "Provide at least 2 --bid-file JSON files to compare.")
+    bids = []
+    for bf in args.bid_file:
+        p = Path(bf)
+        if not p.is_file():
+            raise WorkbenchError("FILE_NOT_FOUND", f"Bid file not found: {p}")
+        bids.append(json.loads(p.read_text(encoding="utf-8")))
+    keys = ("director", "dop", "casting", "set_art", "post_vfx", "music_rights", "producer_fee")
+    outliers: List[str] = []
+    missing_items: List[str] = []
+    totals = {}
+    for b in bids:
+        house = b.get("house", "Unknown")
+        totals[house] = sum(float(b.get(k, 0) or 0) for k in keys)
+        for k in ("music_rights", "revision_rounds_included"):
+            if b.get(k) in (None, 0, ""):
+                missing_items.append(f"{house}: missing or zero '{k}' — hidden cost trap.")
+    for k in keys:
+        vals = [float(b.get(k, 0) or 0) for b in bids if float(b.get(k, 0) or 0) > 0]
+        if len(vals) >= 2:
+            avg = sum(vals) / len(vals)
+            for b in bids:
+                v = float(b.get(k, 0) or 0)
+                if avg > 0 and abs(v - avg) / avg >= 0.20:
+                    outliers.append(f"{b.get('house')}.{k}: {v:,.0f} deviates >=20% from avg {avg:,.0f}")
+    return {
+        "status": "WARN" if (outliers or missing_items) else "PASS",
+        "totals": totals,
+        "outliers_20pct": outliers,
+        "missing_scope_traps": missing_items,
+    }
+
+
+def cmd_prod_ppm_lint(args: argparse.Namespace) -> Dict[str, Any]:
+    """Pre-Production Meeting (PPM) Mandatory Sign-Off Linter."""
+    checks = {
+        "cast_options_locked": args.cast_options_locked,
+        "usage_rights_duration_media": args.usage_rights_locked,
+        "product_beauty_shot_sec_locked": args.beauty_shot_locked,
+        "audio_vo_plan_locked": args.audio_plan_locked,
+        "ai_synthetic_consent_cleared": args.ai_consent_cleared,
+    }
+    missing = [k for k, ok in checks.items() if not ok]
+    return {
+        "status": "PASS" if not missing else "FAIL",
+        "gate": "PPM_CLEARED_FOR_SHOOT" if not missing else "PPM_HOLD_MISSING_SIGNOFFS",
+        "missing": missing,
+    }
+
+
+def cmd_sonic_audio_audit(args: argparse.Namespace) -> Dict[str, Any]:
+    """Audio, Radio & Sonic Branding Gate (Effie x System1 Cannes 2026 +75% profit;
+    SoundOut 9x brand-name sonic logo; Turkish 30s radio pacing 60-75 words)."""
+    script = args.script.strip()
+    words = re.findall(r"[a-zA-Z0-9çğıöşüÇĞİÖŞÜ]+", script)
+    wc = len(words)
+    dur = max(5, int(args.duration_sec))
+    max_words = round(dur * 2.5)  # 75 words for 30s Turkish radio
+    brand_folded = _fold(args.brand)
+    folded_words = [_fold(w) for w in words]
+    brand_mentions = sum(1 for w in folded_words if brand_folded in w)
+    first_10s_idx = max(1, round(len(folded_words) * min(1.0, 10.0 / dur)))
+    brand_early = any(brand_folded in w for w in folded_words[:first_10s_idx])
+    blockers: List[str] = []
+    warnings: List[str] = []
+    if wc > max_words:
+        blockers.append(f"AUDIO_OVERPACKED_PACING: {wc} words in {dur}s exceeds {max_words}-word ceiling (2.5 words/sec) — rushed radio kills processing fluency.")
+    if brand_mentions == 0:
+        blockers.append(f"NO_BRAND_NAME_IN_AUDIO: Brand '{args.brand}' never spoken — SoundOut 2025 shows brand-name sonic cues are 9x more effective.")
+    elif not brand_early:
+        blockers.append(f"LATE_BRAND_MENTION: '{args.brand}' does not appear in the first 10s — risking zero attribution.")
+    if not args.sonic_hook_first_5s:
+        warnings.append("MISSING_5S_SONIC_HOOK: Add an unmistakable acoustic/SFX hook in the opening 5 seconds.")
+    if not args.brand_name_in_sonic_logo:
+        warnings.append("SONIC_LOGO_OPPORTUNITY: Pairing brand name with melodic sonic logo boosts long-term recall 9x (SoundOut).")
+    return {
+        "status": "FAIL" if blockers else ("WARN" if warnings else "PASS"),
+        "word_count": wc, "max_words": max_words, "brand_mentions": brand_mentions,
+        "brand_in_first_10s": brand_early,
+        "gate": "AUDIO_READY" if not blockers else "REWRITE_AUDIO_SCRIPT",
+        "blockers": blockers, "warnings": warnings,
+    }
+
+
+# ----------------------------------------------- as-turkish-copy-verbal-studio
+# Dedicated Copywriter Desk: persistent verbal-identity.json per brand, OOH 7-word
+# limit, Turkish cliché ratio (>15% FAIL), regulated-category claim pre-filter.
+
+VERBAL_DIR = "verbal_identities"
+TR_COPY_CLICHES = (
+    "essiz", "yenilikci", "hayatiniza deger", "fark yaratan", "en iyisi", "mukemmel deneyim",
+    "sinirlari asan", "gelecegi sekillendiren", "kalitenin adresi", "vazgecilmez", "guvenilir cozum",
+)
+REGULATED_CLAIM_RE = re.compile(
+    r"(?:kesin\s+kazanc|garanti\s+kazan|hastaligi\s+iyilestir|anne\s+sutunden\s+(?:iyi|ustun)|%100\s+tedavi|sifir\s+risk)",
+    re.I,
+)
+
+
+def cmd_copy_verbal_init(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    vdir = state_dir / VERBAL_DIR
+    vdir.mkdir(parents=True, exist_ok=True)
+    slug = _brand_slug(args.brand)
+    path = vdir / f"{slug}.json"
+    profile = {
+        "brand": args.brand.strip(), "addressing": args.addressing,
+        "tone": args.tone.strip(),
+        "banned_cliches": [c.strip() for c in (args.ban_cliche or []) if c.strip()],
+        "regulated_category": args.regulated_category,
+        "updated_at": utc_now_iso(),
+    }
+    save_json(path, profile)
+    return {"status": "OK", "brand": profile["brand"], "path": str(path)}
+
+
+def cmd_copy_lint(args: argparse.Namespace) -> Dict[str, Any]:
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    prof = {}
+    if args.brand:
+        p = state_dir / VERBAL_DIR / f"{_brand_slug(args.brand)}.json"
+        if p.is_file():
+            prof = load_json(p, {})
+    text = args.copy_text.strip()
+    folded = _fold(text)
+    words = re.findall(r"[a-z0-9çğıöşü]+", folded)
+    wc = max(1, len(words))
+    cliche_list = list(TR_COPY_CLICHES) + [_fold(c) for c in prof.get("banned_cliches", [])]
+    hits = [c for c in cliche_list if c and c in folded]
+    cliche_word_count = sum(len(c.split()) for c in hits)
+    cliche_pct = round((cliche_word_count / wc) * 100.0, 1)
+    blockers: List[str] = []
+    if args.format == "ooh" and wc > 7:
+        blockers.append(f"OOH_WORD_LIMIT_EXCEEDED: Billboard/OOH copy has {wc} words (hard cap: 7 words for 2-second comprehension).")
+    if cliche_pct > 15.0:
+        blockers.append(f"CLICHE_RATIO_OVER_15PCT: {cliche_pct}% cliché noise ({', '.join(hits)}) — rewrite with concrete Turkish idiom/contrast.")
+    if REGULATED_CLAIM_RE.search(folded):
+        blockers.append("REGULATED_CLAIM_BLOCKED: Prohibited medical/baby-formula/guaranteed-betting claim detected — fails RÖK & 6502.")
+    return {
+        "status": "PASS" if not blockers else "FAIL",
+        "format": args.format, "word_count": wc, "est_read_sec": round(wc / 2.5, 1),
+        "cliche_hits": hits, "cliche_pct": cliche_pct,
+        "gate": "COPY_APPROVED" if not blockers else "COPY_REWRITE_REQUIRED",
+        "blockers": blockers,
+    }
+
+
+# ----------------------------------------------- as-stakeholder-media-architect
+# Covers Karbonat's B2B2C building-materials/fintech stakeholder chain (Egepen,
+# Kuzeyboru, Payten) + COM-B barrier check + Cross-Media / Retail Media Referee.
+
+def cmd_b2b2c_matrix_check(args: argparse.Namespace) -> Dict[str, Any]:
+    """Multi-Stakeholder B2B2C Message Matrix & COM-B Behavior-Barrier Gate."""
+    state_dir = ensure_state_dir(Path(args.state_dir))
+    rows = []
+    for raw in (args.stakeholder or []):
+        parts = [x.strip() for x in raw.split("|")]
+        if len(parts) < 3:
+            raise WorkbenchError("INVALID_STAKEHOLDER", f"Use 'Role|ProofPoint|Channel', got '{raw}'.")
+        rows.append({"role": parts[0], "proof": parts[1], "channel": parts[2]})
+    blockers: List[str] = []
+    warnings: List[str] = []
+    if len(rows) < 3:
+        blockers.append(f"INCOMPLETE_DECISION_CHAIN: B2B2C matrix requires >=3 decision stakeholders (e.g. consumer, installer/usta, dealer/bayi; have {len(rows)}).")
+    if any(not r["proof"] or not r["channel"] for r in rows):
+        blockers.append("EMPTY_STAKEHOLDER_PROOF_OR_CHANNEL: Every stakeholder must have a concrete proof point and channel.")
+    if args.behavior_barrier == "opportunity" and args.proposed_tactic == "awareness-film-only":
+        blockers.append("COM_B_BARRIER_MISMATCH: Problem is an Opportunity barrier (distribution/price/installer friction) — an awareness-film-only tactic will fail without dealer/channel enablement.")
+    out = Path(args.output) if args.output else (state_dir / "B2B2C_STAKEHOLDER_MATRIX.md")
+    lines = [
+        f"# B2B2C Multi-Stakeholder & Behavior Architecture — {args.brand.strip()}",
+        "",
+        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "",
+        f"- **Unified Brand Promise:** {args.brand_promise.strip()}",
+        f"- **COM-B Barrier:** `{args.behavior_barrier}` | **Tactic:** `{args.proposed_tactic}` | **Gate:** `{'MATRIX_VALID' if not blockers else 'MATRIX_GAPS_BLOCKED'}`",
+        "",
+        "| Stakeholder | Role-Specific Proof Point | Primary Channel |",
+        "|---|---|---|",
+    ] + [f"| {r['role']} | {r['proof']} | {r['channel']} |" for r in rows]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {
+        "status": "FAIL" if blockers else ("WARN" if warnings else "PASS"),
+        "gate": "MATRIX_VALID" if not blockers else "MATRIX_GAPS_BLOCKED",
+        "stakeholders": rows, "blockers": blockers, "warnings": warnings, "report": str(out),
+    }
+
+
+def cmd_media_attention_referee(args: argparse.Namespace) -> Dict[str, Any]:
+    """Cross-Media, CTV & Retail Media Referee (deduplication >100% check, narrow-targeting
+    plateau alert per WARC Multiplier Effect 2025, and upper-to-retail DBA coherence)."""
+    ch_reach: Dict[str, float] = {}
+    for entry in (args.channel_reach or []):
+        if ":" not in entry:
+            raise WorkbenchError("INVALID_CHANNEL_REACH", f"Expected 'Channel:ReachPct', got '{entry}'.")
+        ch, pct = entry.rsplit(":", 1)
+        ch_reach[ch.strip().lower()] = float(pct.strip())
+    if not ch_reach:
+        raise WorkbenchError("NO_CHANNELS", "Provide --channel-reach 'tv:65' etc.")
+    naive_sum = round(sum(ch_reach.values()), 1)
+    # Sainsbury / independent deduplicated reach estimate: 1 - prod(1 - r_i)
+    dedup = round((1.0 - math.prod(max(0.0, 1.0 - min(1.0, r / 100.0)) for r in ch_reach.values())) * 100.0, 1)
+    blockers: List[str] = []
+    warnings: List[str] = []
+    if args.claimed_total_reach_pct is not None and args.claimed_total_reach_pct > 100.0:
+        blockers.append(f"REACH_OVER_100_DEDUP_ERROR: Media plan naively summed channel reach to {args.claimed_total_reach_pct}% (>100%) without deduplication (est. net reach ~{dedup}%).")
+    elif args.claimed_total_reach_pct is not None and args.claimed_total_reach_pct > dedup + 15.0:
+        warnings.append(f"INFLATED_REACH_CLAIM: Plan claims {args.claimed_total_reach_pct}% vs Sainsbury net estimate {dedup}% — demand deduplication methodology.")
+    if args.performance_share_pct > 65.0:
+        warnings.append(f"PERFORMANCE_PLATEAU_RISK: {args.performance_share_pct}% performance/retail-media share risks WARC Multiplier Effect plateau without upper-funnel brand reach.")
+    if args.avg_frequency > 8.0 and dedup < 50.0:
+        blockers.append(f"OVER_TARGETED_FREQUENCY_WASTE: Narrow reach ({dedup}%) hit at {args.avg_frequency}x frequency wastes budget on the same small cohort.")
+    if args.retail_media_dba_match_score < 7:
+        warnings.append("RETAIL_DBA_DISCONNECT: Retail-media creatives do not visibly carry upper-funnel Distinctive Brand Assets — losing point-of-sale memory transfer.")
+    return {
+        "status": "FAIL" if blockers else ("WARN" if warnings else "PASS"),
+        "naive_reach_sum_pct": naive_sum,
+        "estimated_dedup_reach_pct": dedup,
+        "gate": "MEDIA_PLAN_SOUND" if not blockers else "CHALLENGE_MEDIA_PLAN",
+        "blockers": blockers, "warnings": warnings,
+    }
+
+
 # ------------------------------------------------------------ playbooks
 # Orchestration without a state machine: pre-composed skill chains for the
 # recurring work shapes. Each step names the skill, what it contributes, and
@@ -10111,6 +10961,37 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
             {"skill": "as-geo-share-of-model",
              "does": "emit GEO_SHARE_OF_MODEL.md C-suite retainer roadmap (geo-playbook)",
              "gate": "geo-playbook PASS"},
+        ],
+    },
+    "produce-hero-film": {
+        "purpose": "End-to-end Karbonat hero film & audio production chain: celebrity vampire check -> Turkish copy & sonic pacing -> triple-bid normalization -> PPM sign-off -> AI contract lint",
+        "steps": [
+            {"skill": "as-talent-sonic-production",
+             "does": "run celebrity congruence/vampire gate (talent-vampire-check) and sonic/radio pacing audit (sonic-audio-audit)",
+             "gate": "APPROVE_TALENT and AUDIO_READY"},
+            {"skill": "as-turkish-copy-verbal-studio",
+             "does": "lint hero script & OOH headlines against brand verbal-identity.json and regulated claim rules (copy-lint)",
+             "gate": "COPY_APPROVED"},
+            {"skill": "as-talent-sonic-production",
+             "does": "normalize 3 production-house bids (prod-triple-bid) and verify PPM mandatory sign-offs (prod-ppm-lint)",
+             "gate": "PPM_CLEARED_FOR_SHOOT"},
+            {"skill": "as-agency-president",
+             "does": "lint client MSA & talent AI cloning clauses via agency-ai-contract-lint",
+             "gate": "CONTRACT_SAFE"},
+        ],
+    },
+    "defend-account-ops": {
+        "purpose": "Protect Karbonat's 7.3yr independent tenure & low-turnover Marka Takımı: COO HHI/burnout check -> QBR CMO transition shield -> procurement Give-Get room",
+        "steps": [
+            {"skill": "as-agency-president",
+             "does": "audit client revenue HHI (>20% fragility), SPI utilization/EBITDA & revision creep (agency-ops-hhi)",
+             "gate": "no unaddressed OPS_RED_ALERT"},
+            {"skill": "as-agency-president",
+             "does": "verify >=3 senior contacts & >=5 cold-readable value proofs for CMO transition protection (agency-qbr-shield)",
+             "gate": "RETENTION_SHIELDED"},
+            {"skill": "as-agency-pricing-architect",
+             "does": "if procurement demands discounts, enforce Give-Get trade-offs & floor margin (price-procurement-room)",
+             "gate": "GIVE_GET_APPROVED"},
         ],
     },
 }
@@ -10858,6 +11739,43 @@ SKILL_ROUTES: Dict[str, Dict[str, Any]] = {
         "stop_rule": "geo-proof-check blocks legacy keyword stuffing (>4.5% density) and requires multi-engine verification (conversational vs citation-first AI engines share only ~11% domains)",
         "also_consider": ["as-brand-strategy-architect", "as-wide-search", "as-newbiz-chemistry-radar"],
     },
+    "as-talent-sonic-production": {
+        "wants": "Audit celebrity vampire risk, normalize Triple-Bid production quotes, lint PPM sign-offs & score Turkish radio/sonic branding assets",
+        "wants_tr": "Ünlü vampir etkisi testi, 3 yapım şirketi teklif kıyaslama (Triple-Bid), PPM çekim öncesi denetimi ve radyo/jingle sonic branding kontrolü",
+        "core": "1) Gate celebrity fit & vampire risk (talent-vampire-check). 2) Audit radio/audio pacing & early brand mention (sonic-audio-audit). 3) Normalize 3 production bids (prod-triple-bid) & verify PPM sign-offs (prod-ppm-lint).",
+        "triggers": ["celebrity fit", "vampire effect", "triple bid", "production bid", "ppm checklist",
+                     "sonic branding", "radio script", "jingle", "ünlü seçimi", "vampir etkisi",
+                     "yapım teklifi", "prodüksiyon teklifi", "radyo spotu", "ses logosu", "ppm kontrol"],
+        "read": ["SKILL.md", "references/talent-production-and-sonic.md"],
+        "template": "templates/production-ppm-brief.md",
+        "first_command": "talent-vampire-check --talent \"...\" --brand \"...\" --brand-congruence 8 --other-brand-deals-12m 1 --scandal-risk 2 --idea-survives-without-celebrity",
+        "stop_rule": "Never greenlight celebrity fees if talent-vampire-check returns REJECT_VAMPIRE_RISK or shoot if prod-ppm-lint fails",
+        "also_consider": ["as-creative-director-review", "as-turkish-copy-verbal-studio", "as-agency-president"],
+    },
+    "as-turkish-copy-verbal-studio": {
+        "wants": "Copywriter desk: persistent Turkish verbal-identity.json per brand, OOH 7-word cap, >15% cliché linter & regulated-claim safety pre-filter",
+        "wants_tr": "Metin yazarı masası: markaya özel Türkçe sözlü kimlik, açıkhava 7 kelime sınırı, %15 klişe tarayıcısı ve regüle iddia güvenlik kapısı",
+        "core": "1) Pin brand addressing (sen/siz), tone & banned clichés (copy-verbal-init). 2) Lint TV/Reels/OOH/social copy for pacing, cliché ratio & regulated claims (copy-lint). 3) Rewrite flagged lines until copy-lint returns COPY_APPROVED.",
+        "triggers": ["copywriter", "verbal identity", "turkish copy", "ooh headline", "slogan",
+                     "metin yazarı", "reklam metni", "sözlü kimlik", "açıkhava başlığı", "klişe tarama", "metin kontrol"],
+        "read": ["SKILL.md", "references/turkish-verbal-craft.md"],
+        "template": "templates/verbal-identity.md",
+        "first_command": "copy-verbal-init --brand \"...\" --addressing sen --tone \"...\" --regulated-category none",
+        "stop_rule": "copy-lint must return COPY_APPROVED (OOH <=7 words, cliché <=15%, zero prohibited regulated claims)",
+        "also_consider": ["as-talent-sonic-production", "as-turkey-risk-shield", "as-brand-strategy-architect"],
+    },
+    "as-stakeholder-media-architect": {
+        "wants": "B2B2C multi-stakeholder message matrix (consumer/usta/bayi/mimar), COM-B behavior-barrier gate & cross-media/retail-media reach referee",
+        "wants_tr": "Çok paydaşlı B2B2C mesaj matrisi (ev sahibi/usta/mimar/bayi), COM-B davranış bariyeri ve perakende medya / CTV erişim hakemi",
+        "core": "1) Validate >=3 decision stakeholders + COM-B barrier match (b2b2c-matrix-check). 2) Audit media agency plans for >100% deduplication errors, frequency waste & retail-media DBA coherence (media-attention-referee). 3) Resolve all blocked gaps before client media sign-off.",
+        "triggers": ["b2b2c", "stakeholder matrix", "com-b", "behavior barrier", "retail media", "media plan audit",
+                     "deduplication", "perakende medya", "medya planı denetle", "çok paydaşlı", "usta bayi", "davranış bariyeri"],
+        "read": ["SKILL.md", "references/b2b2c-and-media-referee.md"],
+        "template": "templates/b2b2c-stakeholder-matrix.md",
+        "first_command": "b2b2c-matrix-check --brand \"...\" --brand-promise \"...\" --behavior-barrier opportunity --proposed-tactic integrated-channel-enablement --stakeholder \"Ev Sahibi|...|TV\" --stakeholder \"Usta|...|Dealer\" --stakeholder \"Bayi|...|B2B\"",
+        "stop_rule": "b2b2c-matrix-check rejects awareness-film-only tactics on Opportunity barriers; media-attention-referee blocks naive >100% reach sums",
+        "also_consider": ["as-brand-strategy-architect", "as-cfo-effectiveness-lab", "as-geo-share-of-model"],
+    },
 }
 
 _WORD_START = r"(?<![a-z0-9çğıöşüâîû])"
@@ -10912,6 +11830,18 @@ def _route_prompt(prompt: str) -> List[Dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 INTENT_RULES: List[Dict[str, Any]] = [
+    {"intent": "talent_sonic_production", "skill": "as-talent-sonic-production", "advisory_mode": None,
+     "patterns": ["celebrity fit", "vampire effect", "triple bid", "production bid", "ppm checklist",
+                  "sonic branding", "radio script", "ünlü seçimi", "yapım teklifi", "radyo spotu", "ses logosu"],
+     "means": "audit celebrity vampire risk, normalize triple production bids, lint PPM and check sonic/radio pacing"},
+    {"intent": "turkish_copy_verbal_studio", "skill": "as-turkish-copy-verbal-studio", "advisory_mode": None,
+     "patterns": ["copywriter", "verbal identity", "turkish copy", "ooh headline", "metin yazarı",
+                  "reklam metni", "sözlü kimlik", "açıkhava başlığı", "metin kontrol"],
+     "means": "govern brand verbal identity and lint Turkish OOH/TV/social copy for clichés and regulated claims"},
+    {"intent": "stakeholder_media_architect", "skill": "as-stakeholder-media-architect", "advisory_mode": None,
+     "patterns": ["b2b2c", "stakeholder matrix", "com-b", "retail media", "media plan audit",
+                  "perakende medya", "medya planı denetle", "çok paydaşlı", "usta bayi"],
+     "means": "validate B2B2C stakeholder matrices, COM-B barriers and cross-media/retail-media reach deduplication"},
     {"intent": "idea_divergence", "skill": "as-idea-divergence-engine", "advisory_mode": None,
      "patterns": ["goldenberg", "bisociation", "divergent ideation", "creative territories", "mode collapse",
                   "yaratıcı fikir üret", "özgün fikir", "klişe kır", "fikir çeşitliliği"],
@@ -13010,6 +13940,105 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--concrete-remediation", dest="concrete_remediation")
     p.add_argument("--output")
     p.set_defaults(func=cmd_tr_crisis_playbook)
+
+    # ---- v5.8 Full-Agency OS: COO Ops, QBR Shield, AI Contracts, Talent/Prod/Sonic, Copywriter & B2B2C/Media
+    p = sub.add_parser("agency-ops-hhi", help="COO Marka Takimi Ops: HHI concentration (>20% alert), top-1 loss stress, SPI utilization/EBITDA & revision creep")
+    p.add_argument("--client-rev", action="append", required=True, dest="client_rev")
+    p.add_argument("--monthly-fixed-cost", type=float, dest="monthly_fixed_cost")
+    p.add_argument("--utilization-pct", type=float, dest="utilization_pct")
+    p.add_argument("--ebitda-pct", type=float, dest="ebitda_pct")
+    p.add_argument("--revision-rounds", type=int, dest="revision_rounds")
+    p.add_argument("--weekend-overtime-weeks", type=int, default=0, dest="weekend_overtime_weeks")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_agency_ops_hhi)
+
+    p = sub.add_parser("agency-qbr-shield", help="Account Health & CMO Transition QBR Shield (>=3 contacts & >=5 value proofs)")
+    p.add_argument("--client", required=True)
+    p.add_argument("--senior-contacts", type=int, required=True, dest="senior_contacts")
+    p.add_argument("--cmo-tenure-months", type=int, required=True, dest="cmo_tenure_months")
+    p.add_argument("--value-proof", action="append", dest="value_proof")
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_agency_qbr_shield)
+
+    p = sub.add_parser("agency-ai-contract-lint", help="EU AI Act Art. 50 & MSA AI Rights / Indemnity Contract Linter")
+    p.add_argument("--file", required=True)
+    p.set_defaults(func=cmd_agency_ai_contract_lint)
+
+    p = sub.add_parser("price-procurement-room", help="Procurement Give-Get Negotiation Room (blocks unilateral discounts & margin floor breaches)")
+    p.add_argument("--proposed-fee", type=float, required=True, dest="proposed_fee")
+    p.add_argument("--requested-discount-pct", type=float, required=True, dest="requested_discount_pct")
+    p.add_argument("--delivery-cost", type=float, required=True, dest="delivery_cost")
+    p.add_argument("--floor-margin-pct", type=float, default=20.0, dest="floor_margin_pct")
+    p.add_argument("--get-concession", action="append", dest="get_concession")
+    p.set_defaults(func=cmd_price_procurement_room)
+
+    p = sub.add_parser("strat-semiotics-codes", help="Map Residual / Dominant / Emergent category visual & cultural semiotic codes")
+    p.add_argument("--category", required=True)
+    p.add_argument("--residual", action="append")
+    p.add_argument("--dominant", action="append", required=True)
+    p.add_argument("--emergent", action="append", required=True)
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_strat_semiotics_codes)
+
+    p = sub.add_parser("talent-vampire-check", help="Celebrity Congruence & Vampire-Effect Gate (Scientific Reports Feb 2026; JAMS 46-study meta)")
+    p.add_argument("--talent", required=True)
+    p.add_argument("--brand", required=True)
+    p.add_argument("--brand-congruence", type=int, required=True, dest="brand_congruence")
+    p.add_argument("--other-brand-deals-12m", type=int, default=0, dest="other_brand_deals_12m")
+    p.add_argument("--scandal-risk", type=int, default=2, dest="scandal_risk")
+    p.add_argument("--idea-survives-without-celebrity", action="store_true", dest="idea_survives_without_celebrity")
+    p.set_defaults(func=cmd_talent_vampire_check)
+
+    p = sub.add_parser("prod-triple-bid", help="Normalize 2-3 production-house JSON bids & flag >=20% outliers or missing rights")
+    p.add_argument("--bid-file", action="append", required=True, dest="bid_file")
+    p.set_defaults(func=cmd_prod_triple_bid)
+
+    p = sub.add_parser("prod-ppm-lint", help="Pre-Production Meeting (PPM) mandatory creative, rights & AI consent linter")
+    p.add_argument("--cast-options-locked", action="store_true", dest="cast_options_locked")
+    p.add_argument("--usage-rights-locked", action="store_true", dest="usage_rights_locked")
+    p.add_argument("--beauty-shot-locked", action="store_true", dest="beauty_shot_locked")
+    p.add_argument("--audio-plan-locked", action="store_true", dest="audio_plan_locked")
+    p.add_argument("--ai-consent-cleared", action="store_true", dest="ai_consent_cleared")
+    p.set_defaults(func=cmd_prod_ppm_lint)
+
+    p = sub.add_parser("sonic-audio-audit", help="Audio, Radio & Sonic Asset Gate (Turkish 30s 60-75w pacing, 10s brand mention & SoundOut 9x sonic logo)")
+    p.add_argument("--brand", required=True)
+    p.add_argument("--duration-sec", type=int, default=30, dest="duration_sec")
+    p.add_argument("--script", required=True)
+    p.add_argument("--sonic-hook-first-5s", action="store_true", dest="sonic_hook_first_5s")
+    p.add_argument("--brand-name-in-sonic-logo", action="store_true", dest="brand_name_in_sonic_logo")
+    p.set_defaults(func=cmd_sonic_audio_audit)
+
+    p = sub.add_parser("copy-verbal-init", help="Create persistent brand verbal-identity.json (addressing sen/siz, tone, banned clichés, regulated category)")
+    p.add_argument("--brand", required=True)
+    p.add_argument("--addressing", choices=("sen", "siz"), default="sen")
+    p.add_argument("--tone", required=True)
+    p.add_argument("--ban-cliche", action="append", dest="ban_cliche")
+    p.add_argument("--regulated-category", dest="regulated_category", default="none")
+    p.set_defaults(func=cmd_copy_verbal_init)
+
+    p = sub.add_parser("copy-lint", help="Lint Turkish OOH (<=7w), TV/Reels/social copy for >15% cliché noise & prohibited regulated claims")
+    p.add_argument("--brand")
+    p.add_argument("--format", choices=("ooh", "tv-reels", "social", "radio"), default="social")
+    p.add_argument("--copy-text", required=True, dest="copy_text")
+    p.set_defaults(func=cmd_copy_lint)
+
+    p = sub.add_parser("b2b2c-matrix-check", help="Validate B2B2C multi-stakeholder message matrix & COM-B behavior-barrier match")
+    p.add_argument("--brand", required=True)
+    p.add_argument("--brand-promise", required=True, dest="brand_promise")
+    p.add_argument("--behavior-barrier", required=True, dest="behavior_barrier", choices=("capability", "opportunity", "motivation"))
+    p.add_argument("--proposed-tactic", required=True, dest="proposed_tactic", choices=("awareness-film-only", "integrated-channel-enablement", "price-trial-incentive"))
+    p.add_argument("--stakeholder", action="append", required=True)
+    p.add_argument("--output")
+    p.set_defaults(func=cmd_b2b2c_matrix_check)
+
+    p = sub.add_parser("media-attention-referee", help="Audit media plans for >100% reach deduplication errors, narrow-targeting frequency waste & retail-media DBA coherence")
+    p.add_argument("--channel-reach", action="append", required=True, dest="channel_reach")
+    p.add_argument("--claimed-total-reach-pct", type=float, dest="claimed_total_reach_pct")
+    p.add_argument("--performance-share-pct", type=float, default=40.0, dest="performance_share_pct")
+    p.add_argument("--avg-frequency", type=float, default=3.5, dest="avg_frequency")
+    p.add_argument("--retail-media-dba-match-score", type=int, default=8, dest="retail_media_dba_match_score")
+    p.set_defaults(func=cmd_media_attention_referee)
 
     p = sub.add_parser("prompt-fix",
                        help="Understand a raw prompt: normalize it, classify the intent, "

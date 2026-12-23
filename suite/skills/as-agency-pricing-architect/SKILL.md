@@ -22,6 +22,7 @@ Protect **Karbonat's Agency Gross Income (AGI)** and net margin in the AI era & 
 2. **Solve the AI Efficiency Paradox** with `$WB price-ai-options --client "..." --legacy-monthly-fee N --ai-hours-reduction-pct N --currency TRY|USD|EUR` to quantify hourly revenue loss and generate Blair Enns' 3-option value ladder.
 3. **Stage High-Inflation Turkish MSA Guardrails** with `$WB price-inflation-msa --client "..." --base-monthly-fee N --annual-tufe-pct N --annual-fx-pct N --cadence semi-annual|quarterly`.
 4. **Emit the 30–60 Day Renewal Brief** via `$WB price-renegotiate --client "..." --notice-days 45 --delivered-outcomes "..." --value-rationale "..."` (`PRICING_ARCHITECTURE.md`). Mechanically blocks (`INTERNAL_COST_EXCUSE_BLOCKED`, exit 2) if internal rent/salary/overhead excuses appear.
+5. **Run the Procurement Give-Get Room** via `$WB price-procurement-room --proposed-fee N --requested-discount-pct N --delivery-cost N --floor-margin-pct 20 --get-concession "..."` (blocks unilateral discounts or floor-margin breaches).
 
 ## References & Templates
 - Read [references/ai-era-agency-pricing.md](references/ai-era-agency-pricing.md) for AMI 55/25/20 AGI math, Blair Enns value-pricing options, and Turkish high-inflation MSA clauses.

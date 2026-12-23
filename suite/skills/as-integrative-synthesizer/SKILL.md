@@ -1,6 +1,6 @@
 ---
 name: as-integrative-synthesizer
-description: Use for synthesize ideas, integrative thinking, hidden gem, hybrid concept, fikir sentezle, strateji sentezle, iki fikri birleştir. A+B->C synthesis & anti-compromise gate; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+description: Use for synthesize ideas, hidden gem, hybrid concept, fikir sentezle, strateji sentezle. A+B->C anti-compromise gate; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 license: Apache-2.0
 compatibility: claude-desktop, cowork, claude-code, codex, zcode, cursor, opencode
 metadata:

@@ -62,7 +62,7 @@ class WorkbenchTestCase(unittest.TestCase):
 
 class TestVersionAndContract(WorkbenchTestCase):
     def test_version_is_current(self):
-        self.assertEqual(workbench.VERSION, "5.7.0")
+        self.assertEqual(workbench.VERSION, "5.8.0")
 
     def test_v21_subcommands_still_exist(self):
         """Every v2.1 subcommand must keep working with the same name (backward compatibility)."""
@@ -1585,7 +1585,7 @@ class TestLoadSkills(WorkbenchTestCase):
     def test_list_dumps_every_route_with_triggers(self):
         data = self.ok("load-skills", "--list")
         routes = data["routes"]
-        self.assertEqual(len(routes), 39)
+        self.assertEqual(len(routes), 42)
         by_skill = {r["skill"]: r for r in routes}
         self.assertTrue(by_skill["as-local-advisor"]["fallback"])
         self.assertFalse(by_skill["as-deep-research"]["fallback"])
@@ -2301,7 +2301,7 @@ class TestNewPlaybooksAndExcerpt(WorkbenchTestCase):
         pbs = self.ok("playbook-list")
         names = {p["name"] for p in pbs["playbooks"]}
         self.assertTrue({"forge-idea", "stress-test-strategy", "evolve-and-run"}.issubset(names))
-        self.assertEqual(len(names), 20)
+        self.assertEqual(len(names), 22)
         show = self.ok("playbook-show", "--name", "forge-idea")
         self.assertIn("as-skill-evolve", show["rendered"])
         self.assertIn("as-grill-improve", show["rendered"])
@@ -2972,6 +2972,117 @@ class TestKarbonatEdition(WorkbenchTestCase):
         self.assertEqual(cok["crisis_playbook"]["gate"], "SAFE_TO_PUBLISH")
         self.assertIn("from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
                       Path(cok["crisis_playbook"]["report"]).read_text(encoding="utf-8"))
+
+    def test_v58_full_agency_os_coo_contracts_talent_sonic_copy_and_b2b2c_media(self):
+        # Phase 1: COO HHI (>20% fragility), QBR CMO Shield & EU AI Act Art. 50 Contract Linter
+        hhi_fail, code = run_wb(
+            self.state, "agency-ops-hhi",
+            "--client-rev", "GiantBrand:350000", "--client-rev", "BrandB:200000", "--client-rev", "BrandC:150000",
+            "--monthly-fixed-cost", "400000", "--utilization-pct", "68", "--ebitda-pct", "10", "--revision-rounds", "4",
+        )
+        self.assertEqual(code, 2)
+        self.assertTrue(any("CLIENT_CONCENTRATION_FRAGILITY" in b for b in hhi_fail["blockers"]))
+        self.assertTrue(any("TOP1_LOSS_DEFICIT" in b for b in hhi_fail["blockers"]))
+        self.assertTrue(any("REVISION_CREEP_CHANGE_ORDER" in b for b in hhi_fail["blockers"]))
+
+        qbr_fail, code = run_wb(self.state, "agency-qbr-shield", "--client", "LegacyBrand",
+                                "--senior-contacts", "2", "--cmo-tenure-months", "34", "--value-proof", "Award 1")
+        self.assertEqual(code, 2)
+        self.assertTrue(any("CMO_TRANSITION_CHURN_RISK" in b for b in qbr_fail["blockers"]))
+        self.assertTrue(any("THIN_VALUE_LEDGER" in b for b in qbr_fail["blockers"]))
+
+        bad_msa = Path(self.tmp.name) / "bad_msa.txt"
+        bad_msa.write_text("Agency provides unlimited indemnity for all creative work.", encoding="utf-8")
+        cfail, code = run_wb(self.state, "agency-ai-contract-lint", "--file", str(bad_msa))
+        self.assertEqual(code, 2)
+        self.assertGreaterEqual(cfail["missing_count"], 6)
+        good_msa = Path(self.tmp.name) / "good_msa.txt"
+        good_msa.write_text(
+            "AI tool disclosure attached. Liability cap at 12 months fees. Zero retention and no model training on brand data. "
+            "Actor voice and likeness scope limited to 12 months. EU AI Act Article 50 machine-readable AI disclosure managed by agency. "
+            "Copyright and IP ownership of AI revisions transfer upon full payment.",
+            encoding="utf-8",
+        )
+        self.assertEqual(self.ok("agency-ai-contract-lint", "--file", str(good_msa))["gate"], "CONTRACT_SAFE")
+
+        # Phase 2: Celebrity Vampire, Triple-Bid, PPM, Sonic Audio & Turkish Copywriter Studio
+        vfail, code = run_wb(self.state, "talent-vampire-check", "--talent", "Overexposed Star", "--brand", "TestBrand",
+                             "--brand-congruence", "4", "--other-brand-deals-12m", "5", "--scandal-risk", "6")
+        self.assertEqual(code, 2)
+        self.assertEqual(vfail["gate"], "REJECT_VAMPIRE_RISK")
+        vok = self.ok("talent-vampire-check", "--talent", "Cem Gelinoglu", "--brand", "Nesine",
+                      "--brand-congruence", "8", "--other-brand-deals-12m", "1", "--scandal-risk", "2",
+                      "--idea-survives-without-celebrity")
+        self.assertEqual(vok["gate"], "APPROVE_TALENT")
+
+        b1 = Path(self.tmp.name) / "bid1.json"
+        b2 = Path(self.tmp.name) / "bid2.json"
+        b1.write_text(json.dumps({"house": "AlphaFilm", "director": 100000, "dop": 50000, "music_rights": 25000, "revision_rounds_included": 2}), encoding="utf-8")
+        b2.write_text(json.dumps({"house": "BetaFilm", "director": 180000, "dop": 50000, "music_rights": 0, "revision_rounds_included": 0}), encoding="utf-8")
+        tb = self.ok("prod-triple-bid", "--bid-file", str(b1), "--bid-file", str(b2))
+        self.assertGreaterEqual(len(tb["outliers_20pct"]), 1)
+        self.assertGreaterEqual(len(tb["missing_scope_traps"]), 1)
+
+        pfail, code = run_wb(self.state, "prod-ppm-lint", "--cast-options-locked")
+        self.assertEqual(code, 2)
+        self.assertEqual(self.ok("prod-ppm-lint", "--cast-options-locked", "--usage-rights-locked",
+                                 "--beauty-shot-locked", "--audio-plan-locked", "--ai-consent-cleared")["gate"], "PPM_CLEARED_FOR_SHOOT")
+
+        afail, code = run_wb(self.state, "sonic-audio-audit", "--brand", "Pimapen", "--duration-sec", "30",
+                             "--script", " ".join(["kelime"] * 85))
+        self.assertEqual(code, 2)
+        self.assertEqual(self.ok("sonic-audio-audit", "--brand", "Pimapen", "--duration-sec", "30",
+                                 "--script", "Pimapen ile sehir sessize alinir, evinizde huzur baslar. Pimapen.",
+                                 "--sonic-hook-first-5s", "--brand-name-in-sonic-logo")["gate"], "AUDIO_READY")
+
+        self.ok("copy-verbal-init", "--brand", "Egepen", "--addressing", "siz",
+                "--tone", "Architectural clarity", "--ban-cliche", "hayatiniza deger")
+        clfail, code = run_wb(self.state, "copy-lint", "--brand", "Egepen", "--format", "ooh",
+                              "--copy-text", "Essiz yenilikci hayatiniza deger katan pencere ile kesin kazanc firsati hemen simdi")
+        self.assertEqual(code, 2)
+        self.assertTrue(any("OOH_WORD_LIMIT_EXCEEDED" in b for b in clfail["blockers"]))
+        self.assertTrue(any("CLICHE_RATIO_OVER_15PCT" in b for b in clfail["blockers"]))
+        self.assertTrue(any("REGULATED_CLAIM_BLOCKED" in b for b in clfail["blockers"]))
+        self.assertEqual(self.ok("copy-lint", "--brand", "Egepen", "--format", "ooh",
+                                 "--copy-text", "Egepen ile gurultu tartismaya kapali.")["gate"], "COPY_APPROVED")
+
+        # Phase 3: B2B2C Stakeholder Matrix, Media Referee, Procurement Give-Get & Semiotics
+        bfail, code = run_wb(
+            self.state, "b2b2c-matrix-check", "--brand", "Egepen", "--brand-promise", "Silence & thermal seal",
+            "--behavior-barrier", "opportunity", "--proposed-tactic", "awareness-film-only",
+            "--stakeholder", "Ev Sahibi|Sessizlik|TV", "--stakeholder", "Usta|Kolay montaj|Bayi",
+        )
+        self.assertEqual(code, 2)
+        self.assertTrue(any("INCOMPLETE_DECISION_CHAIN" in b for b in bfail["blockers"]))
+        self.assertTrue(any("COM_B_BARRIER_MISMATCH" in b for b in bfail["blockers"]))
+        self.assertEqual(self.ok(
+            "b2b2c-matrix-check", "--brand", "Egepen", "--brand-promise", "Silence & thermal seal",
+            "--behavior-barrier", "opportunity", "--proposed-tactic", "integrated-channel-enablement",
+            "--stakeholder", "Ev Sahibi|Sessizlik|TV", "--stakeholder", "Usta|Kolay montaj|Bayi",
+            "--stakeholder", "Mimar|Akustik veri|B2B",
+        )["gate"], "MATRIX_VALID")
+
+        mfail, code = run_wb(self.state, "media-attention-referee", "--channel-reach", "tv:65",
+                             "--channel-reach", "digital:55", "--claimed-total-reach-pct", "120")
+        self.assertEqual(code, 2)
+        self.assertTrue(any("REACH_OVER_100_DEDUP_ERROR" in b for b in mfail["blockers"]))
+        self.assertEqual(self.ok("media-attention-referee", "--channel-reach", "tv:65", "--channel-reach", "digital:55",
+                                 "--claimed-total-reach-pct", "84", "--performance-share-pct", "40",
+                                 "--avg-frequency", "4.0", "--retail-media-dba-match-score", "9")["gate"], "MEDIA_PLAN_SOUND")
+
+        prfail, code = run_wb(self.state, "price-procurement-room", "--proposed-fee", "100000",
+                              "--requested-discount-pct", "20", "--delivery-cost", "70000", "--floor-margin-pct", "20")
+        self.assertEqual(code, 2)
+        self.assertEqual(self.ok("price-procurement-room", "--proposed-fee", "100000", "--requested-discount-pct", "10",
+                                 "--delivery-cost", "65000", "--floor-margin-pct", "20",
+                                 "--get-concession", "24-month retainer lock")["gate"], "GIVE_GET_APPROVED")
+
+        sem = self.ok("strat-semiotics-codes", "--category", "PVC Windows",
+                      "--residual", "Blueprints", "--dominant", "Smiling family by sunny window",
+                      "--emergent", "Urban decibel silence ritual")
+        self.assertEqual(sem["status"], "PASS")
+        pbs = {x["name"] for x in self.ok("playbook-list")["playbooks"]}
+        self.assertTrue({"produce-hero-film", "defend-account-ops"}.issubset(pbs))
 
 
 if __name__ == "__main__":

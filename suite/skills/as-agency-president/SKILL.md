@@ -1,6 +1,6 @@
 ---
 name: as-agency-president
-description: Use for agency president, pitch go no-go, retainer profitability, Marka Takımı, ajans başkanı, konkür, ekip doluluk. ROI pitch gate, retainer burn & Brand Team guard; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+description: Use for agency president, pitch gate, retainer, COO HHI, QBR, AI contract, ajans başkanı, konkür; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:
@@ -47,6 +47,11 @@ Independent agencies rarely die from a lack of creative ideas — they bleed fro
 
 4. **Render the executive dashboard (`agency-brief`).**
    Compiles all evaluated pitches, retainers, and Brand Teams into `PRESIDENT_DESK.md`.
+
+5. **COO Operations, CMO Transition QBR & EU AI Act Art. 50 Contract Shield:**
+   - `$WB agency-ops-hhi` — Client revenue HHI (`>20%` fragility), top-1 loss deficit stress test, SPI utilization/EBITDA & `>3` revision-round Change Order gate.
+   - `$WB agency-qbr-shield` — Account retention guard (`>=3` senior contacts & `>=5` cold-readable 12-month proofs before CMO turnover).
+   - `$WB agency-ai-contract-lint --file msa.txt` — Lints 6 mandatory AI/indemnity/EU AI Act Art. 50 clauses and blocks uncapped indemnity.
 
 ## Stop rules
 

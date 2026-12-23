@@ -1,9 +1,9 @@
-# Cenk'in Masası — 2 Dakikada Başlangıç Rehberi (Karbonat Edition v5.7.0)
+# Cenk'in Masası — 2 Dakikada Başlangıç Rehberi (Karbonat Full-Agency OS v5.8.0)
 
 > **🎄 from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year! ✨**
 
 Sevgili Cenk,  
-Bu paket, **Karbonat'ın DNA'sı** (*Marka Takımı*, 4 hizmet sütunu, 189 ödüllü *Ödül Müzesi*, hibrit AI prodüksiyon felsefesi ve *"proje bazlı konkura kesinlikle katılmıyoruz"* kırmızı çizgisi) üzerine kurulmuş **39 çevrimdışı uzman skill, 161 komut ve 20 playbook** içeren kişisel **Ajans Başkanı & Head of Strategy** işletim sistemin.
+Bu paket, **Karbonat'ın DNA'sı** (*Marka Takımı*, 4 hizmet sütunu, 189 ödüllü *Ödül Müzesi*, hibrit AI prodüksiyon felsefesi ve *"proje bazlı konkura kesinlikle katılmıyoruz"* kırmızı çizgisi) üzerine kurulmuş **42 çevrimdışı uzman skill, 174 komut ve 22 playbook** içeren eksiksiz **Full-Agency İşletim Sistemin** (**President · COO · CSO · Creative Director · Ajans Prodüktörü · Metin Yazarı**).
 
 Hiçbir ek API anahtarına, pahalı holding SaaS'ına veya kurumsal portala gerek yok — **Claude Desktop / Cowork**, Claude Code, Codex veya Cursor'da doğrudan Türkçe yazman yeterli.
 
@@ -16,7 +16,7 @@ Hiçbir ek API anahtarına, pahalı holding SaaS'ına veya kurumsal portala gere
    /plugin marketplace add https://github.com/mturacode/cenk-local-advisor
    /plugin install cenk-local-advisor@cenk-local-advisor
    ```
-2. **Claude Desktop / Cowork:** GitHub Releases sayfasından `cenk-local-advisor-v5.7.0.zip` dosyasını indirip doğrudan yükle.
+2. **Claude Desktop / Cowork:** GitHub Releases sayfasından `cenk-local-advisor-v5.8.0.zip` dosyasını indirip doğrudan yükle.
 
 ---
 
@@ -51,6 +51,12 @@ Hiçbir ek API anahtarına, pahalı holding SaaS'ına veya kurumsal portala gere
 
 ### 10. Proaktif CMO Tanışma Toplantısı + Yapay Zeka Arama (GEO / Share of Model™)
 > *"Yeni atanan bir perakende CMO'su için kategori körlüğü (Sea of Sameness) analizi yap, Karbonat'ın 189 ödüllü arşivinden en uygun 3 vakayı eşleştir, ücretsiz fikir vermeden 1 sayfalık CMO Kapı-Açıcı hazırla ve markanın ChatGPT/Gemini/Claude Share-of-Model™ GEO fırsatını ekle."*
+
+### 11. Ünlü Vampir Etkisi, Triple-Bid Yapım Teklifi, PPM & Radyo/Sonic Denetimi
+> *"Yeni reklam filmimizdeki ünlü adayını vampir etkisi ve marka uyumuna göre puanla, 3 yapım şirketinin teklifini Triple-Bid ile kıyaslayıp %20 üstü sapmaları çıkar, PPM listesini denetle ve 30 saniyelik Türkçe radyo spotumuzu 60-75 kelime + ilk 10 sn marka adı kuralına göre test et."*
+
+### 12. COO Konsantrasyon (HHI), QBR CMO Kalkanı, AI Sözleşme & Satınalma Odası
+> *"Ajansın müşteri gelir dağılımında %20 üstü tek müşteri kırılganlığını (HHI) ve en büyük müşteri kaybı nakit stres testini çalıştır; 32 aylık CMO hesabımızı QBR kalkanından geçir; AB AI Act Madde 50 sözleşmemizi tara ve satınalmanın %15 indirim talebine Give-Get pazarlık masası kur."*
 
 ---
 

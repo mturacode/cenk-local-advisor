@@ -1,8 +1,8 @@
-# cenk-local-advisor 5.7.0 (Karbonat Founder, Agency President & Head of Strategy — Claude Desktop Edition)
+# cenk-local-advisor 5.8.0 (Karbonat Full-Agency OS — Claude Desktop Edition)
 
 > **from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!**
 
-A provider-neutral advisory, brand-strategy, ideation, synthesis, GEO, effectiveness, Turkey-risk, agency-pricing & creative system tailored for **Cenk Gümüşçüoğlu** (Founder, Agency President & **Head of Strategy** at **[Karbonat](https://karbonat.com)**; IAB Türkiye Board Member) — **39 skills + 20 playbooks** built for **Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor, OpenCode, and any AGENTS.md-compatible agent**.
+A provider-neutral Full-Agency Operating System (President · COO · CSO · Creative Director · Agency Producer · Copywriter) tailored for **Cenk Gümüşçüoğlu** (Founder, Agency President & **Head of Strategy** at **[Karbonat](https://karbonat.com)**; IAB Türkiye Board Member) — **42 skills + 22 playbooks** built for **Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor, OpenCode, and any AGENTS.md-compatible agent**.
 
 The suite depends on no search vendor, no API key, and no MCP server. When web access is needed, it uses only the search and fetch tools your host already provides. All ledger, scoring, audit and verification work is done by a single standard-library Python file (`workbench.py`) that runs offline and deterministically.
 
@@ -57,6 +57,9 @@ Built on the user's own `workbench.py` and `tools/generate_shared.py`. The v2.1 
 | `as-strategy-concept-comparator` | Debiased 3–6 concept/strategy comparison via position-swapped pairwise tournament, Bradley-Terry MLE, Pugh Matrix, Wardley & WWHTBT | `cmp-open`, `cmp-add`, `cmp-match`, `cmp-rank` |
 | `as-integrative-synthesizer` | A + B → verified Hybrid Concept C via Martin & Riel Hidden Gem / Double Down / Decomposition + Anti-Compromise Circuit Breaker | `syn-open`, `syn-draft`, `syn-verify`, `syn-report` |
 | `as-geo-share-of-model` | Multi-engine AI Search Visibility (GEO/AEO Share-of-Model™) audit & Princeton KDD 2024 proof-block optimizer | `geo-audit`, `geo-proof-check`, `geo-playbook` |
+| `as-talent-sonic-production` | CD & Producer desk: celebrity vampire-effect gate, Triple-Bid production normalizer, PPM linter & Turkish radio/sonic branding studio | `talent-vampire-check`, `prod-triple-bid`, `prod-ppm-lint`, `sonic-audio-audit` |
+| `as-turkish-copy-verbal-studio` | Copywriter desk: persistent Turkish `verbal-identity.json`, OOH 7-word cap, >15% cliché linter & regulated-claim safety pre-filter | `copy-verbal-init`, `copy-lint` |
+| `as-stakeholder-media-architect` | CSO B2B2C multi-stakeholder message matrix (consumer/usta/bayi), COM-B behavior gate & cross-media/retail-media reach referee | `b2b2c-matrix-check`, `media-attention-referee` |
 | `as-local-debug` | A bug in a file you name; at most 2 hypotheses | `debug-hypothesis`, `scope-read --debug-scope`, `debug-report` |
 | `as-data-analysis` | A data file you name; every number traceable to a logged command | `data-register`, `data-finding`, `data-gap`, `data-report` |
 | `as-web-search` | Quick verified answers with 1-3 sources | host search/fetch tools + optional ledger |
@@ -99,6 +102,8 @@ that must pass before the next step starts:
 - **reprice-ai-retainer** — AI-era & high-inflation retainer repricing: AMI 55/25/20 AGI audit → Blair Enns 3-option AI-velocity ladder + TÜFE/FX MSA → pricing red-team → value-anchored renewal brief
 - **diverge-compare-synthesize** — Global-leapfrog ideation-to-synthesis pipeline: Goldenberg 6/16 divergence → position-swapped Bradley-Terry/Pugh comparison → verified A+B→C integrative synthesis → Turkey Risk Shield
 - **win-ai-search-geo** — High-margin GEO/AEO retainer chain: brand strategy CEPs → 4-engine Share-of-Model™ audit & Princeton proof-block linter → C-suite earned-consensus roadmap
+- **produce-hero-film** — Karbonat hero film & audio production chain: celebrity vampire check → Turkish copy & sonic pacing → Triple-Bid normalization → PPM sign-off → EU AI Act contract lint
+- **defend-account-ops** — Protect Karbonat's 7.3yr tenure & low-turnover Marka Takımı: COO HHI concentration & burnout check → QBR CMO transition shield → procurement Give-Get room
 
 A gate that fails stops the chain — fix the gate or explicitly record why the step is skipped. A skipped gate, silently, is the difference between a pipeline and a vibe.
 
@@ -258,13 +263,13 @@ Every command returns JSON. Exit codes: `0` = OK/PASS (doctor's WARN is also `0`
 
 ```
 local-advisor-suite/
-├── workbench.py               # the single runtime (161 subcommands)
+├── workbench.py               # the single runtime (174 subcommands)
 ├── install.py                 # project/global install for 6 hosts, manifest, uninstall
 ├── AGENTS.template.md         # rules block for Codex/ZCode/OpenCode/generic ({{WORKBENCH}})
 ├── CLAUDE.template.md         # rules block for Claude Code
 ├── CURSOR_RULE.template.mdc   # always-on Cursor rule
 ├── CURSOR_COMMAND.template.md # per-skill Cursor command generator input
-├── skills/<39 skills>/        # SKILL.md, references/, templates/, examples/, agents/, scripts/
+├── skills/<42 skills>/        # SKILL.md, references/, templates/, examples/, agents/, scripts/
 ├── references/ templates/     # shared layer (generate_shared.py writes it)
 ├── .claude-plugin/ .zcode-plugin/ .codex-plugin/ .agents/plugins/   # plugin and marketplace manifests
 ├── plugin.json                # portable Agent Plugins manifest (Codex)

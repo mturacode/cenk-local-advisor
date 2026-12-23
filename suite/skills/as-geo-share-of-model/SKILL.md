@@ -1,6 +1,6 @@
 ---
 name: as-geo-share-of-model
-description: Use for Share of Model, GEO audit, AEO, AI search visibility, agentic commerce, yapay zeka arama, ChatGPT görünürlük. Multi-engine audit & Princeton GEO check; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+description: Use for Share of Model, GEO, AEO, AI search visibility, yapay zeka arama. Multi-engine audit & Princeton GEO check; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 license: Apache-2.0
 compatibility: claude-desktop, cowork, claude-code, codex, zcode, cursor, opencode
 metadata:

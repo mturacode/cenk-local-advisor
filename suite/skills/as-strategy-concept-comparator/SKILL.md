@@ -1,6 +1,6 @@
 ---
 name: as-strategy-concept-comparator
-description: Use for compare concepts, compare strategies, Bradley-Terry, Pugh matrix, WWHTBT, fikir karşılaştır, strateji karşılaştır. Position-swapped tournament & Pugh ranking; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+description: Use for compare concepts, Bradley-Terry, Pugh matrix, WWHTBT, fikir/strateji karşılaştır. Position-swapped ranking; from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
 license: Apache-2.0
 compatibility: claude-desktop, cowork, claude-code, codex, zcode, cursor, opencode
 metadata:

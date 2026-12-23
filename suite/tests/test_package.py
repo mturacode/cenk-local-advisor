@@ -22,6 +22,7 @@ EXPECTED_SKILLS = {
     "as-award-jury-simulator", "as-brand-strategy-architect", "as-newbiz-chemistry-radar",
     "as-cfo-effectiveness-lab", "as-turkey-risk-shield", "as-agency-pricing-architect",
     "as-idea-divergence-engine", "as-strategy-concept-comparator", "as-integrative-synthesizer", "as-geo-share-of-model",
+    "as-talent-sonic-production", "as-turkish-copy-verbal-studio", "as-stakeholder-media-architect",
 }
 
 FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.S)
@@ -120,6 +121,9 @@ class TestSkillLayer(unittest.TestCase):
             "as-strategy-concept-comparator": {"debiased-comparison-protocol.md"},
             "as-integrative-synthesizer": {"integrative-synthesis-protocol.md"},
             "as-geo-share-of-model": {"geo-share-of-model-guide.md"},
+            "as-talent-sonic-production": {"talent-production-and-sonic.md"},
+            "as-turkish-copy-verbal-studio": {"turkish-verbal-craft.md"},
+            "as-stakeholder-media-architect": {"b2b2c-and-media-referee.md"},
         }
         for skill, refs in required.items():
             for ref in refs:
@@ -163,6 +167,9 @@ class TestSkillLayer(unittest.TestCase):
             ("as-strategy-concept-comparator", "concept-comparison.md"),
             ("as-integrative-synthesizer", "integrative-synthesis.md"),
             ("as-geo-share-of-model", "geo-share-of-model.md"),
+            ("as-talent-sonic-production", "production-ppm-brief.md"),
+            ("as-turkish-copy-verbal-studio", "verbal-identity.md"),
+            ("as-stakeholder-media-architect", "b2b2c-stakeholder-matrix.md"),
         ]
         for skill, tpl in pairs:
             self.assertTrue((ROOT / "skills" / skill / "templates" / tpl).is_file(),
@@ -216,7 +223,7 @@ class TestSharedLayer(unittest.TestCase):
             self.assertTrue(p.is_file(), f"missing {mf}")
             json.loads(p.read_text(encoding="utf-8"))  # must parse
         plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual(plugin["version"], "5.7.0")
+        self.assertEqual(plugin["version"], "5.8.0")
         self.assertEqual(plugin["name"], "cenk-local-advisor")
         # Claude Code auto-discovers skills/ at the plugin root; a manifest `skills`
         # key would only *add* directories and double-register the skills.
@@ -248,8 +255,8 @@ class TestSharedLayer(unittest.TestCase):
                              "marketplace entry name and plugin manifest name disagree")
             skills_dir = plugin_dir / "skills"
             skill_mds = sorted(skills_dir.glob("*/SKILL.md"))
-            self.assertGreaterEqual(len(skill_mds), 39,
-                                    "plugin ships fewer than the expected 39 skills")
+            self.assertGreaterEqual(len(skill_mds), 42,
+                                    "plugin ships fewer than the expected 42 skills")
 
     def test_every_skill_md_documents_the_runtime(self):
         """Every SKILL.md must tell the agent how to resolve $WB — the note is what
@@ -275,12 +282,12 @@ class TestVersionConsistency(unittest.TestCase):
     def test_versions_align_everywhere(self):
         import workbench
         import install
-        self.assertEqual(workbench.VERSION, "5.7.0")
-        self.assertEqual(install.VERSION, "5.7.0")
+        self.assertEqual(workbench.VERSION, "5.8.0")
+        self.assertEqual(install.VERSION, "5.8.0")
         gen = (ROOT / "tools" / "generate_shared.py").read_text(encoding="utf-8")
-        self.assertIn('VERSION = "5.7.0"', gen)
+        self.assertIn('VERSION = "5.8.0"', gen)
         plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual(plugin["version"], "5.7.0")
+        self.assertEqual(plugin["version"], "5.8.0")
         manifest_like = (ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8")
         # The advertised skill count must track the skills that actually ship,
         # and every skill directory must be in the generator registry — a skill
@@ -366,7 +373,7 @@ class TestVersionConsistency(unittest.TestCase):
             proc = subprocess.run([sys.executable, str(ROOT / script), "--version"],
                                   capture_output=True, text=True, timeout=60)
             self.assertEqual(proc.returncode, 0)
-            self.assertIn("5.7.0", proc.stdout + proc.stderr)
+            self.assertIn("5.8.0", proc.stdout + proc.stderr)
 
 
 class TestDocs(unittest.TestCase):

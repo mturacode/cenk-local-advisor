@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.8.0 — Full-Agency OS Complete (President · COO · CSO · CD · Producer · Copywriter) (2026-12-23)
+
+> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*
+
+Completes all 3 phases of the Karbonat role-based audit across President, COO, CSO, Creative Director, Agency Producer, and Copywriter desks (**42 skills, 174 subcommands, 22 playbooks**):
+
+- **`as-talent-sonic-production`** (`talent-vampire-check`, `prod-triple-bid`, `prod-ppm-lint`, `sonic-audio-audit`): celebrity congruence & Vampire-Effect gate (*Scientific Reports* Feb 2026; *JAMS* 46-study meta), 3-house Triple-Bid outlier/hidden-rights normalizer, mandatory PPM linter, and Turkish 30s radio/sonic branding auditor (**Effie × System1 Cannes 2026** `+75%` profit; **SoundOut 9×**).
+- **`as-turkish-copy-verbal-studio`** (`copy-verbal-init`, `copy-lint`): persistent brand `verbal-identity.json`, OOH 7-word cap, `>15%` Turkish cliché linter, and regulated-claim pre-filter.
+- **`as-stakeholder-media-architect`** (`b2b2c-matrix-check`, `media-attention-referee`): B2B2C multi-stakeholder chain (`ev sahibi / usta / mimar / bayi`) with COM-B barrier matching + Sainsbury cross-media reach deduplication & retail-media DBA referee.
+- **High-Leverage Extensions Inside Existing Skills:**
+  - `as-agency-president`: `agency-ops-hhi` (COO HHI `>20%` fragility, top-1 loss stress, SPI utilization/EBITDA, revision creep), `agency-qbr-shield` (CMO transition protection: `>=3` contacts & `>=5` value proofs), `agency-ai-contract-lint` (EU AI Act Art. 50 & uncapped-indemnity blocker).
+  - `as-agency-pricing-architect`: `price-procurement-room` (Give-Get negotiation gate blocking unilateral discounts & floor-margin breaches).
+  - `as-brand-strategy-architect`: `strat-semiotics-codes` (Residual / Dominant / Emergent category code mapping).
+- **2 new playbooks** (`produce-hero-film`, `defend-account-ops` — 22 total) + updated Turkish Gift Guide & HTML Gift Card.
+
 ## 5.7.0 — Advertising Neuroscience, Local Brand Brain, Revision Triage, Active Crisis Desk & Turkish Gift Guide (2026-12-23)
 
 > *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*

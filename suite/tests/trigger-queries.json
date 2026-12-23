@@ -457,6 +457,39 @@
     "Check RÖK Madde 23/A influencer disclosure tags",
     "Pack this coding session into a handoff"
    ]
+  },
+  "as-talent-sonic-production": {
+   "should_trigger": [
+    "Run a celebrity vampire-effect check and normalize three production house Triple-Bid quotes",
+    "Bu 30 saniyelik Turkce radyo spotu ve ses logosu icin tempo kontrolu ile PPM denetimi yap",
+    "Audit celebrity congruence for our new hero TV film and verify sonic branding early mention"
+   ],
+   "near_miss": [
+    "Audit our client MSA for uncapped AI indemnity clauses",
+    "Score this campaign on the Effie Türkiye rubric"
+   ]
+  },
+  "as-turkish-copy-verbal-studio": {
+   "should_trigger": [
+    "Create a Turkish verbal identity sheet and lint our OOH billboard headline for 7-word limit and cliché ratio",
+    "Metin yazari masasi: bu acikhava basligi ve sosyal medya reklam metnini klise ve regule iddia acisindan tara",
+    "Check our brand verbal identity copy tone and banned category clichés before client review"
+   ],
+   "near_miss": [
+    "Compare three production house film bids in JSON",
+    "Review my Python backend pull request"
+   ]
+  },
+  "as-stakeholder-media-architect": {
+   "should_trigger": [
+    "Build a B2B2C multi-stakeholder message matrix for homeowner, installer usta and dealer bayi with COM-B check",
+    "Medya ajansindan gelen TV, CTV ve perakende medya planini deduplication ve erisim acisindan denetle",
+    "Audit this cross-media plan for over-targeted frequency waste and retail-media DBA coherence"
+   ],
+   "near_miss": [
+    "Calculate our agency HHI single-client revenue concentration",
+    "Analyze sales.csv monthly revenue totals"
+   ]
   }
  }
 }

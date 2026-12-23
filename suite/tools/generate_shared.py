@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS_DIR = ROOT / "skills"
-VERSION = "5.7.0"
+VERSION = "5.8.0"
 
 
 def write_file(path: Path, content: str) -> None:
@@ -53,7 +53,7 @@ def generate_shared_files() -> None:
                 "name": "cenk-local-advisor",
                 "displayName": "Cenk Local Advisor (Karbonat Edition)",
                 "version": VERSION,
-                "description": "39 portable advisory, strategy, ideation, synthesis, GEO, effectiveness, Turkey-risk, pricing & visual design skills for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat Founder, Agency President & Head of Strategy Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                "description": "42 portable Full-Agency OS skills (President, COO, CSO, CD, Producer, Copywriter) for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat Founder, Agency President & Head of Strategy Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
                 "author": {"name": "Turac (mturacode)"},
                 "license": "Apache-2.0",
             },
@@ -69,7 +69,7 @@ def generate_shared_files() -> None:
             {
                 "name": "cenk-local-advisor",
                 "version": VERSION,
-                "description": "39 portable advisory, strategy, ideation, synthesis, GEO, effectiveness, Turkey-risk, pricing & visual design skills for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat Founder, Agency President & Head of Strategy Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+                "description": "42 portable Full-Agency OS skills (President, COO, CSO, CD, Producer, Copywriter) for Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor and OpenCode — tailored for Karbonat Founder, Agency President & Head of Strategy Cenk Gumuscuoglu — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
                 "skills": "./skills/",
             },
             indent=2,
@@ -954,6 +954,9 @@ SKILL_INTERFACES = {
     "as-strategy-concept-comparator": ("Strategy & Concept Comparator", "Debiased side-by-side comparison via position-swapped pairwise tournaments, Bradley-Terry MLE, Pugh Matrix, Wardley & WWHTBT — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
     "as-integrative-synthesizer": ("Integrative Synthesizer", "A + B -> verified Hybrid Concept C via Martin & Riel Hidden Gem / Double Down / Decomposition + Anti-Compromise Circuit Breaker — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
     "as-geo-share-of-model": ("GEO Share-of-Model™ Strategy", "Multi-engine AI Search Visibility audit (ChatGPT/Answer-Engine/Gemini/Claude) & Princeton KDD 2024 proof-block optimizer — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
+    "as-talent-sonic-production": ("Talent, Production & Sonic Studio", "Celebrity vampire-effect gate, Triple-Bid production normalization, PPM linter & Turkish radio/sonic branding studio — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
+    "as-turkish-copy-verbal-studio": ("Turkish Copy & Verbal Studio", "Copywriter desk: persistent verbal-identity.json, OOH 7-word cap, >15% cliché linter & regulated-claim safety pre-filter — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
+    "as-stakeholder-media-architect": ("B2B2C Stakeholder & Media Referee", "Multi-stakeholder B2B2C message matrix, COM-B behavior-barrier gate & cross-media/retail-media reach deduplication referee — from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!"),
 }
 
 FRONTMATTER_DESC_RE = re.compile(r"^description:\s*(.+)$", re.M)

@@ -1,6 +1,6 @@
 ---
 name: as-data-analysis
-description: Use for data analysis, analyze CSV/TSV/JSON/logs, veri analizi, analiz et, kaç satır. Pins dataset by SHA-256, logs every number with its re-runnable method, declares gaps and lints unledgered numbers before rendering ANALYSIS.md.
+description: Use for CSV/TSV/JSON/log data analysis, veri analizi. SHA-256 dataset pin, traceable computation ledger & ANALYSIS.md.
 license: Apache-2.0
 compatibility: claude-code, codex, zcode, cursor, opencode
 metadata:
