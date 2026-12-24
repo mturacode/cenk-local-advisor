@@ -189,7 +189,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
-VERSION = "5.8.0"
+VERSION = "5.9.0"
 DEFAULT_STATE_DIR = ".local-workbench"
 MAX_FILE_BYTES = 512 * 1024  # 512 KB cap for scoped local file reads
 MAX_SCAN_FILES = 200
@@ -431,6 +431,149 @@ def check_public_ip(hostname: str) -> None:
 # ============================================================================
 # Subcommand Implementations
 # ============================================================================
+
+
+WAYFINDER_SCENARIOS: List[Dict[str, Any]] = [
+    {
+        "id": "start",
+        "title": "İlk kullanım / Yolumu kaybettim",
+        "keywords": ["basla", "ilk", "nasil", "kayboldum", "bilmiyorum", "yardim", "rehber", "karisik", "prompt", "start", "lost", "help", "guide"],
+        "playbook": "decide",
+        "reason": "Önce ne istediğini netleştirip dağınık talebi temiz bir karara veya plana çevirerek başla.",
+        "skills": ["as-prompt-fixer", "as-question-contract", "as-local-advisor"],
+        "starter_prompt_tr": "Nereden başlayacağımı bilmiyorum. Şu anki durumum: [2 cümle yaz]. Önce soruyu netleştir, sonra bana en uygun playbook ve skill sırasını öner.",
+    },
+    {
+        "id": "pitch",
+        "title": "Konkür / Yeni müşteri kazanma",
+        "keywords": ["konkur", "pitch", "yeni musteri", "rfp", "cmo", "sunum", "teklif", "kazan", "deck", "newbiz"],
+        "playbook": "win-pitch",
+        "reason": "Karbonat kuralı: önce Go/No-Go ROI kapısından geç, sonra brief'i parçalayıp sunumu ve kırmızı takım testini kur.",
+        "skills": ["as-agency-president", "as-brief-deconstructor", "as-pitch-deck-craft", "as-newbiz-chemistry-radar"],
+        "starter_prompt_tr": "Yeni bir konkur daveti geldi: [marka / tahmini yıllık fee / rakip sayısı]. Önce Go/No-Go ROI kapısını çalıştır, uygunsa brief'i ayır ve sunum iskeletini kur.",
+    },
+    {
+        "id": "strategy",
+        "title": "Marka stratejisi, CFO bütçe & GEO",
+        "keywords": ["strateji", "cfo", "butce", "cep", "dba", "marka", "geo", "aeo", "b2b2c", "usta", "bayi", "mimar", "medya", "perakende", "esov", "ipa"],
+        "playbook": "architect-brand",
+        "reason": "Marka mimarisi, CFO bütçe savunması, çok paydaşlı B2B2C veya AI arama görünürlüğü (GEO) için doğru rota.",
+        "skills": ["as-brand-strategy-architect", "as-cfo-effectiveness-lab", "as-stakeholder-media-architect", "as-geo-share-of-model"],
+        "starter_prompt_tr": "[Marka] için Head of Strategy masasını aç: CEP/DBA haritasını çıkar, kategori görsel kodlarını tara ve bütçe savunması için IPA/eSOV özetini hazırla.",
+    },
+    {
+        "id": "creative",
+        "title": "Yaratıcı fikir, kıyaslama & sentez",
+        "keywords": ["fikir", "konsept", "yaratici", "klise", "karsilastir", "sentez", "goldenberg", "sec", "ideation", "compare", "synthesize"],
+        "playbook": "diverge-compare-synthesize",
+        "reason": "Klişeleri kırarak farklı alanlar üret, önyargısız turnuvayla sırala ve en iyi iki fikri sulandırmadan birleştir.",
+        "skills": ["as-idea-divergence-engine", "as-strategy-concept-comparator", "as-integrative-synthesizer"],
+        "starter_prompt_tr": "[Marka] için Goldenberg 6/16 ile 4 farklı yaratıcı alan üret, Bradley-Terry ile karşılaştır ve en güçlü 2 fikri Hidden Gem ile sulandırmadan sentezle.",
+    },
+    {
+        "id": "production",
+        "title": "Film, ünlü, ses, metin & ödül",
+        "keywords": ["film", "produksiyon", "unlu", "vampir", "ppm", "radyo", "ses", "jingle", "metin", "slogan", "copy", "acikhava", "effie", "felis", "kristal", "odul", "triple-bid", "sonic"],
+        "playbook": "produce-hero-film",
+        "reason": "Ünlü riski, 3 yapım teklifi kıyası, radyo/jingle temposu, Türkçe metin kontrolü ve ödül jürisi simülasyonu.",
+        "skills": ["as-talent-sonic-production", "as-turkish-copy-verbal-studio", "as-award-jury-simulator", "as-creative-director-review"],
+        "starter_prompt_tr": "Yeni kampanya filmimiz için ünlü vampir etkisi testi yap, 30 sn radyo metnini sonic kurallarla ve Türkçe sözlü kimlikle denetle, ardından Effie jürisi simülasyonu çalıştır.",
+    },
+    {
+        "id": "shield",
+        "title": "Hukuk, linç, revizyon & COO kalkanı",
+        "keywords": ["hukuk", "reklam kurulu", "ceza", "linc", "kriz", "revizyon", "logo", "sozlesme", "ai act", "telif", "indirim", "satinalma", "hhi", "burnout", "turnover", "qbr", "retainer", "msa"],
+        "playbook": "shield-turkey-launch",
+        "reason": "Yayın öncesi hukuk/linç riskini kes, müşteri revizyonlarını nörobilimle triyajla, sözleşme ve kârlılık kalkanını çalıştır.",
+        "skills": ["as-turkey-risk-shield", "as-brief-deconstructor", "as-agency-president", "as-agency-pricing-architect"],
+        "starter_prompt_tr": "Yayın öncesi acil kontrol: [reklam metni / müşteri revizyon talebi]. 1 Ağustos 2026 Reklam Kurulu ceza riskini, linç ihtimalini ve revizyon triyajını çıkar.",
+    },
+]
+
+
+def cmd_wayfind(args: argparse.Namespace) -> Dict[str, Any]:
+    """Guide lost or unsure users to the right Karbonat scenario, playbook,
+    ordered skill chain and ready-to-paste Turkish starter prompt."""
+    if args.list:
+        return {
+            "status": "OK",
+            "version": VERSION,
+            "total_skills": len(SKILL_ROUTES),
+            "total_playbooks": len(PLAYBOOKS),
+            "scenarios": [
+                {
+                    "id": s["id"],
+                    "title": s["title"],
+                    "playbook": s["playbook"],
+                    "skills": s["skills"],
+                }
+                for s in WAYFINDER_SCENARIOS
+            ],
+            "dedication": "from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+        }
+
+    chosen = None
+    query = (args.query or "").strip()
+    if args.scenario:
+        chosen = next((s for s in WAYFINDER_SCENARIOS if s["id"] == args.scenario), None)
+    if chosen is None and query:
+        folded = _fold(query)
+        best_score = 0
+        for s in WAYFINDER_SCENARIOS:
+            score = sum(2 for kw in s["keywords"] if _fold(kw) in folded)
+            if score > best_score:
+                best_score = score
+                chosen = s
+    if chosen is None:
+        chosen = WAYFINDER_SCENARIOS[0]
+
+    direct_hits = _route_prompt(query) if query else []
+    ordered_skills: List[str] = []
+    for h in direct_hits[:3]:
+        if h["skill"] not in ordered_skills:
+            ordered_skills.append(h["skill"])
+    for sk in chosen["skills"]:
+        if sk not in ordered_skills and len(ordered_skills) < 4:
+            ordered_skills.append(sk)
+
+    pb_name = chosen["playbook"]
+    pb = PLAYBOOKS.get(pb_name, {})
+    return {
+        "status": "OK",
+        "version": VERSION,
+        "query": query or None,
+        "matched_scenario": {
+            "id": chosen["id"],
+            "title": chosen["title"],
+            "reason": chosen["reason"],
+        },
+        "recommended_playbook": {
+            "name": pb_name,
+            "purpose": pb.get("purpose", ""),
+            "steps": [
+                {"skill": step.get("skill", ""), "gate": step.get("gate", "")}
+                for step in pb.get("chain", [])
+            ],
+        },
+        "recommended_skills": [
+            {
+                "skill": sk,
+                "wants_tr": SKILL_ROUTES[sk].get("wants_tr") or SKILL_ROUTES[sk].get("wants"),
+                "core": SKILL_ROUTES[sk].get("core"),
+                "first_command": SKILL_ROUTES[sk].get("first_command"),
+                "stop_rule": SKILL_ROUTES[sk].get("stop_rule"),
+            }
+            for sk in ordered_skills
+            if sk in SKILL_ROUTES
+        ],
+        "starter_prompt_tr": chosen["starter_prompt_tr"],
+        "recovery_steps": [
+            "1) Ne yapmak istediğini tek cümleyle yaz ve 'wayfind --query \"...\"' çalıştır.",
+            "2) Önerilen playbook zincirindeki ilk skill'i starter_prompt_tr ile başlat.",
+            "3) Sonucu doğrulamadan bitirme: her skill'in stop_rule kapısını kontrol et.",
+        ],
+        "dedication": "from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+    }
 
 
 def cmd_advise_intake(args: argparse.Namespace) -> Dict[str, Any]:
@@ -14046,6 +14189,15 @@ def build_parser() -> argparse.ArgumentParser:
                             "clarifying question worth asking")
     p.add_argument("--prompt", required=True, help="The raw user message (TR or EN, messy ok)")
     p.set_defaults(func=cmd_prompt_fix)
+
+    p = sub.add_parser("wayfind",
+                       help="Interactive Wayfinder: route lost or unsure users to the right "
+                            "Karbonat scenario, playbook, ordered skill chain & starter prompt")
+    p.add_argument("--query", default="", help="Free-text situation or question (TR or EN)")
+    p.add_argument("--scenario", choices=["start", "pitch", "strategy", "creative", "production", "shield"],
+                   default="", help="Jump directly to one of 6 Karbonat agency scenarios")
+    p.add_argument("--list", action="store_true", help="List all 6 Wayfinder scenarios")
+    p.set_defaults(func=cmd_wayfind)
 
     return parser
 

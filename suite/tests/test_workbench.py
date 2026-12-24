@@ -62,7 +62,7 @@ class WorkbenchTestCase(unittest.TestCase):
 
 class TestVersionAndContract(WorkbenchTestCase):
     def test_version_is_current(self):
-        self.assertEqual(workbench.VERSION, "5.8.0")
+        self.assertEqual(workbench.VERSION, "5.9.0")
 
     def test_v21_subcommands_still_exist(self):
         """Every v2.1 subcommand must keep working with the same name (backward compatibility)."""
@@ -3083,6 +3083,24 @@ class TestKarbonatEdition(WorkbenchTestCase):
         self.assertEqual(sem["status"], "PASS")
         pbs = {x["name"] for x in self.ok("playbook-list")["playbooks"]}
         self.assertTrue({"produce-hero-film", "defend-account-ops"}.issubset(pbs))
+
+    def test_wayfind_guides_lost_and_agency_queries(self):
+        listed = self.ok("wayfind", "--list")
+        self.assertEqual(listed["status"], "OK")
+        self.assertEqual(len(listed["scenarios"]), 6)
+
+        lost = self.ok("wayfind", "--query", "yolumu kaybettim nereden baslayayim")
+        self.assertEqual(lost["matched_scenario"]["id"], "start")
+        self.assertTrue(lost["starter_prompt_tr"])
+        self.assertGreaterEqual(len(lost["recovery_steps"]), 3)
+
+        rev = self.ok("wayfind", "--query", "musteri revizyonda logo buyutelim dedi")
+        self.assertEqual(rev["matched_scenario"]["id"], "shield")
+        self.assertEqual(rev["recommended_playbook"]["name"], "shield-turkey-launch")
+
+        film = self.ok("wayfind", "--scenario", "production")
+        self.assertEqual(film["recommended_playbook"]["name"], "produce-hero-film")
+        self.assertIn("as-talent-sonic-production", [s["skill"] for s in film["recommended_skills"]])
 
 
 if __name__ == "__main__":

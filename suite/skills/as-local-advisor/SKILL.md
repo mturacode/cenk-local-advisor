@@ -77,6 +77,7 @@ Use only when the user asks for depth or the decision is expensive to reverse. Q
 
 | Command | Purpose |
 |---|---|
+| `wayfind` | **Wayfinder (Yol Bulucu):** When lost or unsure which skill to use, run `wayfind --query "..."` (or `--scenario`, `--list`) to get the exact Karbonat scenario, playbook, ordered skills, and a ready-to-paste Turkish starter prompt |
 | `advise-intake` | Record question, context, constraints, non-goals, mode and reversibility; returns `suggested_next` follow-ups and `recalled_hypotheses` (past kb guesses that rhyme with this question) |
 | `advise-run-check` | Run a whitelisted read-only check command (`ls`, `stat`, `pm2 info`, `docker ps`, `curl` localhost…) to settle a hypothesis with real output; logged to `advisory_checks.json` |
 | `advise-check` | Lint a drafted answer against `answer-standards.md` before delivering (verdict, command evidence, confidence label, calibrated wording) |
@@ -90,6 +91,7 @@ A direct answer: recommendation first, then the reasoning — options considered
 - `references/advisory-modes.md` — question patterns for architecture, trade-off, code-review, planning, hypothesis and consult modes, and the intake questions that matter for each.
 - `references/consult-loop.md` — the deep consultation loop: research, several perspectives, devil's advocate, re-research until the verdict allows an answer.
 - `references/answer-standards.md` — structure and quality bar for advisory answers.
+- `references/wayfinder.md` — Karbonat 6-scenario Wayfinder guide (`wayfind --query / --scenario / --list`).
 
 ## Example
 
