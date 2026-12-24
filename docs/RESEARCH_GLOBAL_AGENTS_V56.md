@@ -1,6 +1,6 @@
 # Global Agency AI & Creative Synthesis Research (4 Rounds · `v5.5.0 → v5.6.0`)
 
-> **from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!**
+> **from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!**
 
 ---
 

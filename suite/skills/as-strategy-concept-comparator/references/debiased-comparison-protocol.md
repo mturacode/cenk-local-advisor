@@ -1,6 +1,6 @@
 # Debiased Strategy & Concept Comparison Protocol
 
-> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*
+> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*
 
 ## 1. Eliminating LLM-as-a-Judge & Committee Biases (Zheng et al., NeurIPS 2023)
 - **Length/Schema Normalization:** Rewrite every competing concept to a comparable word budget and identical slots before judging so verbosity or polish cannot bias the verdict.

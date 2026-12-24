@@ -1,7 +1,7 @@
 <!-- Purpose: Debiased Bradley-Terry, Pugh Matrix & WWHTBT concept comparison scorecard -->
 # Debiased Strategy & Concept Comparison — {{QUESTION}}
 
-> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*
+> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*
 
 | Rank | ID | Concept | BT Score | Originality | Advantage | Consonance | Feasibility | Wardley | Trade-Off |
 |---|---|---|---|---|---|---|---|---|---|

@@ -1,7 +1,7 @@
 <!-- Purpose: Anti-mode-collapse creative territory morphological box template -->
 # Divergent Creative Territories — {{BRAND}}
 
-> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*
+> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*
 
 - **Brief Tension:** ...
 - **Banned Category Clichés:** ...

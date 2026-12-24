@@ -1,7 +1,7 @@
 <!-- Purpose: Award submission blueprint & 2-min case-film script template for Effie, Felis, Kristal Elma & Brandverse -->
 # Award Case Blueprint — {{BRAND}} · {{CAMPAIGN}}
 
-> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*
+> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*
 
 - **Program:** `effie | felis | kristal-elma | brandverse`
 - **Category & Air Dates:** ...

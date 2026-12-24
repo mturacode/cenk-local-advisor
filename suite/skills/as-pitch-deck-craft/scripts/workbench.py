@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Cenk Local Advisor — Karbonat President & Creative Director Edition (v5.3.0).
-from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!
+from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!
 
 A deterministic, zero-dependency Python 3 CLI runtime built on local-advisor-suite v5.0,
 tailored for Agency President & Creative Director leadership at Karbonat (karbonat.com)
@@ -509,7 +509,7 @@ def cmd_wayfind(args: argparse.Namespace) -> Dict[str, Any]:
                 }
                 for s in WAYFINDER_SCENARIOS
             ],
-            "dedication": "from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+            "dedication": "from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!",
         }
 
     chosen = None
@@ -572,7 +572,7 @@ def cmd_wayfind(args: argparse.Namespace) -> Dict[str, Any]:
             "2) Önerilen playbook zincirindeki ilk skill'i starter_prompt_tr ile başlat.",
             "3) Sonucu doğrulamadan bitirme: her skill'in stop_rule kapısını kontrol et.",
         ],
-        "dedication": "from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!",
+        "dedication": "from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!",
     }
 
 
@@ -6817,7 +6817,7 @@ def cmd_brief_feedback_triage(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# Neuro-Informed Client Feedback & Revision Triage — {args.client.strip()}",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Summary:** Valid Fixes: `{counts['VALID_STRATEGIC_FIX']}` · Cognitive-Bias Pushbacks: `{counts['SUBJECTIVE_BIAS_PUSHBACK']}` · Scope-Creep Addenda: `{counts['SCOPE_CREEP_ADDENDUM']}`",
         "",
@@ -7241,7 +7241,7 @@ def cmd_agency_brief(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         "# Karbonat President's Desk — Executive Brief",
         "",
-        "*from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "*from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
     ]
     if ledger["pitches"]:
@@ -7429,7 +7429,7 @@ def cmd_vis_verify(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         "# AI Visual & Video Production Bible",
         "",
-        "*from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "*from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         "## Canonical Anchors (Identity & Packshot Lock)",
         "",
@@ -7611,7 +7611,7 @@ def cmd_deck_check(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# Pitch Deck & Document QA: {ledger['title']}",
         "",
-        "*from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "*from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Audience**: `{ledger['audience']}` | **Format**: `{ledger['format']}` | **Gate**: **{gate}**",
         f"- **Palette / Typography**: {ledger['palette']} · {ledger['typography']}",
@@ -7879,7 +7879,7 @@ def cmd_editorial_scaffold(args: argparse.Namespace) -> Dict[str, Any]:
 </head>
 <body id="top">
 {body_sections}
-  <footer>from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!</footer>
+  <footer>from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!</footer>
 </body>
 </html>
 """
@@ -8167,7 +8167,7 @@ def cmd_award_pack(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# Award Case Blueprint — {ledger['brand']} · {ledger['campaign']} ({prog.upper()})",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Program:** `{prog}` | **Category:** {ledger['category']} | **Air Dates:** {ledger['air_dates']}",
         f"- **Predicted Jury Outcome:** `{sc.get('predicted_outcome', 'UNSCORED')}`",
@@ -8376,7 +8376,7 @@ def cmd_strat_check(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# Brand Strategy Architecture — {ledger['brand']} ({ledger['category']} · {ledger['market']})",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Head of Strategy Gate:** `{gate}`",
         f"- **Business Ambition:** {ledger['business_ambition']}",
@@ -8656,7 +8656,7 @@ def cmd_biz_door_opener(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# 1-Page CMO Door-Opener — {ledger['prospect']} ({ledger['category']})",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Prepared for:** {ledger['cmo_name']} | **Trigger:** {ledger['trigger_event']}",
         f"- **Category Sea of Sameness:** {ledger['rival_cliche']}",
@@ -8832,7 +8832,7 @@ def cmd_eff_memo(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         "# Boardroom Effectiveness & CFO CapEx Defense Memo",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         "*Grounded in IPA / Binet & Field (Effectiveness in Context), Ehrenberg-Bass (When Brands Go Dark), and System1 / Kantar Pre-Testing.*",
         "",
@@ -8920,7 +8920,7 @@ def cmd_agency_ops_hhi(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         "# COO Marka Takımı Operations & Concentration Dashboard",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Total Monthly Revenue:** `{total_rev:,.2f}` | **HHI Concentration:** `{hhi}` | **Top Client:** `{top_client}` (`{top_share}%`)",
         f"- **Top-1 Loss Stress Surplus:** `{top1_surplus:,.2f}`" if top1_surplus is not None else "- **Top-1 Loss Stress:** provide `--monthly-fixed-cost` to model cash buffer",
@@ -8951,7 +8951,7 @@ def cmd_agency_qbr_shield(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# Account Health & CMO Transition QBR Shield — {args.client.strip()}",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Senior Contacts:** `{args.senior_contacts}` | **CMO Tenure:** `{args.cmo_tenure_months}` months | **12-Month Value Proofs:** `{len(proofs)}/5`",
         f"- **Retention Gate:** `{'RETENTION_SHIELDED' if not blockers else 'ACCOUNT_AT_RISK'}`",
@@ -9029,7 +9029,7 @@ def cmd_strat_semiotics_codes(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# Category Semiotic & Cultural Code Map — {args.category.strip()}",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Residual Codes (Fading clichés):** {', '.join(res) or 'none logged'}",
         f"- **Dominant Codes (Sea-of-Sameness traps to break):** {', '.join(dom)}",
@@ -9247,7 +9247,7 @@ def cmd_b2b2c_matrix_check(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# B2B2C Multi-Stakeholder & Behavior Architecture — {args.brand.strip()}",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Unified Brand Promise:** {args.brand_promise.strip()}",
         f"- **COM-B Barrier:** `{args.behavior_barrier}` | **Tactic:** `{args.proposed_tactic}` | **Gate:** `{'MATRIX_VALID' if not blockers else 'MATRIX_GAPS_BLOCKED'}`",
@@ -9455,7 +9455,7 @@ def cmd_tr_shield_report(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         "# Turkey Legal & Cultural Risk Shield (1 Aug 2026 Reklam Kurulu + Social Linç Pre-Flight)",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Overall Release Gate:** `{'HALT_AND_FIX' if has_block else 'CLEAR_TO_AIR'}`",
         "",
@@ -9526,7 +9526,7 @@ def cmd_tr_crisis_playbook(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# Active Crisis De-Escalation Playbook — {args.brand.strip()} (`{sev}`)",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Trigger Incident:** {args.incident.strip()}",
         f"- **Recommended Posture:** `{action_mode}` (intervene before reinforcement learning tips into network norm learning — Brady et al., 2021)",
@@ -9681,7 +9681,7 @@ def cmd_price_renegotiate(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# Agency Pricing & Retainer Renegotiation Brief — {args.client.strip()}",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Runway Notice:** `{args.notice_days}` days before renewal (AMI target: 30–60 days)",
         f"- **Value-Anchored Narrative (Zero Internal-Cost Excuses):** {rationale}",
@@ -9827,7 +9827,7 @@ def cmd_idea_novelty(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# Divergent Creative Territories — {ledger['brand']}",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Brief Tension:** {ledger['brief_tension']}",
         f"- **Distinct Goldenberg Templates Covered:** `{len(unique_templates)} / 6` | **Novelty Gate:** `{'ORTHOGONAL_PASS' if not blockers else 'MODE_COLLAPSE_DETECTED'}`",
@@ -10006,7 +10006,7 @@ def cmd_cmp_rank(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# Debiased Strategy & Concept Comparison — {ledger['question']}",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Matches Evaluated:** `{len(matches)}` | **Position-Flip Rate:** `{flip_rate}%` | **Datum:** `{datum}`",
         f"- **Bradley-Terry #1 (Parent A):** `{parent_a}` ({cands[parent_a]['name']}) · **Pareto-Diverse Parent B (strongest on A's weakest axis `{a_weakest_crit}`):** `{parent_b}` ({cands[parent_b]['name']})",
@@ -10132,7 +10132,7 @@ def cmd_syn_report(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         "# Integrative Strategy & Concept Synthesis (A + B → Verified Hybrid C)",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Parent A:** {ledger['parent_a']}",
         f"- **Parent B:** {ledger['parent_b']}",
@@ -10247,7 +10247,7 @@ def cmd_geo_playbook(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# GEO / AEO Share-of-Model™ Strategy — {ledger.get('brand', 'Client Brand')} ({ledger.get('category', 'Category')})",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         "*Grounded in Princeton KDD 2024 GEO, Muck Rack (82–89% earned media), Ahrefs (0.664 mentions vs 0.218 backlinks) & Profound (11% cross-engine domain overlap).*",
         "",
@@ -10326,7 +10326,7 @@ def cmd_agency_ops_hhi(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         "# COO Marka Takımı Operations & Concentration Dashboard",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Total Monthly Revenue:** `{total_rev:,.2f}` | **HHI Concentration:** `{hhi}` | **Top Client:** `{top_client}` (`{top_share}%`)",
         f"- **Top-1 Loss Stress Surplus:** `{top1_surplus:,.2f}`" if top1_surplus is not None else "- **Top-1 Loss Stress:** provide `--monthly-fixed-cost` to model cash buffer",
@@ -10357,7 +10357,7 @@ def cmd_agency_qbr_shield(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# Account Health & CMO Transition QBR Shield — {args.client.strip()}",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Senior Contacts:** `{args.senior_contacts}` | **CMO Tenure:** `{args.cmo_tenure_months}` months | **12-Month Value Proofs:** `{len(proofs)}/5`",
         f"- **Retention Gate:** `{'RETENTION_SHIELDED' if not blockers else 'ACCOUNT_AT_RISK'}`",
@@ -10435,7 +10435,7 @@ def cmd_strat_semiotics_codes(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# Category Semiotic & Cultural Code Map — {args.category.strip()}",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Residual Codes (Fading clichés):** {', '.join(res) or 'none logged'}",
         f"- **Dominant Codes (Sea-of-Sameness traps to break):** {', '.join(dom)}",
@@ -10653,7 +10653,7 @@ def cmd_b2b2c_matrix_check(args: argparse.Namespace) -> Dict[str, Any]:
     lines = [
         f"# B2B2C Multi-Stakeholder & Behavior Architecture — {args.brand.strip()}",
         "",
-        "> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*",
+        "> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*",
         "",
         f"- **Unified Brand Promise:** {args.brand_promise.strip()}",
         f"- **COM-B Barrier:** `{args.behavior_barrier}` | **Tactic:** `{args.proposed_tactic}` | **Gate:** `{'MATRIX_VALID' if not blockers else 'MATRIX_GAPS_BLOCKED'}`",

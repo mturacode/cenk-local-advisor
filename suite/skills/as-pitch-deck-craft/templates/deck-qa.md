@@ -1,6 +1,6 @@
 # Pitch Deck & Document QA: {{TITLE}}
 
-*from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*
+*from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*
 
 - **Audience**: `{{AUDIENCE}}` | **Format**: `{{FORMAT}}` | **Gate**: **{{GATE}}**
 - **Palette / Typography**: {{PALETTE}} · {{TYPOGRAPHY}}

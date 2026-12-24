@@ -1,6 +1,6 @@
 # cenk-local-advisor 5.8.0 (Karbonat Full-Agency OS — Claude Desktop Edition)
 
-> **from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!**
+> **from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!**
 
 A provider-neutral Full-Agency Operating System (President · COO · CSO · Creative Director · Agency Producer · Copywriter) tailored for **Cenk Gümüşçüoğlu** (Founder, Agency President & **Head of Strategy** at **[Karbonat](https://karbonat.com)**; IAB Türkiye Board Member) — **42 skills + 22 playbooks** built for **Claude Desktop, Cowork, Claude Code, Codex, ZCode, Cursor, OpenCode, and any AGENTS.md-compatible agent**.
 

@@ -1,7 +1,7 @@
 <!-- Purpose: Head of Strategy brand architecture blueprint mapping CEPs, DBAs and Karbonat's 4 service pillars -->
 # Brand Strategy Architecture — {{BRAND}}
 
-> *from the xmas gift from Turac to Cenk Gumuscuoglu, Happy New Year!*
+> *from the xmas gift from Turac & Alper to Cenk Gumuscuoglu, Happy New Year!*
 
 ## 1. Commercial Ambition & Perception Shift
 ## 2. Category Entry Points (CORE · GROWTH · DEFEND)
